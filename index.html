@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>漢民科技 TCT 部門實戰工作平台｜SMT × 創控</title>
+  <style>
+/* ============================================================
+   漢民科技 TCT 部門實戰平台 — Swiss-Industrial / Linear 設計系統
+   100% 靜態離線、基礎字體 20px、高辨識度、零 AI Slop
+   ============================================================ */
+:root {
+  --base-size: 20px;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --font-sans: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #0B0F17;
+  --surface: #121824;
+  --surface-2: #182030;
+  --surface-hover: #1E293D;
+  --border: #243047;
+  --border-strong: #354768;
+  --text: #E2E8F0;
+  --text-strong: #F8FAFC;
+  --muted: #94A3B8;
+  --accent: #3B82F6;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-text: #60A5FA;
+  --green: #22C55E;
+  --green-bg: rgba(34, 197, 94, 0.12);
+  --green-border: rgba(34, 197, 94, 0.35);
+  --amber: #F59E0B;
+  --amber-bg: rgba(245, 158, 11, 0.13);
+  --amber-border: rgba(245, 158, 11, 0.38);
+  --red: #EF4444;
+  --red-bg: rgba(239, 68, 68, 0.14);
+  --red-border: rgba(239, 68, 68, 0.4);
+  --input-bg: #0D131F;
+  --code-bg: #070A10;
+}
+
+[data-theme="light"] {
+  --bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --surface-2: #F8FAFC;
+  --surface-hover: #EFF4FA;
+  --border: #DCE3EE;
+  --border-strong: #B8C5D9;
+  --text: #1E293B;
+  --text-strong: #0F172A;
+  --muted: #52627A;
+  --accent: #1D4ED8;
+  --accent-soft: rgba(29, 78, 216, 0.09);
+  --accent-text: #1D4ED8;
+  --green: #15803D;
+  --green-bg: #ECFDF3;
+  --green-border: #86EFAC;
+  --amber: #B45309;
+  --amber-bg: #FFFBEB;
+  --amber-border: #FCD34D;
+  --red: #B91C1C;
+  --red-bg: #FEF2F2;
+  --red-border: #FCA5A5;
+  --input-bg: #FFFFFF;
+  --code-bg: #0F172A;
+}
+
+* { box-sizing: border-box; }
+html { font-size: var(--base-size); }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 276px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 40;
+}
+.brand {
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-mark {
+  width: 40px; height: 40px;
+  border-radius: 6px;
+  background: #14245F;
+  color: #FFFFFF;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.brand-title { font-size: 0.92rem; font-weight: 800; color: var(--text-strong); line-height: 1.2; }
+.brand-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+.nav { flex: 1; overflow-y: auto; padding: 10px 10px 18px; }
+.nav-group {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  padding: 12px 10px 5px;
+  text-transform: uppercase;
+}
+.nav-btn {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  margin-bottom: 2px;
+  transition: background 0.12s, border-color 0.12s;
+}
+.nav-btn:hover { background: var(--surface-hover); }
+.nav-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: rgba(59, 130, 246, 0.35);
+  font-weight: 800;
+}
+.badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.nav-btn.active .badge { background: var(--accent); color: #FFF; border-color: var(--accent); }
+
+.sidebar-foot {
+  border-top: 1px solid var(--border);
+  padding: 12px;
+  background: var(--surface-2);
+}
+.profile-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 8px; border-radius: var(--radius-sm);
+  cursor: pointer; margin-bottom: 8px;
+}
+.profile-chip:hover { background: var(--surface-hover); }
+.profile-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.profile-name { font-size: 0.76rem; font-weight: 800; color: var(--text-strong); }
+.profile-sub { font-size: 0.66rem; color: var(--muted); }
+.foot-actions { display: flex; gap: 6px; }
+.foot-actions .btn { flex: 1; justify-content: center; }
+
+/* Topbar & Main */
+.main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.page-title { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-strong); line-height: 1.25; }
+.page-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+.topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.quick-search { width: 260px; font-size: 0.76rem !important; padding: 6px 11px !important; }
+
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.seg-btn {
+  border: none; background: var(--surface-2); color: var(--muted);
+  padding: 5px 9px; font-size: 0.7rem; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+.seg-btn.active { background: var(--accent); color: #FFF; }
+
+.content { padding: 22px 26px 64px; max-width: 1480px; width: 100%; }
+
+/* Buttons & Inputs */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--accent); background: var(--accent); color: #FFFFFF;
+  font-family: inherit; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: opacity 0.12s, background 0.12s;
+}
+.btn:hover { opacity: 0.9; }
+.btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+.btn-ghost:hover { background: var(--surface-hover); border-color: var(--border-strong); opacity: 1; }
+.btn-danger { background: var(--red); border-color: var(--red); color: #FFF; }
+.btn-green { background: var(--green); border-color: var(--green); color: #FFF; }
+.btn-sm { padding: 6px 11px; font-size: 0.74rem; }
+.btn-xs { padding: 4px 8px; font-size: 0.68rem; }
+
+input[type="text"], input[type="number"], input[type="date"], input[type="email"], select, textarea {
+  font-family: inherit;
+  font-size: 0.82rem;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+textarea { resize: vertical; }
+
+/* KPI Strip & Panels */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.kpi.red { border-top-color: var(--red); }
+.kpi.amber { border-top-color: var(--amber); }
+.kpi.green { border-top-color: var(--green); }
+.kpi.blue { border-top-color: var(--accent); }
+.kpi-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.kpi-val { font-size: 1.75rem; font-weight: 800; color: var(--text-strong); font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.15; }
+.kpi.red .kpi-val { color: var(--red); }
+.kpi.amber .kpi-val { color: var(--amber); }
+.kpi.green .kpi-val { color: var(--green); }
+.kpi.blue .kpi-val { color: var(--accent-text); }
+.kpi-note { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.panel-head {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+}
+.panel-title { margin: 0; font-size: 0.88rem; font-weight: 800; color: var(--text-strong); }
+.panel-body { padding: 16px 18px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 1080px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+.subtabs {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 18px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.subtab {
+  padding: 7px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.subtab.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.field label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select, .field textarea { width: 100%; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+th {
+  background: var(--surface-2); color: var(--muted);
+  text-align: left; padding: 10px 12px; font-size: 0.7rem; font-weight: 800;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface-hover); }
+tr.row-red { background: var(--red-bg) !important; }
+tr.row-amber { background: var(--amber-bg) !important; }
+
+/* Tags & Alerts */
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 0.68rem; font-weight: 800; white-space: nowrap;
+}
+.tag-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+.tag-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.tag-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.tag-blue { background: var(--accent-soft); color: var(--accent-text); border: 1px solid rgba(59,130,246,0.35); }
+.tag-gray { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+.alert {
+  padding: 12px 15px; border-radius: var(--radius-sm);
+  border-left: 3px solid var(--accent); background: var(--surface-2);
+  font-size: 0.8rem; margin-bottom: 12px;
+}
+.alert.red { border-left-color: var(--red); background: var(--red-bg); color: var(--text-strong); }
+.alert.amber { border-left-color: var(--amber); background: var(--amber-bg); color: var(--text-strong); }
+.alert.green { border-left-color: var(--green); background: var(--green-bg); color: var(--text-strong); }
+
+/* Ultra-short command block (20px+ with highlighted spaces) */
+.cmd-box {
+  background: var(--code-bg);
+  color: #F8FAFC;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  word-break: break-all;
+  margin: 8px 0;
+}
+.cmd-sp { background: rgba(245, 158, 11, 0.35); border-bottom: 2px solid #F59E0B; padding: 0 2px; border-radius: 2px; }
+
+/* A4 Printable Papers (Quote, PM Sign-off, 8D Report, QBR) */
+.paper {
+  background: #FFFFFF; color: #0F172A;
+  border: 1px solid #CBD5E1; border-radius: 4px;
+  padding: 28px 34px; font-size: 14px; line-height: 1.6;
+}
+.paper.hermes-theme .p-head { border-bottom: 3px solid #14245F; }
+.paper.editorial-theme .p-head { border-bottom: 1px solid #0F172A; }
+.paper h2 { margin: 0 0 4px; font-size: 22px; color: #14245F; }
+.paper.editorial-theme h2 { color: #0F172A; font-size: 26px; letter-spacing: -0.02em; }
+.paper h3 { margin: 16px 0 6px; font-size: 15px; color: #14245F; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; }
+.paper table { font-size: 13px; color: #0F172A; margin: 10px 0; }
+.paper th { background: #14245F; color: #FFFFFF; border: 1px solid #14245F; }
+.paper.editorial-theme th { background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; }
+.paper td { border: 1px solid #CBD5E1; background: #FFFFFF !important; color: #0F172A; }
+
+.check-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.check-row:last-child { border-bottom: none; }
+.check-row input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); flex-shrink: 0; }
+
+.search-overlay {
+  position: sticky; top: 64px; z-index: 25;
+  background: var(--surface); border-bottom: 2px solid var(--accent);
+  padding: 14px 26px; max-height: 55vh; overflow-y: auto;
+}
+.search-hit {
+  padding: 8px 12px; border-bottom: 1px solid var(--border);
+  cursor: pointer; display: flex; justify-content: space-between; gap: 12px; font-size: 0.8rem;
+}
+.search-hit:hover { background: var(--surface-hover); }
+
+.hidden { display: none !important; }
+.mobile-only { display: none; }
+
+.toast {
+  position: fixed; bottom: 22px; right: 22px; z-index: 200;
+  background: var(--text-strong); color: var(--bg);
+  padding: 11px 18px; border-radius: var(--radius-sm);
+  font-size: 0.8rem; font-weight: 800;
+}
+
+@media (max-width: 960px) {
+  .mobile-only { display: inline-flex; }
+  .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform 0.18s; }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 35; }
+  .content { padding: 16px 14px 56px; }
+  .quick-search { width: 100%; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  .print-target, .print-target * { visibility: visible; }
+  .print-target {
+    position: absolute !important; left: 0; top: 0; width: 100% !important;
+    border: none !important; padding: 0 !important; box-shadow: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">TCT</div>
+        <div>
+          <div class="brand-title">漢民 TCT 實戰平台</div>
+          <div class="brand-sub">SMT × 創控・部門共用版</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <div class="nav-group">日常現場與排錯</div>
+        <button class="nav-btn active" data-tab="fleet">
+          <span>機台總覽＆保固動線</span>
+          <span class="badge" id="badgeFleet">0</span>
+        </button>
+        <button class="nav-btn" data-tab="troubleshoot">
+          <span>現場排錯＆離線指令</span>
+          <span class="badge">SOP</span>
+        </button>
+        <button class="nav-btn" data-tab="pm">
+          <span>裝機・PM・受訓認證</span>
+          <span class="badge" id="badgePm">PM</span>
+        </button>
+
+        <div class="nav-group">美光工安與創控</div>
+        <button class="nav-btn" data-tab="micron">
+          <span>美光 MMTN＆MiTAP</span>
+          <span class="badge" id="badgeMicron">16</span>
+        </button>
+
+        <div class="nav-group">商務報價與備品</div>
+        <button class="nav-btn" data-tab="quote">
+          <span>客戶報價＆毛利防呆</span>
+          <span class="badge">PDF</span>
+        </button>
+        <button class="nav-btn" data-tab="parts">
+          <span>備品庫存＆長交期</span>
+          <span class="badge" id="badgeParts">0</span>
+        </button>
+        <button class="nav-btn" data-tab="roi">
+          <span>五大機台規格＆ROI</span>
+          <span class="badge">提案</span>
+        </button>
+
+        <div class="nav-group">信件・報告・工具</div>
+        <button class="nav-btn" data-tab="mail">
+          <span>原廠英文信＆術語庫</span>
+          <span class="badge" id="badgeCase">0</span>
+        </button>
+        <button class="nav-btn" data-tab="report">
+          <span>8D 報告＆月報 QBR</span>
+          <span class="badge">簡報</span>
+        </button>
+        <button class="nav-btn" data-tab="utils">
+          <span>離線修圖・差旅・設定</span>
+          <span class="badge">工具</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="profile-chip" onclick="switchTab('utils')" title="點擊切換個人簽名檔">
+          <div class="profile-dot"></div>
+          <div class="profile-info">
+            <div class="profile-name" id="sideUserName">TCT 工程師</div>
+            <div class="profile-sub" id="sideUserExt">點擊設定個人簽名檔</div>
+          </div>
+        </div>
+        <div class="foot-actions">
+          <button class="btn btn-ghost btn-xs" onclick="exportAllJson()">匯出備份</button>
+          <button class="btn btn-ghost btn-xs" onclick="document.getElementById('importJsonInput').click()">匯入</button>
+          <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importAllJson(event)" />
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-ghost btn-sm mobile-only" onclick="toggleSidebar(true)">☰</button>
+          <div>
+            <h1 class="page-title" id="pageTitle">機台總覽＆保固動線</h1>
+            <div class="page-sub" id="pageSub">SMT（MY700/MY300/AOI/MYTower/HC-850）與創控 MiTAP 全台客戶管理</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <input type="text" class="quick-search" id="globalSearch" placeholder="全站快搜：料號、客戶、術語、指令..." oninput="handleGlobalSearch(this.value)" />
+          <div class="seg">
+            <button class="seg-btn" id="fontS" onclick="setFontScale('18px')">18</button>
+            <button class="seg-btn active" id="fontM" onclick="setFontScale('20px')">20</button>
+            <button class="seg-btn" id="fontL" onclick="setFontScale('22px')">22</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="themeBtn" onclick="toggleTheme()">切換淺色</button>
+        </div>
+      </header>
+
+      <div id="globalSearchPanel" class="search-overlay hidden"></div>
+
+      <main class="content">
+        <section id="view-fleet" class="view"></section>
+        <section id="view-troubleshoot" class="view hidden"></section>
+        <section id="view-pm" class="view hidden"></section>
+        <section id="view-micron" class="view hidden"></section>
+        <section id="view-quote" class="view hidden"></section>
+        <section id="view-parts" class="view hidden"></section>
+        <section id="view-roi" class="view hidden"></section>
+        <section id="view-mail" class="view hidden"></section>
+        <section id="view-report" class="view hidden"></section>
+        <section id="view-utils" class="view hidden"></section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+// ============================================================
+// 漢民科技 TCT 部門實戰平台 — 共享資料中心 (localStorage + JSON)
+// 嚴格去個人隱私，每位 TCT 同事皆可獨立設定簽名檔與匯出入部門資料
+// ============================================================
+
+const TCT_STORE_KEY = 'hermes_tct_portal_v1';
+
+const DEFAULT_DATA = {
+  profile: {
+    nameZh: 'TCT 客服工程師',
+    nameEn: 'FSE',
+    company: 'Hermes Epitek Corp.（漢民科技股份有限公司）',
+    dept: 'TCT 部門（SMT / 創控）',
+    tel: '886-3-5797711 Ext.',
+    mobile: '',
+    email: '@hermes.com.tw'
+  },
+  machines: [
+    { id: 'M01', line: 'SMT', client: '旺矽 (MPI)', region: '新竹/新埔', model: 'MY700', sn: '[待填]', status: '待追蹤', pmDue: '2026-12-31', warranty: '[待填]', note: 'JPI 資料庫需定期檢查是否逼近 1.8GB' },
+    { id: 'M02', line: 'SMT', client: '旺矽 (MPI)', region: '新竹/新埔', model: 'MY300', sn: '[待填]', status: '正常', pmDue: '2027-01-20', warranty: '[待填]', note: '少量多樣產線，留意 MIDAS 2K/4K 140g 上限' },
+    { id: 'M03', line: 'SMT', client: 'DIS TECH', region: '新竹', model: 'MY700 / AOI', sn: '[待填]', status: '正常', pmDue: '2027-01-11', warranty: '[待填]', note: '報價單使用 DIS TECH 專用格式，不露進價' },
+    { id: 'M04', line: 'SMT', client: '緯穎 (Wiwynn)', region: '北部/南部', model: 'MYTower #1-#6', sn: '[待填]', status: '正常', pmDue: '2027-02-15', warranty: '[待填]', note: 'AI 伺服器大板產線，PIP 填孔改善追蹤' },
+    { id: 'M05', line: 'SMT', client: '鴻佰 (Ingrasys)', region: '桃園', model: 'MY700 #1/#2', sn: '[待填]', status: '正常', pmDue: '2027-02-20', warranty: '[待填]', note: '進廠留意門禁申請天數' },
+    { id: 'M06', line: 'SMT', client: '群創', region: '台南/竹南', model: 'AOI / MY300', sn: '[待填]', status: '正常', pmDue: '2027-03-01', warranty: '[待填]', note: 'Vision3D 工控機留意記憶體負載' },
+    { id: 'M07', line: '創控', client: '美光 (Micron MMTN)', region: '台南', model: 'MiTAP AMC (16台)', sn: 'MMTN-01~16', status: '月保養', pmDue: '2027-01-30', warranty: '合約內', note: '無塵室黑卡／高風險作業 12:00 前送審' },
+    { id: 'M08', line: '創控', client: '美光 (Micron 銅鑼)', region: '苗栗銅鑼', model: 'MiTAP AMC', sn: '[待填]', status: '正常', pmDue: '2027-01-25', warranty: '合約內', note: '北上南下可順路安排檢修' }
+  ],
+  mitapUnits: Array.from({ length: 16 }, (_, i) => ({
+    no: i + 1,
+    tag: `MiTAP-${String(i + 1).padStart(2, '0')}`,
+    area: i < 8 ? 'MMTN Fab A' : 'MMTN Fab B',
+    status: '待排',
+    lastPm: '',
+    note: ''
+  })),
+  roster: [
+    { name: '主承攬工程師 A', role: '漢民工安/主辦', idNo: 'A123456789', cardExp: '2027-06-30', highRisk: true },
+    { name: '次承攬監工 B', role: '易全科技監工', idNo: 'D123456789', cardExp: '2027-05-15', highRisk: true }
+  ],
+  parts: [
+    { pn: '4006999', name: 'Mycronic 常用備品 [機型待確認]', line: 'SMT', model: 'MY700/MY300', stock: 0, safe: 2, leadWeeks: 8, loc: '公司倉', note: '交期長需提前叫貨' },
+    { pn: '025-XL-0580E-FY', name: '專用料件 [機型待確認]', line: 'SMT', model: 'SMT', stock: 1, safe: 2, leadWeeks: 6, loc: '公司倉', note: '' },
+    { pn: 'JP-501', name: '點膠耗材 [供應商待確認]', line: 'SMT', model: 'MY700', stock: 3, safe: 3, leadWeeks: 4, loc: '公司倉', note: '' },
+    { pn: 'NC-6M', name: '清潔/耗材 [供應商待確認]', line: 'SMT', model: 'MY700', stock: 2, safe: 4, leadWeeks: 6, loc: '公司倉', note: '' },
+    { pn: '[依原廠手冊確認]', name: 'HC-850 鋼板刮刀', line: 'SMT', model: 'HC-850', stock: 1, safe: 2, leadWeeks: 6, loc: '公司倉', note: '待補原廠正式料號' },
+    { pn: '[依原廠手冊確認]', name: 'HC-850 鋼網擦拭紙', line: 'SMT', model: 'HC-850', stock: 5, safe: 4, leadWeeks: 3, loc: '公司倉', note: '待補原廠正式料號' },
+    { pn: '[依原廠手冊確認]', name: '創控 MiTAP 專用濾芯', line: '創控', model: 'MiTAP', stock: 4, safe: 8, leadWeeks: 6, loc: '公司倉', note: '美光 16 台月保養消耗快' }
+  ],
+  partLogs: [],
+  cases: [
+    { id: 'CASE-001', client: '旺矽 (MPI)', model: 'MY700', subject: 'JPI Database compaction & archiving follow-up', sentAt: '2026-12-23', status: '等待原廠', note: '確認封存週期建議' }
+  ],
+  quotes: [],
+  expenses: [],
+  srRecords: [
+    { date: '2026-12-10', client: '旺矽 (MPI)', model: 'MY700', title: '無網路環境 JPI 資料庫滿載壓縮救援', status: '已結案', hours: 3, poAmt: 0 },
+    { date: '2026-12-15', client: 'DIS TECH', model: 'MY700', title: '耗材與備品年度報價成交', status: '已結案', hours: 1, poAmt: 185000 },
+    { date: '2026-12-18', client: '美光 (MMTN)', model: 'MiTAP', title: '16 台 AMC 設備定期月保養', status: '已結案', hours: 8, poAmt: 120000 }
+  ],
+  trainingChecks: {}
+};
+
+window.TCT = {
+  data: null,
+  load() {
+    try {
+      const raw = localStorage.getItem(TCT_STORE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      this.data = Object.assign(structuredClone(DEFAULT_DATA), parsed);
+      this.data.profile = Object.assign(structuredClone(DEFAULT_DATA.profile), parsed.profile || {});
+    } catch {
+      this.data = structuredClone(DEFAULT_DATA);
+    }
+    this.syncProfileUI();
+    return this.data;
+  },
+  save(msg) {
+    localStorage.setItem(TCT_STORE_KEY, JSON.stringify(this.data));
+    this.syncProfileUI();
+    if (window.updateAllBadges) window.updateAllBadges();
+    if (msg) showToast(msg);
+  },
+  syncProfileUI() {
+    const p = this.data.profile;
+    const n = document.getElementById('sideUserName');
+    const s = document.getElementById('sideUserExt');
+    if (n) n.textContent = `${p.nameZh}${p.nameEn ? ' (' + p.nameEn + ')' : ''}`;
+    if (s) s.textContent = p.email && !p.email.startsWith('@') ? p.email : '點擊設定個人簽名檔';
+  },
+  signatureText() {
+    const p = this.data.profile;
+    return [
+      `${p.nameEn ? p.nameEn + ' ' : ''}${p.nameZh} / ${p.company}`,
+      `Dept: ${p.dept}`,
+      `Tel: ${p.tel}${p.mobile ? ' / Mobile: ' + p.mobile : ''}`,
+      `E-mail: ${p.email}`
+    ].join('\n');
+  }
+};
+
+window.esc = function (s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+};
+
+window.todayStr = function () {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+window.daysUntil = function (dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+  const t = new Date(dateStr + 'T00:00:00');
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.round((t - now) / 86400000);
+};
+
+window.showToast = function (msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.add('hidden'), 2600);
+};
+
+window.copyText = async function (txt, label) {
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast(label || '已複製到剪貼簿');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+    showToast(label || '已複製到剪貼簿');
+  }
+};
+
+window.downloadBlob = function (filename, content, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime || 'text/plain;charset=utf-8' }));
+  a.download = filename;
+  a.click();
+};
+
+window.downloadCsv = function (filename, rows) {
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  downloadBlob(filename, csv, 'text/csv;charset=utf-8');
+  showToast(`已匯出 ${filename}`);
+};
+
+window.printElementById = function (id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  document.querySelectorAll('.print-target').forEach(x => x.classList.remove('print-target'));
+  el.classList.add('print-target');
+  const clean = () => el.classList.remove('print-target');
+  window.addEventListener('afterprint', clean, { once: true });
+  window.print();
+  setTimeout(clean, 1500);
+};
+
+window.exportAllJson = function () {
+  downloadBlob(`漢民TCT部門資料備份_${todayStr()}.json`, JSON.stringify(TCT.data, null, 2), 'application/json');
+  showToast('已匯出整站 JSON 備份（可直接傳給同事匯入）');
+};
+
+window.importAllJson = function (e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      if (!obj || typeof obj !== 'object') throw new Error('格式無效');
+      if (!confirm('確定匯入此備份檔並覆蓋目前瀏覽器的本機資料？')) return;
+      TCT.data = Object.assign(structuredClone(DEFAULT_DATA), obj);
+      TCT.save('已成功匯入部門資料！');
+      if (window.renderActiveTab) window.renderActiveTab();
+    } catch (err) {
+      showToast('匯入失敗：JSON 格式錯誤');
+    }
+  };
+  reader.readAsText(f);
+  e.target.value = '';
+};
+
+
+// ============================================================
+// 模組 1：機台總覽＆保固／出差順路雷達
+// 模組 2：現場排錯決策樹・無網路大字極短指令・AOI／MIDAS 防呆
+// ============================================================
+
+(function () {
+  const fState = {
+    lineFilter: 'ALL',
+    regionFilter: 'ALL',
+    tsSub: 'cmd', // cmd | aoi | midas | obsidian
+    aoiLog: { beforeRam: '32', afterRam: '64', beforeCommit: '52', afterCommit: '', testDate: todayStr(), client: '', note: '' }
+  };
+
+  function highlightSpaces(cmd) {
+    return esc(cmd).replace(/ /g, '<span class="cmd-sp"> </span>');
+  }
+
+  // -------------------- MODULE 1: FLEET --------------------
+  window.renderFleetTab = function () {
+    const el = document.getElementById('view-fleet');
+    const list = TCT.data.machines || [];
+    const regions = ['ALL', ...new Set(list.map(m => m.region).filter(Boolean))];
+
+    const shown = list.filter(m => {
+      if (fState.lineFilter !== 'ALL' && m.line !== fState.lineFilter) return false;
+      if (fState.regionFilter !== 'ALL' && m.region !== fState.regionFilter) return false;
+      return true;
+    });
+
+    let dueSoon = 0, overdue = 0, issueCnt = 0;
+    list.forEach(m => {
+      const d = daysUntil(m.pmDue);
+      if (d !== null && d < 0) overdue++;
+      else if (d !== null && d <= 30) dueSoon++;
+      if (m.status === '異常' || m.status === '待追蹤') issueCnt++;
+    });
+
+    el.innerHTML = `
+      <div class="kpi-row">
+        <div class="kpi blue"><div class="kpi-lbl">納管機台／群組</div><div class="kpi-val">${list.length}</div><div class="kpi-note">SMT + 創控雙產品線</div></div>
+        <div class="kpi ${overdue ? 'red' : 'green'}"><div class="kpi-lbl">PM 已逾期</div><div class="kpi-val">${overdue}</div><div class="kpi-note">請優先安排進廠</div></div>
+        <div class="kpi ${dueSoon ? 'amber' : 'green'}"><div class="kpi-lbl">30 天內到期 PM</div><div class="kpi-val">${dueSoon}</div><div class="kpi-note">建議併入南北順路行程</div></div>
+        <div class="kpi ${issueCnt ? 'amber' : 'green'}"><div class="kpi-lbl">異常／待追蹤</div><div class="kpi-val">${issueCnt}</div><div class="kpi-note">點擊狀態即時切換</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">全台客戶動線篩選＆機台保固表</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="fleetExportCsv()">匯出 CSV 總表</button>
+            <button class="btn btn-sm" onclick="fleetToggleAdd()">＋ 新增機台</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="fleetAddBox" class="hidden" style="padding:14px;border:1px solid var(--border-strong);border-radius:6px;margin-bottom:14px;background:var(--surface-2);">
+            <div class="form-grid">
+              <div class="field"><label>產品線</label><select id="fmLine"><option>SMT</option><option>創控</option></select></div>
+              <div class="field"><label>客戶名稱</label><input id="fmClient" placeholder="例：旺矽 (MPI)" /></div>
+              <div class="field"><label>廠區／縣市</label><input id="fmRegion" placeholder="例：新竹/新埔、台南" /></div>
+              <div class="field"><label>機型</label><input id="fmModel" placeholder="MY700 / MY300 / AOI / MiTAP" /></div>
+              <div class="field"><label>序號 S/N</label><input id="fmSn" placeholder="[待填]" /></div>
+              <div class="field"><label>下次 PM 到期日</label><input type="date" id="fmPm" /></div>
+              <div class="field"><label>保固／合約</label><input id="fmWar" placeholder="合約內 / 到期日" /></div>
+              <div class="field"><label>備註</label><input id="fmNote" placeholder="門禁、異常提醒" /></div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button class="btn btn-sm" onclick="fleetSaveNew()">確認新增</button>
+              <button class="btn btn-ghost btn-sm" onclick="fleetToggleAdd()">取消</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <span style="font-size:0.74rem;color:var(--muted);font-weight:700;">產品線：</span>
+            ${['ALL', 'SMT', '創控'].map(l => `<button class="btn ${fState.lineFilter === l ? '' : 'btn-ghost'} btn-xs" onclick="fleetSetLine('${l}')">${l === 'ALL' ? '全部' : l}</button>`).join('')}
+            <span style="font-size:0.74rem;color:var(--muted);font-weight:700;margin-left:10px;">順路廠區：</span>
+            <select style="width:auto;" onchange="fleetSetRegion(this.value)">
+              ${regions.map(r => `<option value="${esc(r)}" ${fState.regionFilter === r ? 'selected' : ''}>${r === 'ALL' ? '全部地區' : esc(r)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>線別</th><th>客戶 / 廠區</th><th>機型 / 序號</th><th>狀態</th><th>下次 PM 到期</th><th>保固／合約</th><th>備註</th><th>操作</th></tr></thead>
+              <tbody>
+                ${shown.map(m => {
+                  const idx = list.indexOf(m);
+                  const d = daysUntil(m.pmDue);
+                  const rowCls = (d !== null && d < 0) || m.status === '異常' ? 'row-red' : (d !== null && d <= 30) || m.status === '待追蹤' ? 'row-amber' : '';
+                  const dueTag = d === null ? '<span class="tag tag-gray">未排</span>' : d < 0 ? `<span class="tag tag-red">逾期 ${Math.abs(d)} 天</span>` : d <= 30 ? `<span class="tag tag-amber">剩 ${d} 天</span>` : `<span class="tag tag-green">剩 ${d} 天</span>`;
+                  return `<tr class="${rowCls}">
+                    <td><span class="tag ${m.line === 'SMT' ? 'tag-blue' : 'tag-green'}">${esc(m.line)}</span></td>
+                    <td><strong>${esc(m.client)}</strong><div style="font-size:0.7rem;color:var(--muted);">${esc(m.region)}</div></td>
+                    <td><strong>${esc(m.model)}</strong><div style="font-size:0.7rem;color:var(--muted);">${esc(m.sn)}</div></td>
+                    <td>
+                      <select style="width:auto;padding:4px 8px;font-size:0.74rem;" onchange="fleetUpdStatus(${idx},this.value)">
+                        ${['正常', '待追蹤', '月保養', '異常'].map(s => `<option ${m.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td><div>${esc(m.pmDue || '—')}</div>${dueTag}</td>
+                    <td>${esc(m.warranty || '—')}</td>
+                    <td style="max-width:280px;">${esc(m.note)}</td>
+                    <td><button class="btn btn-ghost btn-xs" onclick="fleetDel(${idx})">刪</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  window.fleetSetLine = (l) => { fState.lineFilter = l; renderFleetTab(); };
+  window.fleetSetRegion = (r) => { fState.regionFilter = r; renderFleetTab(); };
+  window.fleetToggleAdd = () => document.getElementById('fleetAddBox').classList.toggle('hidden');
+  window.fleetSaveNew = () => {
+    const client = document.getElementById('fmClient').value.trim();
+    const model = document.getElementById('fmModel').value.trim();
+    if (!client || !model) return showToast('請輸入客戶與機型');
+    TCT.data.machines.unshift({
+      id: 'M' + Date.now(),
+      line: document.getElementById('fmLine').value,
+      client,
+      region: document.getElementById('fmRegion').value.trim() || '[待填]',
+      model,
+      sn: document.getElementById('fmSn').value.trim() || '[待填]',
+      status: '正常',
+      pmDue: document.getElementById('fmPm').value,
+      warranty: document.getElementById('fmWar').value.trim() || '[待填]',
+      note: document.getElementById('fmNote').value.trim()
+    });
+    TCT.save('已新增機台紀錄');
+    renderFleetTab();
+  };
+  window.fleetUpdStatus = (idx, v) => { TCT.data.machines[idx].status = v; TCT.save('狀態已更新'); renderFleetTab(); };
+  window.fleetDel = (idx) => { if (!confirm('刪除此機台？')) return; TCT.data.machines.splice(idx, 1); TCT.save('已刪除'); renderFleetTab(); };
+  window.fleetExportCsv = () => {
+    const rows = [['產品線', '客戶', '廠區', '機型', '序號', '狀態', '下次PM到期', '保固合約', '備註']];
+    TCT.data.machines.forEach(m => rows.push([m.line, m.client, m.region, m.model, m.sn, m.status, m.pmDue, m.warranty, m.note]));
+    downloadCsv(`漢民TCT機台總表_${todayStr()}.csv`, rows);
+  };
+
+  // -------------------- MODULE 2: TROUBLESHOOTING --------------------
+  const OFFLINE_CMDS = [
+    {
+      title: '1. Mycronic JPI 資料庫唯讀容量檢查（不改動原檔）',
+      when: '懷疑 JPI 資料庫逼近 Access 2GB 上限（建議 >1.7GB 即紅燈預警），先查檔案大小再動作。',
+      cmd: 'dir *.mdb | select Name,@{N="GB";E={[math]::Round($_.Length/1GB,2)}}'
+    },
+    {
+      title: '2. 壓縮前必做：建立帶日期時間戳冷備份',
+      when: '任何資料庫維護前強制先備份原檔，切勿直接覆寫原檔或竄改歷史日期。',
+      cmd: 'copy JPI.mdb JPI_bak_$(get-date -f yyyyMMdd_HHmm).mdb'
+    },
+    {
+      title: '3. 無網路管理員 PowerShell：呼叫本機 DAO.DBEngine.120 壓縮 JPI',
+      when: '關閉所有 JPI/JMC 程式後，以「系統管理員身分」開 PowerShell 執行（壓縮完確認新檔正常再替換）。',
+      cmd: '$d=New-Object -Com DAO.DBEngine.120; $d.CompactDatabase("JPI.mdb","JPI_new.mdb")'
+    },
+    {
+      title: '4. AOI 工控機記憶體與 Committed 即時瓶頸檢查',
+      when: 'Vision3D 當機、卡頓或懷疑 32GB 記憶體歸零時，現場快速擷取實測數據。',
+      cmd: 'Get-CimInstance Win32_OperatingSystem | select FreePhysicalMemory,TotalVisibleMemorySize'
+    }
+  ];
+
+  window.renderTroubleshootTab = function () {
+    const el = document.getElementById('view-troubleshoot');
+    const sub = fState.tsSub;
+    const nav = `
+      <div class="subtabs">
+        <button class="subtab ${sub === 'cmd' ? 'active' : ''}" onclick="tsSetSub('cmd')">無網路大字極短指令（JPI / AOI）</button>
+        <button class="subtab ${sub === 'aoi' ? 'active' : ''}" onclick="tsSetSub('aoi')">Mycronic AOI 漏檢／誤判＆工控機</button>
+        <button class="subtab ${sub === 'midas' ? 'active' : ''}" onclick="tsSetSub('midas')">MY300 MIDAS ＆ 錫膏防呆</button>
+        <button class="subtab ${sub === 'obsidian' ? 'active' : ''}" onclick="tsSetSub('obsidian')">一鍵產出 Obsidian 維修筆記</button>
+      </div>
+    `;
+
+    let body = '';
+    if (sub === 'cmd') {
+      body = `
+        <div class="alert amber"><strong>現場手打防錯提示：</strong>黃底標記 <span class="cmd-sp"> </span> 代表「半形空白鍵」。執行 JPI 壓縮前務必先停止 JPI/JMC 服務並完成冷備份，搭配 JMC 封存過舊紀錄效果最佳（實績：1.94 GB → 約 1.5 GB）。</div>
+        ${OFFLINE_CMDS.map((c, i) => `
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">${esc(c.title)}</h3>
+              <button class="btn btn-ghost btn-xs" onclick="tsCopyCmd(${i})">複製指令</button>
+            </div>
+            <div class="panel-body">
+              <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">${esc(c.when)}</div>
+              <div class="cmd-box">${highlightSpaces(c.cmd)}</div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    } else if (sub === 'aoi') {
+      const a = fState.aoiLog;
+      body = `
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">AOI Escape（漏檢）vs False Call（誤判）排查樹</h3></div>
+            <div class="panel-body">
+              <div class="alert red"><strong>1. 優先排查 Escape（漏檢）風險</strong><br>確認 3D 高度基準面（板彎補償）、元件庫封裝定義與最小焊錫門檻；任何修改先留存舊版程式備份。</div>
+              <div class="alert amber"><strong>2. 壓低 False Call（誤判率）順序</strong><br>先查進板定位／夾具偏移 → 再查同軸/側光光源均勻度 → 最後微調單一零件庫公差（切勿全域放寬門檻造成漏檢）。</div>
+              <div class="alert"><strong>3. Vision3D 閃退／工控機當機排查</strong><br>檢查工作管理員「已認可（Committed）」是否逼近上限、實體可用記憶體是否歸零；若有長期大板檢測瓶頸，收集升級前後壓測數據再向客戶提出 32GB → 64GB 升級建議。</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">AOI 工控機升級前後對比紀錄（嚴守實測日期）</h3></div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="field"><label>客戶／機台</label><input id="aoiCli" value="${esc(a.client)}" placeholder="例：群創 / AOI #1" /></div>
+                <div class="field"><label>實測日期（不可回溯竄改）</label><input type="date" id="aoiDate" value="${esc(a.testDate)}" /></div>
+                <div class="field"><label>升級前 RAM (GB)</label><input id="aoiBram" value="${esc(a.beforeRam)}" /></div>
+                <div class="field"><label>升級後 RAM (GB)</label><input id="aoiAram" value="${esc(a.afterRam)}" /></div>
+                <div class="field"><label>升級前 Committed 峰值 (GB)</label><input id="aoiBcom" value="${esc(a.beforeCommit)}" /></div>
+                <div class="field"><label>升級後 Committed 峰值 (GB)</label><input id="aoiAcom" value="${esc(a.afterCommit)}" placeholder="[實測後填入]" /></div>
+              </div>
+              <div class="field" style="margin-top:10px;"><label>現象與改善結論</label><textarea id="aoiNote" rows="3" placeholder="僅填實際量測數據與觀察結果...">${esc(a.note)}</textarea></div>
+              <div style="margin-top:10px;"><button class="btn btn-sm" onclick="tsCopyAoiSummary()">複製對比摘要</button></div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (sub === 'midas') {
+      body = `
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">MY300 MIDAS 貼裝頭規格防呆（非錫膏）</h3></div>
+            <div class="panel-body">
+              <div class="alert"><strong>核心規格提醒：</strong>MIDAS 為 Mycronic 高精度貼裝頭，支援 <strong>2K / 4K 相機系統</strong>，單顆元件重量上限為 <strong>140g</strong>。</div>
+              <div class="form-grid">
+                <div class="field"><label>待貼裝元件重量 (g)</label><input type="number" id="midasWeight" value="85" oninput="tsCheckMidas()" /></div>
+                <div class="field"><label>相機規格</label><select id="midasCam" onchange="tsCheckMidas()"><option value="2K">2K 相機</option><option value="4K">4K 相機</option></select></div>
+              </div>
+              <div id="midasRes" class="alert green" style="margin-top:12px;">85g ≤ 140g 上限：重量符合 MIDAS 貼裝頭規格（仍需確認吸嘴型號與視野大小）。</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">錫膏混料 ＆ 回溫防呆檢核</h3></div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="field"><label>線邊原本錫膏型號／合金</label><input id="pasteA" placeholder="例：SAC305 T4" oninput="tsCheckPaste()" /></div>
+                <div class="field"><label>準備補入錫膏型號／合金</label><input id="pasteB" placeholder="例：SAC305 T4" oninput="tsCheckPaste()" /></div>
+                <div class="field"><label>是否已依原廠規格書完成回溫？</label><select id="pasteWarm" onchange="tsCheckPaste()"><option value="yes">是，已達室溫並攪拌</option><option value="no">否，剛從冷藏取出</option></select></div>
+              </div>
+              <div id="pasteRes" class="alert" style="margin-top:12px;">請輸入兩種錫膏型號進行比對（不同廠牌／助焊劑系統嚴禁混料，未確認參數請查原廠 TDS）。</div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      body = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">維修案例 → Obsidian 標準 Markdown（含 YAML Frontmatter）</h3>
+            <button class="btn btn-sm" onclick="tsExportObsidian()">複製 / 下載 .md</button>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>案例標題</label><input id="obTitle" placeholder="例：MY700 JPI 資料庫滿載壓縮處置" /></div>
+              <div class="field"><label>日期（實際處理日）</label><input type="date" id="obDate" value="${todayStr()}" /></div>
+              <div class="field"><label>客戶（對外可去識別化）</label><input id="obClient" placeholder="例：旺矽 / 客戶A" /></div>
+              <div class="field"><label>機型</label><select id="obModel"><option>MY700</option><option>MY300</option><option>AOI</option><option>MYTower</option><option>HC-850</option><option>MiTAP</option></select></div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="field"><label>異常現象（事實與 Error Code）</label><textarea id="obSym" rows="4"></textarea></div>
+              <div class="field"><label>根因與實際排除步驟</label><textarea id="obFix" rows="4"></textarea></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    el.innerHTML = nav + body;
+  };
+
+  window.tsSetSub = (s) => { fState.tsSub = s; renderTroubleshootTab(); };
+  window.tsCopyCmd = (i) => copyText(OFFLINE_CMDS[i].cmd, '已複製極短指令');
+  window.tsCopyAoiSummary = () => {
+    const txt = [
+      `【AOI 工控機記憶體壓測對比紀錄】`,
+      `客戶/機台：${document.getElementById('aoiCli').value || '[待填]'}`,
+      `實測日期：${document.getElementById('aoiDate').value}`,
+      `實體記憶體：${document.getElementById('aoiBram').value} GB → ${document.getElementById('aoiAram').value} GB`,
+      `Committed 峰值：${document.getElementById('aoiBcom').value} GB → ${document.getElementById('aoiAcom').value || '[待實測]'} GB`,
+      `觀察結論：${document.getElementById('aoiNote').value || '[待補]'}`
+    ].join('\n');
+    copyText(txt, '已複製 AOI 對比摘要');
+  };
+  window.tsCheckMidas = () => {
+    const w = Number(document.getElementById('midasWeight').value) || 0;
+    const cam = document.getElementById('midasCam').value;
+    const box = document.getElementById('midasRes');
+    if (w > 140) {
+      box.className = 'alert red';
+      box.textContent = `警告：${w}g 超過 MIDAS 單顆元件 140g 上限！請勿強行上線，需評估其他對應機構或請原廠確認。`;
+    } else {
+      box.className = 'alert green';
+      box.textContent = `${w}g ≤ 140g 上限（${cam} 相機）：重量符合 MIDAS 貼裝頭規格，請同步確認吸嘴與視覺對位條件。`;
+    }
+  };
+  window.tsCheckPaste = () => {
+    const a = document.getElementById('pasteA').value.trim().toUpperCase();
+    const b = document.getElementById('pasteB').value.trim().toUpperCase();
+    const warm = document.getElementById('pasteWarm').value;
+    const box = document.getElementById('pasteRes');
+    if (warm === 'no') {
+      box.className = 'alert red';
+      box.textContent = '停用警示：剛從冷藏取出的錫膏嚴禁直接開封使用（易結露造成錫珠／立碑），請先依原廠 TDS 回溫！';
+    } else if (a && b && a !== b) {
+      box.className = 'alert red';
+      box.textContent = `混料警示：「${a}」與「${b}」型號不一致！不同型號／粉徑／助焊劑嚴禁混料，請先徹底清潔鋼網或膠筒。`;
+    } else if (a && b && a === b) {
+      box.className = 'alert green';
+      box.textContent = `型號一致（${a}）且已回溫：請同步核對批號與有效期限後再上機。`;
+    } else {
+      box.className = 'alert';
+      box.textContent = '請輸入兩種錫膏型號進行比對。';
+    }
+  };
+  window.tsExportObsidian = () => {
+    const title = document.getElementById('obTitle').value.trim() || '未命名維修案例';
+    const date = document.getElementById('obDate').value || todayStr();
+    const client = document.getElementById('obClient').value.trim() || '[待填]';
+    const model = document.getElementById('obModel').value;
+    const sym = document.getElementById('obSym').value.trim() || '[待補]';
+    const fix = document.getElementById('obFix').value.trim() || '[待補]';
+    const md = `---\ntitle: "${title}"\ndate: ${date}\nclient: "${client}"\nmodel: ${model}\nengineer: "${TCT.data.profile.nameZh}"\ntags: [TCT, ${model}, 維修案例]\n---\n\n# ${title}\n\n- **處理日期**：${date}\n- **客戶**：${client}\n- **機型**：[[${model}]]\n\n## 一、異常現象（實測事實）\n${sym}\n\n## 二、根因與排除步驟\n${fix}\n`;
+    copyText(md, '已複製 Markdown，並同步下載 .md 檔');
+    downloadBlob(`${date}_${model}_${title.replace(/[\\/:*?"<>|]/g, '_')}.md`, md, 'text/markdown;charset=utf-8');
+  };
+})();
+
+
+// ============================================================
+// 模組 3：裝機 (Install)・定期保養 (PM)・MY700 新人認證
+// 模組 4：美光 MMTN 工安檢核・個資遮罩名冊・16 台 MiTAP 月保養
+// ============================================================
+
+(function () {
+  const mState = {
+    pmSub: 'checklist', // checklist | signoff | train
+    pmModel: 'MY700',
+    pmChecks: {},
+    signClient: '旺矽 (MPI)',
+    signSn: '',
+    signDate: todayStr(),
+    signType: '定期保養 (PM)',
+    signNote: '',
+    micronSub: 'mitap', // mitap | ehs | line
+    maskPii: true,
+    workDate: '2027-01-01',
+    isHighRisk: true,
+    lineStage: '開工回報'
+  };
+
+  const TW_HOLIDAYS = new Set([
+    '2026-12-25', '2027-01-01', '2027-02-05', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09', '2027-02-10',
+    '2027-02-28', '2027-03-01', '2027-04-04', '2027-04-05', '2027-05-01', '2027-06-09', '2027-09-15', '2027-10-10'
+  ]);
+
+  const PM_LISTS = {
+    MY700: ['備份 JPI 資料庫並確認容量 < 1.7GB', '清潔噴射頭周邊殘膠與檢查膠閥狀態', '檢查視覺相機鏡頭與光源亮度', '傳板軌道清潔、皮帶張力與感測器測試', '空壓源乾燥度與壓力確認 [依原廠手冊規格]', '跑機功能驗證與記錄異常 Log'],
+    MY300: ['檢查 MIDAS / Hydra 貼裝頭吸嘴與真空值', '清潔 2K/4K 視覺鏡頭與校正基準點', '檢查料車 Agilis Feeder 供料介面', '清潔線性滑軌與傳板輸送皮帶', '備份機台系統參數與校正檔'],
+    AOI: ['檢查工控機記憶體使用率與硬碟剩餘空間', '清潔 3D 投影光學與頂部/側邊光源', '確認傳輸軌道寬度與夾板穩定度', '抽測標準樣板比對 Escape / False Call', '備份 Vision3D 系統設定與元件庫'],
+    MYTower: ['感測器與條碼掃描器清潔測試', '儲位升降機構異音與定位檢查', '濕度／ESD 防護數值核對 [依廠內規範]', '資料庫與盤點紀錄備份'],
+    'HC-850': ['清潔鋼網夾持機構與刮刀座', '檢查印刷頭平行度與視覺對位相機', '清潔擦拭系統與補充擦拭紙', '確認大板（最大 850×610mm）支撐頂針平整度'],
+    MiTAP: ['確認無塵室工安申請與黑卡進廠效期', '檢查 AMC 採樣管路氣密與外觀無折損', '更換專用濾芯與耗材（記錄實際更換日）', '校準／基線數值核對（嚴禁竄改校正日期）', '完工現場 6S 復原與 LINE 群組回報']
+  };
+
+  const TRAIN_ITEMS = [
+    ['Day 1–30｜基礎觀摩', '熟悉漢民 TCT 報修單、工安規定與安全停機上鎖掛牌 (LOTO)'],
+    ['Day 1–30｜基礎觀摩', '獨立完成 MY700 / MY300 / AOI 日常環境巡檢與基礎清潔'],
+    ['Day 1–30｜基礎觀摩', '熟練無網路環境下 JPI 資料庫冷備份與唯讀檢查'],
+    ['Day 31–60｜指導實作', '在資深人員督導下完成 MY700 噴射閥拆裝與點錫測試'],
+    ['Day 31–60｜指導實作', '完成一次完整客戶定期保養 (PM) 並撰寫事實型英文信回報原廠'],
+    ['Day 31–60｜指導實作', '熟練美光 MMTN 進廠申請時程、JHA 與 MiTAP 月保養流程'],
+    ['Day 61–90｜獨立認證', '獨立定位並排除一次客戶停線異常，並補寫進團隊維修知識庫'],
+    ['Day 61–90｜獨立認證', '獨立完成客戶備品報價草稿（確認不外洩進價）與驗收簽核']
+  ];
+
+  // -------------------- MODULE 3: PM & TRAINING --------------------
+  window.renderPmTab = function () {
+    const el = document.getElementById('view-pm');
+    const sub = mState.pmSub;
+    const nav = `
+      <div class="subtabs">
+        <button class="subtab ${sub === 'checklist' ? 'active' : ''}" onclick="pmSetSub('checklist')">分機型 PM / 裝機檢核</button>
+        <button class="subtab ${sub === 'signoff' ? 'active' : ''}" onclick="pmSetSub('signoff')">中英文 A4 客戶驗收簽核單</button>
+        <button class="subtab ${sub === 'train' ? 'active' : ''}" onclick="pmSetSub('train')">部門新人 30/60/90 天認證</button>
+      </div>
+    `;
+    let body = '';
+    if (sub === 'checklist') {
+      const items = PM_LISTS[mState.pmModel] || [];
+      const done = items.filter((_, i) => mState.pmChecks[`${mState.pmModel}_${i}`]).length;
+      body = `
+        <div class="toolbar">
+          ${Object.keys(PM_LISTS).map(k => `<button class="btn ${mState.pmModel === k ? '' : 'btn-ghost'} btn-sm" onclick="pmSetModel('${k}')">${k}</button>`).join('')}
+          <span class="tag tag-blue" style="margin-left:auto;">完成進度 ${done} / ${items.length}</span>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">${esc(mState.pmModel)} 現場保養檢核表（未列原廠門檻均以原廠手冊為準）</h3>
+            <button class="btn btn-ghost btn-xs" onclick="pmResetModel()">重置本機型勾選</button>
+          </div>
+          <div class="panel-body">
+            ${items.map((txt, i) => {
+              const key = `${mState.pmModel}_${i}`;
+              const checked = !!mState.pmChecks[key];
+              return `<label class="check-row"><input type="checkbox" ${checked ? 'checked' : ''} onchange="pmToggleCheck('${key}',this.checked)" /><span><strong>#${i + 1}</strong> ${esc(txt)}</span></label>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } else if (sub === 'signoff') {
+      const items = PM_LISTS[mState.pmModel] || [];
+      body = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">驗收單資訊設定</h3>
+            <button class="btn btn-sm" onclick="printElementById('pmSignPaper')">列印 / 存成 A4 PDF</button>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>客戶名稱</label><input value="${esc(mState.signClient)}" oninput="pmSetSign('signClient',this.value)" /></div>
+              <div class="field"><label>機型</label><select onchange="pmSetModel(this.value)">${Object.keys(PM_LISTS).map(k => `<option ${mState.pmModel === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+              <div class="field"><label>機台序號 S/N</label><input value="${esc(mState.signSn)}" placeholder="[請填實際序號]" oninput="pmSetSign('signSn',this.value)" /></div>
+              <div class="field"><label>服務類型</label><select onchange="pmSetSign('signType',this.value)">${['定期保養 (PM)', '裝機驗收 (Installation)', '異常檢修 (Service)'].map(t => `<option ${mState.signType === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+              <div class="field"><label>實際服務日期（鎖定不竄改）</label><input type="date" value="${esc(mState.signDate)}" onchange="pmSetSign('signDate',this.value)" /></div>
+              <div class="field"><label>現場實測備註</label><input value="${esc(mState.signNote)}" placeholder="僅填現場實測事實" oninput="pmSetSign('signNote',this.value)" /></div>
+            </div>
+          </div>
+        </div>
+        <div class="paper hermes-theme" id="pmSignPaper">${buildPmSignHtml(items)}</div>
+      `;
+    } else {
+      const checks = TCT.data.trainingChecks || {};
+      const done = TRAIN_ITEMS.filter((_, i) => checks[i]).length;
+      body = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">漢民 TCT 新人 30 / 60 / 90 天上機認證檢核（已完成 ${done} / ${TRAIN_ITEMS.length}）</h3>
+          </div>
+          <div class="panel-body">
+            ${TRAIN_ITEMS.map((t, i) => `
+              <label class="check-row">
+                <input type="checkbox" ${checks[i] ? 'checked' : ''} onchange="pmToggleTrain(${i},this.checked)" />
+                <span><span class="tag tag-blue" style="margin-right:8px;">${esc(t[0])}</span>${esc(t[1])}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    el.innerHTML = nav + body;
+  };
+
+  function buildPmSignHtml(items) {
+    const p = TCT.data.profile;
+    return `
+      <div class="p-head" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;margin-bottom:14px;">
+        <div>
+          <h2>FIELD SERVICE / PM ACCEPTANCE REPORT</h2>
+          <div style="color:#475569;font-weight:700;">漢民科技股份有限公司 TCT 部門｜設備服務驗收簽核單</div>
+        </div>
+        <div style="text-align:right;font-size:13px;">
+          <div><strong>Date：</strong>${esc(mState.signDate)}</div>
+          <div><strong>Type：</strong>${esc(mState.signType)}</div>
+        </div>
+      </div>
+      <table>
+        <tr><th style="width:18%;">Customer 客戶</th><td style="width:32%;">${esc(mState.signClient)}</td><th style="width:18%;">Model 機型</th><td style="width:32%;">${esc(mState.signModel || mState.pmModel)}</td></tr>
+        <tr><th>Serial No. 序號</th><td>${esc(mState.signSn || '[待填]')}</td><th>Engineer 工程師</th><td>${esc(p.nameZh)} (${esc(p.nameEn)})</td></tr>
+      </table>
+      <h3>Inspection Checklist 現場檢核項目</h3>
+      <table>
+        <thead><tr><th style="width:8%;">#</th><th>Item 檢核內容</th><th style="width:16%;">Result 狀態</th></tr></thead>
+        <tbody>
+          ${items.map((txt, i) => `<tr><td>${i + 1}</td><td>${esc(txt)}</td><td>${mState.pmChecks[`${mState.pmModel}_${i}`] ? '☑ OK' : '☐ OK / ☐ N/A'}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="margin:12px 0;"><strong>Remarks 現場實測備註：</strong>${esc(mState.signNote || '（無）')}</div>
+      <table style="margin-top:24px;">
+        <tr><th style="width:50%;">Hermes Epitek Engineer 漢民工程師簽名</th><th style="width:50%;">Customer Representative 客戶驗收簽名</th></tr>
+        <tr><td style="height:68px;vertical-align:bottom;">Date: ${esc(mState.signDate)}</td><td style="height:68px;vertical-align:bottom;">Date: ____ / ____ / ____</td></tr>
+      </table>
+    `;
+  }
+
+  window.pmSetSub = (s) => { mState.pmSub = s; renderPmTab(); };
+  window.pmSetModel = (m) => { mState.pmModel = m; renderPmTab(); };
+  window.pmToggleCheck = (k, v) => { mState.pmChecks[k] = v; renderPmTab(); };
+  window.pmResetModel = () => { Object.keys(mState.pmChecks).forEach(k => { if (k.startsWith(mState.pmModel + '_')) delete mState.pmChecks[k]; }); renderPmTab(); };
+  window.pmRefreshPaper = () => { const el = document.getElementById('pmSignPaper'); if (el) el.innerHTML = buildPmSignHtml(PM_LISTS[mState.pmModel] || []); };
+  window.pmSetSign = (k, v) => { mState[k] = v; window.pmRefreshPaper(); };
+  window.mcSetEhs = (k, v) => { mState[k] = v; renderMicronTab(); };
+  window.pmToggleTrain = (i, v) => { TCT.data.trainingChecks[i] = v; TCT.save('已儲存認證進度'); renderPmTab(); };
+
+  // -------------------- MODULE 4: MICRON MMTN & MITAP --------------------
+  function calcSubmitDeadline(workDateStr, highRisk) {
+    if (!workDateStr) return null;
+    let d = new Date(workDateStr + 'T00:00:00');
+    let need = highRisk ? 3 : 2; // 扣除假日往前推工作天（依廠內實際公告微調）
+    while (need > 0) {
+      d.setDate(d.getDate() - 1);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const wd = d.getDay();
+      if (wd !== 0 && wd !== 6 && !TW_HOLIDAYS.has(iso)) need--;
+    }
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} 12:00 前`;
+  }
+
+  function maskId(id) {
+    if (!mState.maskPii) return id;
+    if (!id || id.length < 5) return '****';
+    return id.slice(0, 2) + '*****' + id.slice(-3);
+  }
+
+  window.renderMicronTab = function () {
+    const el = document.getElementById('view-micron');
+    const sub = mState.micronSub;
+    const units = TCT.data.mitapUnits || [];
+    const doneCnt = units.filter(u => u.status === '完工').length;
+    const errCnt = units.filter(u => u.status === '異常').length;
+
+    const nav = `
+      <div class="subtabs">
+        <button class="subtab ${sub === 'mitap' ? 'active' : ''}" onclick="mcSetSub('mitap')">16 台創控 MiTAP 月保養 (${doneCnt}/16)</button>
+        <button class="subtab ${sub === 'ehs' ? 'active' : ''}" onclick="mcSetSub('ehs')">美光 MMTN 進廠截單＆名冊遮罩</button>
+        <button class="subtab ${sub === 'line' ? 'active' : ''}" onclick="mcSetSub('line')">每日 LINE 開完工回報產生器</button>
+      </div>
+    `;
+
+    let body = '';
+    if (sub === 'mitap') {
+      body = `
+        <div class="kpi-row">
+          <div class="kpi blue"><div class="kpi-lbl">納管 MiTAP 總數</div><div class="kpi-val">${units.length}</div></div>
+          <div class="kpi green"><div class="kpi-lbl">本月已完工</div><div class="kpi-val">${doneCnt}</div></div>
+          <div class="kpi ${errCnt ? 'red' : 'green'}"><div class="kpi-lbl">異常待追蹤</div><div class="kpi-val">${errCnt}</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">MMTN 16 台創控 MiTAP 保養進度看板</h3>
+            <button class="btn btn-ghost btn-xs" onclick="mcExportMitapCsv()">匯出本月保養 CSV</button>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>編號</th><th>區域</th><th>本月狀態</th><th>實際保養日期</th><th>耗材／備註</th></tr></thead>
+                <tbody>
+                  ${units.map((u, idx) => `
+                    <tr class="${u.status === '異常' ? 'row-red' : u.status === '進行中' ? 'row-amber' : ''}">
+                      <td><strong>${esc(u.tag)}</strong></td>
+                      <td><input value="${esc(u.area)}" style="width:130px;padding:4px 8px;" onchange="mcUpdUnit(${idx},'area',this.value)" /></td>
+                      <td>
+                        <select style="width:auto;padding:4px 8px;" onchange="mcUpdUnit(${idx},'status',this.value)">
+                          ${['待排', '進行中', '完工', '異常'].map(s => `<option ${u.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td><input type="date" value="${esc(u.lastPm)}" style="width:155px;padding:4px 8px;" onchange="mcUpdUnit(${idx},'lastPm',this.value)" /></td>
+                      <td><input value="${esc(u.note)}" placeholder="例：更換濾芯、校驗 OK" style="width:100%;" onchange="mcUpdUnit(${idx},'note',this.value)" /></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (sub === 'ehs') {
+      const deadline = calcSubmitDeadline(mState.workDate, mState.isHighRisk);
+      const roster = TCT.data.roster || [];
+      body = `
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">美光進廠送審倒數日曆（已避開 2026–2027 國定假日）</h3></div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="field"><label>預計施工日期</label><input type="date" value="${esc(mState.workDate)}" onchange="mcSetEhs('workDate',this.value)" /></div>
+                <div class="field"><label>作業風險等級</label><select onchange="mcSetEhs('isHighRisk',this.value==='1')"><option value="1" ${mState.isHighRisk ? 'selected' : ''}>高風險作業（高架/合梯/活電，建議提前 3 工作天）</option><option value="0" ${!mState.isHighRisk ? 'selected' : ''}>一般作業（建議提前 2 工作天）</option></select></div>
+              </div>
+              <div class="alert amber" style="margin-top:14px;">
+                <strong>建議最晚送審時間：${esc(deadline || '請選擇日期')}</strong><br>
+                <span style="font-size:0.74rem;">※ 實際截止天數以當期美光 MMTN 安委會最新公告為主；高風險務必留意中午 12:00 截單。</span>
+              </div>
+              <div class="alert">進廠必備文件檢核：1. 施工防護計畫（限一個月）｜2. JHA 工作安全分析｜3. 高架防護計畫（若使用合梯）｜4. 無塵室黑卡效期｜5. 施工人員名冊。</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">施工名冊（防身分證外洩模式）</h3>
+              <button class="btn ${mState.maskPii ? 'btn-green' : 'btn-danger'} btn-xs" onclick="mcToggleMask()">${mState.maskPii ? '個資遮罩：已開啟（安全）' : '個資遮罩：已關閉（注意）'}</button>
+            </div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>姓名</th><th>角色</th><th>身分證號</th><th>黑卡到期</th><th>刪</th></tr></thead>
+                  <tbody>
+                    ${roster.map((r, i) => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.role)}</td><td><code>${esc(maskId(r.idNo))}</code></td><td>${esc(r.cardExp)}</td><td><button class="btn btn-ghost btn-xs" onclick="mcDelRoster(${i})">刪</button></td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div class="form-grid" style="margin-top:12px;">
+                <input id="mrName" placeholder="姓名" />
+                <input id="mrRole" placeholder="角色（漢民/易全）" />
+                <input id="mrId" placeholder="身分證（截圖前請開遮罩）" />
+                <input type="date" id="mrExp" />
+              </div>
+              <button class="btn btn-sm" style="margin-top:10px;" onclick="mcAddRoster()">＋ 加入名冊</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      const doneList = units.filter(u => u.status === '完工').map(u => u.tag).join(', ') || '（尚未標記）';
+      const msg = [
+        `【台南美光 MMTN｜漢民 TCT ${mState.lineStage}】`,
+        `日期：${todayStr()}`,
+        `工程：VOC 監測儀 / AMC 採樣管拉管與 MiTAP 保養`,
+        `主承攬商：漢民科技（負責：${TCT.data.profile.nameZh}）`,
+        `進場人數：${(TCT.data.roster || []).length} 人（全員已確認工安裝備與門禁）`,
+        `本日狀態：${mState.lineStage === '開工回報' ? '已完成工具箱會議與現場隔離確認，正式開始作業。' : '已完成今日進度，現場 6S 復原、工具清點無遺留，人員全數安全出廠。'}`,
+        `本月累計完工機台（${doneCnt}/16）：${doneList}`
+      ].join('\n');
+      body = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">美光群組每日 LINE 標準回報</h3>
+            <div style="display:flex;gap:8px;">
+              <button class="btn ${mState.lineStage === '開工回報' ? '' : 'btn-ghost'} btn-xs" onclick="mcSetLineStage('開工回報')">開工回報</button>
+              <button class="btn ${mState.lineStage === '完工回報' ? '' : 'btn-ghost'} btn-xs" onclick="mcSetLineStage('完工回報')">完工回報</button>
+              <button class="btn btn-green btn-xs" onclick="copyText(document.getElementById('mcLineOut').value,'已複製 LINE 回報文字')">一鍵複製</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <textarea id="mcLineOut" rows="9" style="width:100%;font-family:var(--font-sans);">${esc(msg)}</textarea>
+          </div>
+        </div>
+      `;
+    }
+    el.innerHTML = nav + body;
+  };
+
+  window.mcSetSub = (s) => { mState.micronSub = s; renderMicronTab(); };
+  window.mcSetLineStage = (s) => { mState.lineStage = s; renderMicronTab(); };
+  window.mcToggleMask = () => { mState.maskPii = !mState.maskPii; renderMicronTab(); };
+  window.mcUpdUnit = (i, k, v) => { TCT.data.mitapUnits[i][k] = v; if (k === 'status' && v === '完工' && !TCT.data.mitapUnits[i].lastPm) TCT.data.mitapUnits[i].lastPm = todayStr(); TCT.save('已更新 MiTAP 狀態'); renderMicronTab(); };
+  window.mcExportMitapCsv = () => {
+    const rows = [['編號', '區域', '狀態', '保養日期', '備註']];
+    TCT.data.mitapUnits.forEach(u => rows.push([u.tag, u.area, u.status, u.lastPm, u.note]));
+    downloadCsv(`美光MMTN_MiTAP月保養_${todayStr()}.csv`, rows);
+  };
+  window.mcAddRoster = () => {
+    const name = document.getElementById('mrName').value.trim();
+    if (!name) return showToast('請輸入姓名');
+    TCT.data.roster.push({ name, role: document.getElementById('mrRole').value.trim() || '工程師', idNo: document.getElementById('mrId').value.trim(), cardExp: document.getElementById('mrExp').value || '[待填]', highRisk: true });
+    TCT.save('已新增名冊');
+    renderMicronTab();
+  };
+  window.mcDelRoster = (i) => { TCT.data.roster.splice(i, 1); TCT.save('已移除'); renderMicronTab(); };
+})();
+
+
+// ============================================================
+// 模組 5：客戶報價單製單＆毛利防呆（對內 45% 試算 vs 客戶隱藏進價版）
+// 模組 6：TCT 備品料號庫存＆長交期預警
+// 模組 7：漢民 SMT 五大設備（MY700/MY300/AOI/MYTower/HC-850）提案與 ROI
+// ============================================================
+
+(function () {
+  const bState = {
+    qClientMode: true, // true = 隱藏成本（安全給客戶看）
+    qClient: 'DIS TECH',
+    qNo: `QT-${todayStr().replace(/-/g, '')}-01`,
+    qDate: todayStr(),
+    qCurrency: 'TWD',
+    qTax: true,
+    qItems: [
+      { pn: '4006999', desc: 'Mycronic 備品耗材 [請核對原廠品名]', qty: 2, cost: 12000, price: 22000, lead: '6-8 週' }
+    ],
+    roiClientMode: false, // false = 對內備忘（顯示待確認提醒）
+    roiLines: 2,
+    roiChangesPerDay: 8,
+    roiMinSaved: 6,
+    roiWage: 260,
+    roiCapex: 1800000
+  };
+
+  // -------------------- MODULE 5: QUOTATION --------------------
+  window.renderQuoteTab = function () {
+    const el = document.getElementById('view-quote');
+    const items = bState.qItems;
+    const subTotal = items.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.price) || 0), 0);
+    const totalCost = items.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.cost) || 0), 0);
+    const tax = bState.qTax ? Math.round(subTotal * 0.05) : 0;
+    const grand = subTotal + tax;
+    const margin = subTotal > 0 ? Math.round(((subTotal - totalCost) / subTotal) * 100) : 0;
+    const rev45 = Math.round(subTotal * 0.45);
+
+    el.innerHTML = `
+      <div class="toolbar" style="justify-content:space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn ${bState.qClientMode ? 'btn-green' : 'btn-danger'} btn-sm" onclick="qtToggleClientMode()">
+            ${bState.qClientMode ? '目前：對外客戶安全版（已徹底隱藏進價）' : '目前：對內試算模式（含成本與 45% 收益）'}
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="qtCopyEmail()">複製報價寄件信</button>
+          <button class="btn btn-ghost btn-sm" onclick="qtExportCsv()">匯出 CSV</button>
+        </div>
+        <button class="btn btn-sm" onclick="qtPrintSafe()">列印 / 存成 A4 報價單 PDF</button>
+      </div>
+
+      ${!bState.qClientMode ? `
+        <div class="kpi-row">
+          <div class="kpi blue"><div class="kpi-lbl">報價未稅總額</div><div class="kpi-val">${bState.qCurrency} ${subTotal.toLocaleString()}</div></div>
+          <div class="kpi"><div class="kpi-lbl">預估總進價成本</div><div class="kpi-val">${bState.qCurrency} ${totalCost.toLocaleString()}</div></div>
+          <div class="kpi ${margin >= 30 ? 'green' : 'amber'}"><div class="kpi-lbl">預估毛利率</div><div class="kpi-val">${margin}%</div></div>
+          <div class="kpi green"><div class="kpi-lbl">45% 部門 PO 收益試算</div><div class="kpi-val">${bState.qCurrency} ${rev45.toLocaleString()}</div></div>
+        </div>
+      ` : ''}
+
+      <div class="panel">
+        <div class="panel-head"><h3 class="panel-title">報價基本資料＆快速貼上原廠清單</h3></div>
+        <div class="panel-body">
+          <div class="form-grid">
+            <div class="field"><label>客戶名稱</label>
+              <select onchange="qtSetField('qClient',this.value,true)">
+                ${['DIS TECH', '旺矽科技 (MPI)', '緯穎科技 (Wiwynn)', '鴻佰科技 (Ingrasys)', '群創光電', '台灣美光 (Micron)', '其他客戶'].map(c => `<option ${bState.qClient === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>報價單號</label><input value="${esc(bState.qNo)}" oninput="qtSetField('qNo',this.value,false)" /></div>
+            <div class="field"><label>報價日期</label><input type="date" value="${esc(bState.qDate)}" onchange="qtSetField('qDate',this.value,false)" /></div>
+            <div class="field"><label>幣別 / 稅別</label>
+              <div style="display:flex;gap:6px;">
+                <select onchange="qtSetField('qCurrency',this.value,true)">${['TWD', 'USD', 'EUR'].map(c => `<option ${bState.qCurrency === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+                <select onchange="qtSetField('qTax',this.value==='1',true)"><option value="1" ${bState.qTax ? 'selected' : ''}>加 5% 營業稅</option><option value="0" ${!bState.qTax ? 'selected' : ''}>未稅/免稅</option></select>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>原廠料號 P/N</th><th>品名規格（嚴格依原廠資料）</th><th>數量</th>${!bState.qClientMode ? '<th>進價(內部)</th>' : ''}<th>報價單價</th><th>交期</th><th>小計</th><th>刪</th></tr></thead>
+                <tbody>
+                  ${items.map((it, i) => `
+                    <tr>
+                      <td><input value="${esc(it.pn)}" style="width:130px;" onchange="qtUpdItem(${i},'pn',this.value)" /></td>
+                      <td><input value="${esc(it.desc)}" style="min-width:220px;width:100%;" onchange="qtUpdItem(${i},'desc',this.value)" /></td>
+                      <td><input type="number" value="${it.qty}" style="width:72px;" onchange="qtUpdItem(${i},'qty',Number(this.value)||0)" /></td>
+                      ${!bState.qClientMode ? `<td><input type="number" value="${it.cost}" style="width:105px;" onchange="qtUpdItem(${i},'cost',Number(this.value)||0)" /></td>` : ''}
+                      <td><input type="number" value="${it.price}" style="width:110px;" onchange="qtUpdItem(${i},'price',Number(this.value)||0)" /></td>
+                      <td><input value="${esc(it.lead)}" style="width:95px;" onchange="qtUpdItem(${i},'lead',this.value)" /></td>
+                      <td style="font-weight:800;white-space:nowrap;">${((Number(it.qty) || 0) * (Number(it.price) || 0)).toLocaleString()}</td>
+                      <td><button class="btn btn-ghost btn-xs" onclick="qtDelItem(${i})">刪</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="qtAddItem()">＋ 新增品項</button>
+              <input id="qtPaste" style="flex:1;min-width:240px;" placeholder="貼上 Tab/逗號分隔清單（格式：料號, 品名, 數量, 單價）快速匯入..." />
+              <button class="btn btn-ghost btn-sm" onclick="qtParsePaste()">快速匯入行</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper hermes-theme" id="qtPaper">${buildQuotePaper(subTotal, tax, grand)}</div>
+    `;
+  };
+
+  function buildQuotePaper(subTotal, tax, grand) {
+    const p = TCT.data.profile;
+    return `
+      <div class="p-head" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;margin-bottom:14px;">
+        <div>
+          <h2>QUOTATION 報價單</h2>
+          <div style="font-weight:700;color:#475569;">${esc(p.company)}</div>
+        </div>
+        <div style="text-align:right;font-size:13px;">
+          <div><strong>Quotation No.：</strong>${esc(bState.qNo)}</div>
+          <div><strong>Date：</strong>${esc(bState.qDate)}</div>
+          <div><strong>Currency：</strong>${esc(bState.qCurrency)}</div>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <strong>To 客戶名稱：</strong>${esc(bState.qClient)}　｜　<strong>Prepared by 承辦：</strong>${esc(p.nameZh)} (${esc(p.tel)})
+      </div>
+      <table>
+        <thead><tr><th style="width:6%;">#</th><th style="width:18%;">Part No.</th><th>Description 品名規格</th><th style="width:8%;">Qty</th><th style="width:14%;">Unit Price</th><th style="width:14%;">Amount</th><th style="width:12%;">Lead Time</th></tr></thead>
+        <tbody>
+          ${bState.qItems.map((it, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${esc(it.pn)}</td>
+              <td>${esc(it.desc)}</td>
+              <td style="text-align:right;">${it.qty}</td>
+              <td style="text-align:right;">${Number(it.price).toLocaleString()}</td>
+              <td style="text-align:right;font-weight:700;">${((Number(it.qty) || 0) * (Number(it.price) || 0)).toLocaleString()}</td>
+              <td>${esc(it.lead)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div style="text-align:right;margin-top:10px;font-size:14px;">
+        <div>Subtotal 未稅合計：<strong>${esc(bState.qCurrency)} ${subTotal.toLocaleString()}</strong></div>
+        ${bState.qTax ? `<div>VAT (5%) 營業稅：${esc(bState.qCurrency)} ${tax.toLocaleString()}</div>` : ''}
+        <div style="font-size:16px;color:#14245F;margin-top:4px;"><strong>Grand Total 含稅總計：${esc(bState.qCurrency)} ${grand.toLocaleString()}</strong></div>
+      </div>
+      <div style="margin-top:18px;font-size:12px;color:#475569;border-top:1px solid #CBD5E1;padding-top:10px;">
+        <div>1. 報價有效期限：30 天（實際交期以原廠正式訂單確認為準）。</div>
+        <div>2. 聯絡資訊：${esc(p.nameEn)} ${esc(p.nameZh)} / ${esc(p.tel)} ${p.mobile ? '/ ' + esc(p.mobile) : ''} / ${esc(p.email)}</div>
+      </div>
+    `;
+  }
+
+  window.qtToggleClientMode = () => { bState.qClientMode = !bState.qClientMode; renderQuoteTab(); };
+  window.qtSetField = (k, v, full) => { bState[k] = v; if (full) renderQuoteTab(); else window.qtRefreshPaper(); };
+  window.roiSetField = (k, v) => { bState[k] = v; renderRoiTab(); };
+  window.qtAddItem = () => { bState.qItems.push({ pn: '', desc: '', qty: 1, cost: 0, price: 0, lead: '4-6 週' }); renderQuoteTab(); };
+  window.qtUpdItem = (i, k, v) => { bState.qItems[i][k] = v; renderQuoteTab(); };
+  window.qtDelItem = (i) => { bState.qItems.splice(i, 1); renderQuoteTab(); };
+  window.qtRefreshPaper = () => {
+    const sub = bState.qItems.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.price) || 0), 0);
+    const tax = bState.qTax ? Math.round(sub * 0.05) : 0;
+    const el = document.getElementById('qtPaper');
+    if (el) el.innerHTML = buildQuotePaper(sub, tax, sub + tax);
+  };
+  window.qtParsePaste = () => {
+    const raw = document.getElementById('qtPaste').value.trim();
+    if (!raw) return showToast('請先貼上文字');
+    const parts = raw.split(/[\t,，]/).map(s => s.trim());
+    bState.qItems.push({ pn: parts[0] || '', desc: parts[1] || '[待補品名]', qty: Number(parts[2]) || 1, cost: 0, price: Number((parts[3] || '0').replace(/[^\d.]/g, '')) || 0, lead: '待原廠確認' });
+    renderQuoteTab();
+    showToast('已解析並加入報價明細');
+  };
+  window.qtPrintSafe = () => {
+    if (!bState.qClientMode) {
+      bState.qClientMode = true;
+      renderQuoteTab();
+      showToast('已自動切換為客戶安全版（隱藏進價）再列印');
+    }
+    printElementById('qtPaper');
+  };
+  window.qtExportCsv = () => {
+    const rows = [['報價單號', '客戶', '料號', '品名', '數量', '報價單價', '小計', '交期']];
+    bState.qItems.forEach(it => rows.push([bState.qNo, bState.qClient, it.pn, it.desc, it.qty, it.price, (Number(it.qty) || 0) * (Number(it.price) || 0), it.lead]));
+    downloadCsv(`漢民報價_${bState.qClient}_${bState.qDate}.csv`, rows);
+  };
+  window.qtCopyEmail = () => {
+    const sub = bState.qItems.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.price) || 0), 0);
+    const tax = bState.qTax ? Math.round(sub * 0.05) : 0;
+    const msg = `主旨：【漢民科技報價單】${bState.qClient} 備品／耗材報價 (${bState.qNo})\n\n您好：\n\n附上本次貴司詢問品項之正式報價單（單號：${bState.qNo}，共 ${bState.qItems.length} 項，${bState.qTax ? '含稅' : '未稅'}總計 ${bState.qCurrency} ${(sub + tax).toLocaleString()}），請卓參。\n實際交期以正式訂單成立後原廠回覆為準，如有任何問題歡迎隨時聯繫。\n\nBest regards,\n${TCT.signatureText()}`;
+    copyText(msg, '已複製報價寄件信（不含內部成本）');
+  };
+
+  // -------------------- MODULE 6: SPARE PARTS INVENTORY --------------------
+  window.renderPartsTab = function () {
+    const el = document.getElementById('view-parts');
+    const list = TCT.data.parts || [];
+    const redCnt = list.filter(p => p.stock < p.safe).length;
+    const longLead = list.filter(p => p.leadWeeks >= 6 && p.stock <= p.safe).length;
+
+    el.innerHTML = `
+      <div class="kpi-row">
+        <div class="kpi blue"><div class="kpi-lbl">納管備品料號</div><div class="kpi-val">${list.length}</div></div>
+        <div class="kpi ${redCnt ? 'red' : 'green'}"><div class="kpi-lbl">低於安全庫存</div><div class="kpi-val">${redCnt}</div><div class="kpi-note">需立刻請購補貨</div></div>
+        <div class="kpi ${longLead ? 'amber' : 'green'}"><div class="kpi-lbl">長交期(≥6週)警戒</div><div class="kpi-val">${longLead}</div><div class="kpi-note">避免客戶斷料停機</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">TCT 雙線備品庫存與長交期預警表</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-xs" onclick="ptCopyInquiry()">產生英文原廠詢價信</button>
+            <button class="btn btn-ghost btn-xs" onclick="ptExportCsv()">匯出請購 CSV</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>料號 P/N</th><th>品名</th><th>線別 / 機型</th><th>現有 / 安全</th><th>交期(週)</th><th>儲位</th><th>領用／入庫（日期鎖定）</th></tr></thead>
+              <tbody>
+                ${list.map((p, i) => {
+                  const low = p.stock < p.safe;
+                  const warn = !low && p.leadWeeks >= 6 && p.stock === p.safe;
+                  return `<tr class="${low ? 'row-red' : warn ? 'row-amber' : ''}">
+                    <td><code>${esc(p.pn)}</code></td>
+                    <td><strong>${esc(p.name)}</strong><div style="font-size:0.7rem;color:var(--muted);">${esc(p.note)}</div></td>
+                    <td><span class="tag ${p.line === 'SMT' ? 'tag-blue' : 'tag-green'}">${esc(p.line)}</span> ${esc(p.model)}</td>
+                    <td><strong style="color:${low ? 'var(--red)' : 'var(--green)'};">${p.stock}</strong> / ${p.safe}</td>
+                    <td>${p.leadWeeks} 週 ${p.leadWeeks >= 6 ? '<span class="tag tag-amber">長交期</span>' : ''}</td>
+                    <td>${esc(p.loc)}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn btn-ghost btn-xs" onclick="ptMove(${i},-1)">領用 -1</button>
+                      <button class="btn btn-ghost btn-xs" onclick="ptMove(${i},1)">補貨 +1</button>
+                      <button class="btn btn-ghost btn-xs" onclick="ptDel(${i})">刪</button>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="form-grid" style="margin-top:14px;">
+            <input id="ptPn" placeholder="新料號（無則填 [依原廠手冊確認]）" />
+            <input id="ptName" placeholder="品名" />
+            <select id="ptLine"><option>SMT</option><option>創控</option></select>
+            <input id="ptModel" placeholder="適用機型（如 MY700）" />
+            <input type="number" id="ptStock" placeholder="現有庫存" value="0" />
+            <input type="number" id="ptSafe" placeholder="安全庫存" value="2" />
+            <input type="number" id="ptLead" placeholder="交期(週)" value="6" />
+            <button class="btn btn-sm" onclick="ptAdd()">＋ 新增料號</button>
+          </div>
+        </div>
+      </div>
+
+      ${(TCT.data.partLogs || []).length ? `
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">近期出入庫流水帳（歷史日期鎖定不竄改）</h3></div>
+          <div class="panel-body">
+            ${TCT.data.partLogs.slice(0, 10).map(l => `<div style="font-size:0.76rem;padding:5px 0;border-bottom:1px solid var(--border);"><strong>${esc(l.date)}</strong> ｜ <code>${esc(l.pn)}</code> ${esc(l.name)} ｜ <strong>${l.delta > 0 ? '+' + l.delta : l.delta}</strong>（餘 ${l.after}）｜ ${esc(l.by)}</div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+  };
+
+  window.ptMove = (i, delta) => {
+    const p = TCT.data.parts[i];
+    if (p.stock + delta < 0) return showToast('庫存不足，無法扣減');
+    p.stock += delta;
+    TCT.data.partLogs.unshift({ date: todayStr(), pn: p.pn, name: p.name, delta, after: p.stock, by: TCT.data.profile.nameZh });
+    TCT.save('已更新庫存並寫入不可竄改流水帳');
+    renderPartsTab();
+  };
+  window.ptAdd = () => {
+    const name = document.getElementById('ptName').value.trim();
+    if (!name) return showToast('請輸入品名');
+    TCT.data.parts.push({
+      pn: document.getElementById('ptPn').value.trim() || '[依原廠手冊確認]',
+      name,
+      line: document.getElementById('ptLine').value,
+      model: document.getElementById('ptModel').value.trim() || 'SMT',
+      stock: Number(document.getElementById('ptStock').value) || 0,
+      safe: Number(document.getElementById('ptSafe').value) || 2,
+      leadWeeks: Number(document.getElementById('ptLead').value) || 6,
+      loc: '公司倉',
+      note: ''
+    });
+    TCT.save('已新增備品料號');
+    renderPartsTab();
+  };
+  window.ptDel = (i) => { if (!confirm('刪除此料號？')) return; TCT.data.parts.splice(i, 1); TCT.save('已刪除'); renderPartsTab(); };
+  window.ptExportCsv = () => {
+    const rows = [['料號', '品名', '產品線', '機型', '現有庫存', '安全庫存', '建議補貨數', '交期週數']];
+    TCT.data.parts.forEach(p => rows.push([p.pn, p.name, p.line, p.model, p.stock, p.safe, Math.max(0, p.safe - p.stock), p.leadWeeks]));
+    downloadCsv(`漢民TCT備品庫存_${todayStr()}.csv`, rows);
+  };
+  window.ptCopyInquiry = () => {
+    const low = TCT.data.parts.filter(p => p.stock < p.safe);
+    const lines = (low.length ? low : TCT.data.parts.slice(0, 3)).map((p, i) => `${i + 1}. P/N: ${p.pn} | ${p.name} (${p.model}) | Qty: ${Math.max(1, p.safe - p.stock)}`).join('\n');
+    const txt = `Subject: Spare Parts Quotation & Lead Time Inquiry - Hermes Epitek TCT\n\nDear Team,\n\nCould you please provide the latest quotation and estimated lead time for the following spare parts?\n\n${lines}\n\nThank you for your support.\n\nBest regards,\n${TCT.signatureText()}`;
+    copyText(txt, '已複製英文原廠詢價信');
+  };
+
+  // -------------------- MODULE 7: 5-MACHINE SPECS & ROI --------------------
+  const SPEC_ROWS = [
+    ['MY700', '噴射點錫 / 點膠機', '無需鋼網、快速換線、適用高混合少量多樣與異形板', '最小點徑文件差異（簡報 180µm vs 規格書 210µm）[待原廠書面確認]；High speed / Board indexing 需確認選配'],
+    ['MY300', '高彈性 SMT 貼片機', '少量多樣快速換線；MIDAS 頭支援 2K/4K 相機、單件 140g 上限', '實際產能與吸嘴配置 [依原廠規格書確認]'],
+    ['Mycronic AOI', '3D 光學檢測系統', 'Vision3D 檢測 Escape / False Call 分析', '大板高負載工控機建議評估 64GB RAM 避免 Committed 爆滿'],
+    ['MYTower', 'SMD 智能料塔', '自動存取捲料、減少人工找料換線與盤點錯誤', '單塔儲位上限依料盤厚度配置 [依原廠估算表確認]'],
+    ['HC-850', '大板鋼板印刷機', '支援大尺寸基板（850×610 mm 滿板大印刷，可搭配 MY700 複合產線）', '850×610mm 滿板僅 HC-850 可放；其餘細部參數 [待原廠確認]']
+  ];
+
+  window.renderRoiTab = function () {
+    const el = document.getElementById('view-roi');
+    const annualHours = Math.round((bState.roiLines * bState.roiChangesPerDay * bState.roiMinSaved * 260) / 60);
+    const annualSave = annualHours * bState.roiWage;
+    const paybackMo = annualSave > 0 ? ((bState.roiCapex / annualSave) * 12).toFixed(1) : '—';
+
+    el.innerHTML = `
+      <div class="toolbar" style="justify-content:space-between;">
+        <button class="btn ${bState.roiClientMode ? 'btn-green' : 'btn-ghost'} btn-sm" onclick="roiToggleMode()">
+          ${bState.roiClientMode ? '目前：對外客戶簡報模式（已隱藏內部備忘）' : '目前：對內提案備忘模式（含原廠待確認防呆提醒）'}
+        </button>
+        <button class="btn btn-sm" onclick="printElementById('roiPaper')">列印 / 存成提案 PDF</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3 class="panel-title">MYTower 智能料塔省工 ROI 參數（以 260 工作日估算）</h3></div>
+        <div class="panel-body">
+          <div class="form-grid">
+            <div class="field"><label>導入產線數</label><input type="number" value="${bState.roiLines}" onchange="roiSetField('roiLines',Number(this.value)||1)" /></div>
+            <div class="field"><label>每線每日換料／找料次數</label><input type="number" value="${bState.roiChangesPerDay}" onchange="roiSetField('roiChangesPerDay',Number(this.value)||1)" /></div>
+            <div class="field"><label>每次預估節省分鐘</label><input type="number" value="${bState.roiMinSaved}" onchange="roiSetField('roiMinSaved',Number(this.value)||1)" /></div>
+            <div class="field"><label>作業員換算時薪 (TWD)</label><input type="number" value="${bState.roiWage}" onchange="roiSetField('roiWage',Number(this.value)||200)" /></div>
+            <div class="field"><label>設備預估導入金額 (TWD)</label><input type="number" step="50000" value="${bState.roiCapex}" onchange="roiSetField('roiCapex',Number(this.value)||0)" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper hermes-theme" id="roiPaper">
+        <div class="p-head" style="padding-bottom:10px;margin-bottom:14px;">
+          <h2>漢民 SMT 核心設備方案對照 ＆ MYTower 效益估算</h2>
+          <div style="color:#475569;font-weight:700;">Hermes Epitek Corp. TCT Dept.｜僅列原廠公開與現場實證資訊，未確認數值一律待原廠正式確認</div>
+        </div>
+        <h3>一、MYTower 智能料塔人力節省試算</h3>
+        <table>
+          <tr><th>預估年省找料工時</th><th>預估年省直接人力成本</th><th>單純人力回本週期（不含停線與錯料損失）</th></tr>
+          <tr><td style="font-size:18px;font-weight:800;">${annualHours.toLocaleString()} 小時 / 年</td><td style="font-size:18px;font-weight:800;color:#15803D;">NT$ ${annualSave.toLocaleString()} / 年</td><td style="font-size:18px;font-weight:800;color:#14245F;">約 ${paybackMo} 個月</td></tr>
+        </table>
+        <h3>二、五大主力設備定位對照（MY700 / MY300 / AOI / MYTower / HC-850）</h3>
+        <table>
+          <thead><tr><th style="width:14%;">機型</th><th style="width:20%;">設備定位</th><th>核心導入場景</th>${!bState.roiClientMode ? '<th style="width:30%;">對內防呆／待原廠確認提醒</th>' : ''}</tr></thead>
+          <tbody>
+            ${SPEC_ROWS.map(r => `<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>${!bState.roiClientMode ? `<td style="color:#B45309;">${esc(r[3])}</td>` : ''}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  };
+
+  window.roiToggleMode = () => { bState.roiClientMode = !bState.roiClientMode; renderRoiTab(); };
+})();
+
+
+// ============================================================
+// 模組 8：瑞典 Mycronic 原廠英文信・48h Case 追蹤・雙語術語庫
+// 模組 9：8D 異常報告＆部門月報／QBR 簡報（Editorial vs 漢民藍白）
+// 模組 10：100% 離線照片拼圖遮罩・差旅報帳・個人簽名檔設定
+// ============================================================
+
+(function () {
+  const dState = {
+    mailSub: 'compose', // compose | cases | glossary
+    mailTpl: 'down',
+    mailClient: '旺矽 (MPI)',
+    mailModel: 'MY700',
+    mailSn: '',
+    mailDetail: '',
+    glossQ: '',
+    repStyle: 'editorial', // editorial | hermes
+    repType: '8d', // 8d | monthly
+    r8Client: '客戶名稱',
+    r8Model: 'MY700 / AOI',
+    r8Date: todayStr(),
+    r8Sym: '[請填入現場實測異常現象與發生時間]',
+    r8Root: '[請填入經現場驗證之根因，勿臆測]',
+    r8Fix: '[請填入已完成之對策與驗證數據]',
+    utilSub: 'photo', // photo | travel | profile
+    photoTool: 'box' // box | blur
+  };
+
+  const MAIL_TEMPLATES = {
+    down: ['機台 Down 緊急開 Case（請原廠遠端）', (c, m, sn, det) => `Subject: [URGENT] Machine Down Support Request - ${m} (S/N: ${sn || '[S/N]'})\n\nDear Mycronic Support Team,\n\nWe are currently supporting a customer site (${c}) where ${m} (S/N: ${sn || '[S/N]'}) encountered an unexpected stop.\n\nObserved Facts & Troubleshooting Done:\n${det || '- [Insert exact error code, timestamp, and verified checks]'}\n\nCould you please review the attached logs and advise the next recommended action or arrange a remote session?\n\nBest regards,\n${TCT.signatureText()}`],
+    log: ['附 Log / 壓測數據請原廠判讀根因', (c, m, sn, det) => `Subject: Log Analysis Request - ${m} (S/N: ${sn || '[S/N]'})\n\nDear Mycronic Support Team,\n\nPlease find attached the machine logs collected on-site from ${m} (S/N: ${sn || '[S/N]'}).\n\nSummary of On-Site Measurements:\n${det || '- [Insert measured numbers & timestamps without alteration]'}\n\nWe would appreciate your technical assessment based on the attached data.\n\nBest regards,\n${TCT.signatureText()}`],
+    lead: ['催原廠備品交期 / 確認出貨日', (c, m, sn, det) => `Subject: Follow-up on Spare Part Lead Time - ${m}\n\nDear Team,\n\nCould you kindly provide an updated shipping schedule for the ordered spare part(s) related to ${m}?\n\nDetails:\n${det || '- PO / Part No.: [Insert PO & P/N]'}\n\nThank you for your prompt update.\n\nBest regards,\n${TCT.signatureText()}`],
+    upgrade: ['向客戶提出客觀硬體升級建議（如 AOI 記憶體）', (c, m, sn, det) => `Subject: ${m} 工控機實測數據與硬體升級建議說明\n\n您好：\n\n針對貴司 ${m}（序號：${sn || '[待填]'}）先前發生之異常，以下提供現場實測紀錄與改善建議供評估：\n\n${det || '- 實測現象與數據：[請僅填寫現場實際量測值]'}\n\n如確認安排升級或需進一步測試窗口，歡迎隨時告知。\n\nBest regards,\n${TCT.signatureText()}`]
+  };
+
+  const GLOSSARY = [
+    ['Escape（漏檢）', 'AOI 未檢出實際不良品，屬最嚴重風險，調參數時不可因降誤判而增加漏檢。'],
+    ['False Call（誤判）', 'AOI 將良品誤判為不良，增加複判人力負擔。'],
+    ['MIDAS', 'Mycronic MY300 高精度貼裝頭（2K/4K 相機，單顆元件重量上限 140g）。'],
+    ['JPI / JMC', 'Mycronic 噴射點錫資料庫與管控軟體；需防 Access 2GB 滿載並定期封存壓縮。'],
+    ['Committed Memory', 'Windows 已認可記憶體總量，若遠超實體 RAM（如 32GB 機台飆至 52GB）易致 Vision3D 當機。'],
+    ['AMC / MiTAP', '氣載分子汙染物監測設備（創控產品線），美光無塵室定期保養核心設備。'],
+    ['JHA', 'Job Hazard Analysis（工作安全分析），美光 MMTN 進廠必備工安文件。'],
+    ['PIP（Pin-in-Paste）', '通孔回流焊／填孔製程，緯穎大板產線常見關注項目。'],
+    ['MTTR', 'Mean Time To Repair，平均修復時間，客服部門重要績效指標。']
+  ];
+
+  // -------------------- MODULE 8: MAIL & GLOSSARY --------------------
+  window.renderMailTab = function () {
+    const el = document.getElementById('view-mail');
+    const sub = dState.mailSub;
+    const cases = TCT.data.cases || [];
+    const nav = `
+      <div class="subtabs">
+        <button class="subtab ${sub === 'compose' ? 'active' : ''}" onclick="mlSetSub('compose')">原廠英文信＆事實護欄</button>
+        <button class="subtab ${sub === 'cases' ? 'active' : ''}" onclick="mlSetSub('cases')">原廠 Case 48h 追蹤 (${cases.length})</button>
+        <button class="subtab ${sub === 'glossary' ? 'active' : ''}" onclick="mlSetSub('glossary')">SMT / AOI 雙語術語速查</button>
+      </div>
+    `;
+
+    let body = '';
+    if (sub === 'compose') {
+      const txt = MAIL_TEMPLATES[dState.mailTpl][1](dState.mailClient, dState.mailModel, dState.mailSn, dState.mailDetail);
+      body = `
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">情境與現場事實填入</h3></div>
+            <div class="panel-body">
+              <div class="alert amber"><strong>事實護欄：</strong>只寫原廠手冊與現場實測數據，絕不捏造未確認承諾、絕不竄改截圖或校正日期。</div>
+              <div class="form-grid">
+                <div class="field"><label>信件情境</label><select onchange="mlSetField('mailTpl',this.value,true)">${Object.entries(MAIL_TEMPLATES).map(([k, v]) => `<option value="${k}" ${dState.mailTpl === k ? 'selected' : ''}>${esc(v[0])}</option>`).join('')}</select></div>
+                <div class="field"><label>客戶</label><input value="${esc(dState.mailClient)}" oninput="mlSetField('mailClient',this.value,false)" /></div>
+                <div class="field"><label>機型</label><input value="${esc(dState.mailModel)}" oninput="mlSetField('mailModel',this.value,false)" /></div>
+                <div class="field"><label>序號 S/N</label><input value="${esc(dState.mailSn)}" placeholder="[請填序號]" oninput="mlSetField('mailSn',this.value,false)" /></div>
+              </div>
+              <div class="field" style="margin-top:10px;"><label>實測現象、錯誤碼與已做排除步驟</label><textarea rows="5" oninput="mlSetField('mailDetail',this.value,false)">${esc(dState.mailDetail)}</textarea></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">產出信件草稿（自動帶入個人漢民簽名檔）</h3>
+              <button class="btn btn-sm" onclick="copyText(document.getElementById('mlOut').value,'已複製信件草稿')">複製全文</button>
+            </div>
+            <div class="panel-body"><textarea id="mlOut" rows="14" style="width:100%;font-family:var(--font-mono);font-size:0.78rem;">${esc(txt)}</textarea></div>
+          </div>
+        </div>
+      `;
+    } else if (sub === 'cases') {
+      body = `
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">原廠 Case 回覆追蹤（逾 2 天未回自動標紅）</h3></div>
+          <div class="panel-body">
+            <div class="form-grid" style="margin-bottom:14px;">
+              <input id="csCli" placeholder="客戶" />
+              <input id="csMod" placeholder="機型（如 MY700）" />
+              <input id="csSub" placeholder="Case 主旨" />
+              <input type="date" id="csDate" value="${todayStr()}" />
+              <button class="btn btn-sm" onclick="mlAddCase()">＋ 建立追蹤</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>客戶 / 機型</th><th>主旨</th><th>寄出日</th><th>狀態</th><th>操作</th></tr></thead>
+                <tbody>
+                  ${cases.map((c, i) => {
+                    const diff = daysUntil(c.sentAt);
+                    const overdue = c.status === '等待原廠' && diff !== null && diff <= -2;
+                    return `<tr class="${overdue ? 'row-red' : ''}">
+                      <td><strong>${esc(c.client)}</strong> · ${esc(c.model)}</td>
+                      <td>${esc(c.subject)} ${overdue ? '<span class="tag tag-red">逾 48h 未回</span>' : ''}</td>
+                      <td>${esc(c.sentAt)}</td>
+                      <td><select style="width:auto;padding:4px 8px;" onchange="mlUpdCase(${i},this.value)">${['等待原廠', '原廠已回', '已結案'].map(s => `<option ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+                      <td style="white-space:nowrap;">
+                        <button class="btn btn-ghost btn-xs" onclick="mlCopyFollow(${i})">生催信</button>
+                        <button class="btn btn-ghost btn-xs" onclick="mlDelCase(${i})">刪</button>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      const q = dState.glossQ.trim().toLowerCase();
+      const rows = GLOSSARY.filter(g => !q || (g[0] + g[1]).toLowerCase().includes(q));
+      body = `
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">SMT / AOI / 創控 雙語術語速查</h3></div>
+          <div class="panel-body">
+            <input style="width:100%;margin-bottom:12px;" placeholder="搜尋術語（Escape、MIDAS、JPI、AMC、JHA...）" value="${esc(dState.glossQ)}" oninput="mlSearchGloss(this.value)" />
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:28%;">術語</th><th>現場實務說明</th></tr></thead>
+                <tbody>${rows.map(r => `<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td></tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    el.innerHTML = nav + body;
+  };
+
+  window.mlSetSub = (s) => { dState.mailSub = s; renderMailTab(); };
+  window.mlSetField = (k, v, full) => { dState[k] = v; if (full) renderMailTab(); else window.mlRefresh(); };
+  window.rpSetField = (k, v) => { dState[k] = v; window.rpRefresh(); };
+  window.mlRefresh = () => { const el = document.getElementById('mlOut'); if (el) el.value = MAIL_TEMPLATES[dState.mailTpl][1](dState.mailClient, dState.mailModel, dState.mailSn, dState.mailDetail); };
+  window.mlAddCase = () => {
+    const sub = document.getElementById('csSub').value.trim();
+    if (!sub) return showToast('請輸入主旨');
+    TCT.data.cases.unshift({ id: 'C' + Date.now(), client: document.getElementById('csCli').value.trim() || '客戶', model: document.getElementById('csMod').value.trim() || 'MY700', subject: sub, sentAt: document.getElementById('csDate').value || todayStr(), status: '等待原廠', note: '' });
+    TCT.save('已加入追蹤');
+    renderMailTab();
+  };
+  window.mlUpdCase = (i, v) => { TCT.data.cases[i].status = v; TCT.save('狀態更新'); renderMailTab(); };
+  window.mlDelCase = (i) => { TCT.data.cases.splice(i, 1); TCT.save('已刪除'); renderMailTab(); };
+  window.mlCopyFollow = (i) => {
+    const c = TCT.data.cases[i];
+    copyText(`Subject: Gentle Follow-up: ${c.subject}\n\nDear Support Team,\n\nFollowing up on our message sent on ${c.sentAt} regarding ${c.model} (${c.subject}). Could you kindly share any update when convenient?\n\nBest regards,\n${TCT.signatureText()}`, '已複製英文禮貌催信');
+  };
+  window.mlSearchGloss = (v) => { dState.glossQ = v; renderMailTab(); };
+
+  // -------------------- MODULE 9: 8D REPORT & MONTHLY QBR --------------------
+  window.renderReportTab = function () {
+    const el = document.getElementById('view-report');
+    const srs = TCT.data.srRecords || [];
+    const closed = srs.filter(x => x.status === '已結案').length;
+    const rate = srs.length ? Math.round((closed / srs.length) * 100) : 0;
+    const totalPo = srs.reduce((s, x) => s + (Number(x.poAmt) || 0), 0);
+    const rev45 = Math.round(totalPo * 0.45);
+    const avgHr = srs.length ? (srs.reduce((s, x) => s + (Number(x.hours) || 0), 0) / srs.length).toFixed(1) : '0';
+
+    el.innerHTML = `
+      <div class="toolbar" style="justify-content:space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn ${dState.repType === '8d' ? '' : 'btn-ghost'} btn-sm" onclick="rpSetType('8d')">客戶 8D 異常技術報告</button>
+          <button class="btn ${dState.repType === 'monthly' ? '' : 'btn-ghost'} btn-sm" onclick="rpSetType('monthly')">部門月報＆QBR（SR / 45% PO）</button>
+          <button class="btn btn-ghost btn-sm" onclick="rpToggleStyle()">切換風格：${dState.repStyle === 'editorial' ? 'Editorial 極簡雜誌版' : '漢民藍白商務版'}</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="rpExportHtml()">匯出單檔離線 HTML</button>
+          <button class="btn btn-sm" onclick="printElementById('repPaper')">列印 / 存 PDF</button>
+        </div>
+      </div>
+
+      ${dState.repType === '8d' ? `
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">8D 異常報告內容（嚴守事實，日期不可竄改）</h3></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>客戶名稱</label><input value="${esc(dState.r8Client)}" oninput="rpSetField('r8Client',this.value)" /></div>
+              <div class="field"><label>機型 / 序號</label><input value="${esc(dState.r8Model)}" oninput="rpSetField('r8Model',this.value)" /></div>
+              <div class="field"><label>報告日期</label><input type="date" value="${esc(dState.r8Date)}" onchange="rpSetField('r8Date',this.value)" /></div>
+            </div>
+            <div class="grid-3" style="margin-top:10px;">
+              <div class="field"><label>異常現象（D2）</label><textarea rows="3" oninput="rpSetField('r8Sym',this.value)">${esc(dState.r8Sym)}</textarea></div>
+              <div class="field"><label>根因分析（D4）</label><textarea rows="3" oninput="rpSetField('r8Root',this.value)">${esc(dState.r8Root)}</textarea></div>
+              <div class="field"><label>永久對策與驗證（D5–D6）</label><textarea rows="3" oninput="rpSetField('r8Fix',this.value)">${esc(dState.r8Fix)}</textarea></div>
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">新增本月客服 SR ＆ PO 紀錄</h3></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <input type="date" id="srDate" value="${todayStr()}" />
+              <input id="srCli" placeholder="客戶名稱" />
+              <input id="srMod" placeholder="機型" />
+              <input id="srTitle" placeholder="處理項目摘要" />
+              <input type="number" id="srHr" placeholder="工時(hr)" value="2" />
+              <input type="number" id="srPo" placeholder="成交 PO 金額(TWD)" value="0" />
+              <button class="btn btn-sm" onclick="rpAddSr()">＋ 加入紀錄</button>
+            </div>
+          </div>
+        </div>
+      `}
+
+      <div class="paper ${dState.repStyle === 'editorial' ? 'editorial-theme' : 'hermes-theme'}" id="repPaper">
+        ${buildReportHtml(srs, rate, totalPo, rev45, avgHr)}
+      </div>
+    `;
+  };
+
+  function buildReportHtml(srs, rate, totalPo, rev45, avgHr) {
+    const p = TCT.data.profile;
+    if (dState.repType === '8d') {
+      return `
+        <div class="p-head" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;margin-bottom:16px;">
+          <div>
+            <h2>TECHNICAL SERVICE 8D REPORT</h2>
+            <div style="color:#475569;font-weight:700;">${esc(p.company)}｜TCT 部門技術異常分析報告</div>
+          </div>
+          <div style="text-align:right;font-size:13px;"><div>Date: ${esc(dState.r8Date)}</div><div>Engineer: ${esc(p.nameZh)}</div></div>
+        </div>
+        <table>
+          <tr><th style="width:18%;">客戶名稱</th><td style="width:32%;">${esc(dState.r8Client)}</td><th style="width:18%;">機型 / 序號</th><td style="width:32%;">${esc(dState.r8Model)}</td></tr>
+        </table>
+        <h3>D2. 異常現象描述（事實與實測數據）</h3>
+        <p style="white-space:pre-line;">${esc(dState.r8Sym)}</p>
+        <h3>D4. 根因分析（經現場驗證）</h3>
+        <p style="white-space:pre-line;">${esc(dState.r8Root)}</p>
+        <h3>D5–D6. 改善對策與驗證結果</h3>
+        <p style="white-space:pre-line;">${esc(dState.r8Fix)}</p>
+        <div style="margin-top:24px;border-top:1px solid #CBD5E1;padding-top:10px;font-size:12px;color:#475569;">${esc(TCT.signatureText()).replace(/\n/g, ' ｜ ')}</div>
+      `;
+    }
+    return `
+      <div class="p-head" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;margin-bottom:16px;">
+        <div>
+          <h2>TCT 部門客服績效月報 ＆ QBR 摘要</h2>
+          <div style="color:#475569;font-weight:700;">${esc(p.company)}｜製表人：${esc(p.nameZh)}</div>
+        </div>
+        <div style="text-align:right;font-size:13px;">製表日期：${todayStr()}</div>
+      </div>
+      <table>
+        <tr><th>總服務件數</th><th>SR 結案率</th><th>平均處理工時 (MTTR)</th><th>PO 訂單總額</th><th>45% 部門收益貢獻</th></tr>
+        <tr>
+          <td style="font-size:18px;font-weight:800;">${srs.length} 件</td>
+          <td style="font-size:18px;font-weight:800;color:#15803D;">${rate}%</td>
+          <td style="font-size:18px;font-weight:800;">${avgHr} hr</td>
+          <td style="font-size:18px;font-weight:800;">NT$ ${totalPo.toLocaleString()}</td>
+          <td style="font-size:18px;font-weight:800;color:#14245F;">NT$ ${rev45.toLocaleString()}</td>
+        </tr>
+      </table>
+      <h3>服務案件明細</h3>
+      <table>
+        <thead><tr><th>日期</th><th>客戶</th><th>機型</th><th>處理項目</th><th>狀態</th><th>工時</th><th>PO 金額</th></tr></thead>
+        <tbody>
+          ${srs.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.client)}</td><td>${esc(x.model)}</td><td>${esc(x.title)}</td><td>${esc(x.status)}</td><td>${x.hours}h</td><td>${Number(x.poAmt).toLocaleString()}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  window.rpSetType = (t) => { dState.repType = t; renderReportTab(); };
+  window.rpToggleStyle = () => { dState.repStyle = dState.repStyle === 'editorial' ? 'hermes' : 'editorial'; renderReportTab(); };
+  window.rpRefresh = () => { const el = document.getElementById('repPaper'); if (el) el.innerHTML = buildReportHtml(TCT.data.srRecords || [], 0, 0, 0, 0); };
+  window.rpAddSr = () => {
+    const title = document.getElementById('srTitle').value.trim();
+    if (!title) return showToast('請輸入處理項目');
+    TCT.data.srRecords.unshift({ date: document.getElementById('srDate').value || todayStr(), client: document.getElementById('srCli').value.trim() || '客戶', model: document.getElementById('srMod').value.trim() || 'SMT', title, status: '已結案', hours: Number(document.getElementById('srHr').value) || 1, poAmt: Number(document.getElementById('srPo').value) || 0 });
+    TCT.save('已新增 SR 紀錄');
+    renderReportTab();
+  };
+  window.rpExportHtml = () => {
+    const inner = document.getElementById('repPaper').innerHTML;
+    const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>漢民 TCT 報告</title><style>body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;max-width:960px;margin:32px auto;padding:0 24px;color:#0F172A;line-height:1.6}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{border:1px solid #CBD5E1;padding:8px 10px;text-align:left}th{background:#14245F;color:#FFF}h2{color:#14245F;margin:0 0 6px}h3{color:#14245F;border-bottom:1px solid #CBD5E1;padding-bottom:4px}</style></head><body>${inner}</body></html>`;
+    downloadBlob(`漢民TCT報告_${todayStr()}.html`, html, 'text/html;charset=utf-8');
+    showToast('已匯出獨立離線 HTML 報告（可直接寄給客戶或主管）');
+  };
+
+  // -------------------- MODULE 10: OFFLINE PHOTO + TRAVEL + PROFILE --------------------
+  let photoImg = null, isDraw = false, sx = 0, sy = 0;
+
+  window.renderUtilsTab = function () {
+    const el = document.getElementById('view-utils');
+    const sub = dState.utilSub;
+    const nav = `
+      <div class="subtabs">
+        <button class="subtab ${sub === 'photo' ? 'active' : ''}" onclick="utSetSub('photo')">100% 離線現場修圖＆遮序號</button>
+        <button class="subtab ${sub === 'travel' ? 'active' : ''}" onclick="utSetSub('travel')">差旅費報帳彙整</button>
+        <button class="subtab ${sub === 'profile' ? 'active' : ''}" onclick="utSetSub('profile')">我的漢民簽名檔＆資料備份</button>
+      </div>
+    `;
+
+    let body = '';
+    if (sub === 'photo') {
+      body = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">100% 瀏覽器離線圖片遮罩與紅框標註（絕不上傳客戶照片，輸出自動去 EXIF）</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn ${dState.photoTool === 'box' ? '' : 'btn-ghost'} btn-xs" onclick="utSetPhotoTool('box')">紅框標註</button>
+              <button class="btn ${dState.photoTool === 'blur' ? '' : 'btn-ghost'} btn-xs" onclick="utSetPhotoTool('blur')">黑塊遮序號／個資</button>
+              <button class="btn btn-green btn-xs" onclick="utDownloadPhoto()">下載無 EXIF 壓縮圖</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar">
+              <input type="file" accept="image/*" onchange="utLoadPhoto(event)" />
+              <span style="font-size:0.74rem;color:var(--muted);">載入現場照片後，直接用滑鼠拖曳畫出紅框或黑色遮罩（原圖不上網、下載自動清除 GPS/EXIF）。</span>
+            </div>
+            <div style="border:1px dashed var(--border-strong);border-radius:6px;padding:12px;text-align:center;background:var(--code-bg);overflow:auto;">
+              <canvas id="utCanvas" width="900" height="480" style="max-width:100%;cursor:crosshair;background:#111827;"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (sub === 'travel') {
+      const exps = TCT.data.expenses || [];
+      const sum = exps.reduce((s, x) => s + (Number(x.amt) || 0), 0);
+      body = `
+        <div class="kpi-row">
+          <div class="kpi blue"><div class="kpi-lbl">累計出差報帳金額</div><div class="kpi-val">NT$ ${sum.toLocaleString()}</div></div>
+          <div class="kpi"><div class="kpi-lbl">筆數</div><div class="kpi-val">${exps.length} 筆</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">漢民 TCT 出差費快速記帳（高鐵／油資／住宿／統編檢核）</h3>
+            <button class="btn btn-ghost btn-xs" onclick="utExportTravelCsv()">匯出會計 CSV</button>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid" style="margin-bottom:14px;">
+              <input type="date" id="trDate" value="${todayStr()}" />
+              <input id="trCli" placeholder="客戶／地點（例：美光台南）" />
+              <select id="trCat"><option>高鐵票</option><option>自駕里程/油資</option><option>住宿費</option><option>計程車/停車</option><option>出差膳雜</option></select>
+              <input type="number" id="trAmt" placeholder="金額 (TWD)" />
+              <select id="trInv"><option value="已開統編/憑證齊">憑證已齊</option><option value="待補發票/票根">待補票根</option></select>
+              <button class="btn btn-sm" onclick="utAddTravel()">＋ 新增報帳</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>日期</th><th>客戶 / 行程</th><th>項目</th><th>金額</th><th>憑證檢核</th><th>刪</th></tr></thead>
+                <tbody>
+                  ${exps.length === 0 ? '<tr><td colspan="6" style="color:var(--muted);text-align:center;">尚無差旅報帳紀錄</td></tr>' : exps.map((e, i) => `<tr><td>${esc(e.date)}</td><td><strong>${esc(e.client)}</strong></td><td>${esc(e.cat)}</td><td style="font-weight:800;">NT$ ${Number(e.amt).toLocaleString()}</td><td><span class="tag ${e.inv === '憑證已齊' ? 'tag-green' : 'tag-amber'}">${esc(e.inv)}</span></td><td><button class="btn btn-ghost btn-xs" onclick="utDelTravel(${i})">刪</button></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      const p = TCT.data.profile;
+      body = `
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">個人漢民簽名檔設定（每位同事各存各的瀏覽器，互不干擾）</h3></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>中文姓名</label><input id="pfZh" value="${esc(p.nameZh)}" /></div>
+              <div class="field"><label>英文名</label><input id="pfEn" value="${esc(p.nameEn)}" /></div>
+              <div class="field"><label>公司名稱</label><input id="pfCo" value="${esc(p.company)}" /></div>
+              <div class="field"><label>部門</label><input id="pfDept" value="${esc(p.dept)}" /></div>
+              <div class="field"><label>公司分機</label><input id="pfTel" value="${esc(p.tel)}" /></div>
+              <div class="field"><label>公務手機</label><input id="pfMob" value="${esc(p.mobile)}" /></div>
+              <div class="field"><label>公司 Email</label><input id="pfMail" value="${esc(p.email)}" /></div>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="utSaveProfile()">儲存我的簽名檔</button>
+              <button class="btn btn-ghost btn-sm" onclick="exportAllJson()">匯出整站 JSON 分享給同事</button>
+              <button class="btn btn-danger btn-sm" onclick="utResetAll()">重置為預設範本</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    el.innerHTML = nav + body;
+    if (sub === 'photo') bindPhotoCanvas();
+  };
+
+  function bindPhotoCanvas() {
+    const cv = document.getElementById('utCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (!photoImg) {
+      ctx.fillStyle = '#1E293B'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#94A3B8'; ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('請先點上方「選擇檔案」載入現場照片（100% 本機處理不上傳）', cv.width / 2, cv.height / 2);
+    }
+    cv.onmousedown = (e) => {
+      if (!photoImg) return;
+      const r = cv.getBoundingClientRect();
+      sx = (e.clientX - r.left) * (cv.width / r.width);
+      sy = (e.clientY - r.top) * (cv.height / r.height);
+      isDraw = true;
+    };
+    cv.onmouseup = (e) => {
+      if (!isDraw || !photoImg) return;
+      isDraw = false;
+      const r = cv.getBoundingClientRect();
+      const ex = (e.clientX - r.left) * (cv.width / r.width);
+      const ey = (e.clientY - r.top) * (cv.height / r.height);
+      const x = Math.min(sx, ex), y = Math.min(sy, ey), w = Math.abs(ex - sx), h = Math.abs(ey - sy);
+      if (w < 4 || h < 4) return;
+      if (dState.photoTool === 'blur') {
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(x, y, w, h);
+      } else {
+        ctx.strokeStyle = '#EF4444';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x, y, w, h);
+      }
+    };
+  }
+
+  window.utSetSub = (s) => { dState.utilSub = s; renderUtilsTab(); };
+  window.utSetPhotoTool = (t) => { dState.photoTool = t; renderUtilsTab(); };
+  window.utLoadPhoto = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        photoImg = img;
+        const cv = document.getElementById('utCanvas');
+        const scale = Math.min(1, 1400 / img.width);
+        cv.width = Math.round(img.width * scale);
+        cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        showToast('照片已載入，直接拖曳標註紅框或遮罩序號');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  };
+  window.utDownloadPhoto = () => {
+    const cv = document.getElementById('utCanvas');
+    if (!photoImg || !cv) return showToast('請先載入照片');
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/jpeg', 0.88);
+    a.download = `TCT現場安全圖_${todayStr()}.jpg`;
+    a.click();
+    showToast('已下載去 EXIF 壓縮圖片');
+  };
+  window.utAddTravel = () => {
+    const amt = Number(document.getElementById('trAmt').value) || 0;
+    if (!amt) return showToast('請輸入金額');
+    TCT.data.expenses.unshift({ date: document.getElementById('trDate').value || todayStr(), client: document.getElementById('trCli').value.trim() || '出差', cat: document.getElementById('trCat').value, amt, inv: document.getElementById('trInv').value });
+    TCT.save('已新增出差紀錄');
+    renderUtilsTab();
+  };
+  window.utDelTravel = (i) => { TCT.data.expenses.splice(i, 1); TCT.save('已刪除'); renderUtilsTab(); };
+  window.utExportTravelCsv = () => {
+    const rows = [['日期', '客戶地點', '項目', '金額', '憑證狀態', '申報人']];
+    TCT.data.expenses.forEach(e => rows.push([e.date, e.client, e.cat, e.amt, e.inv, TCT.data.profile.nameZh]));
+    downloadCsv(`漢民TCT差旅報帳_${todayStr()}.csv`, rows);
+  };
+  window.utSaveProfile = () => {
+    TCT.data.profile = {
+      nameZh: document.getElementById('pfZh').value.trim() || 'TCT 工程師',
+      nameEn: document.getElementById('pfEn').value.trim(),
+      company: document.getElementById('pfCo').value.trim(),
+      dept: document.getElementById('pfDept').value.trim(),
+      tel: document.getElementById('pfTel').value.trim(),
+      mobile: document.getElementById('pfMob').value.trim(),
+      email: document.getElementById('pfMail').value.trim()
+    };
+    TCT.save('個人簽名檔已儲存，所有報價與信件將自動套用！');
+  };
+  window.utResetAll = () => {
+    if (!confirm('確定重置本瀏覽器的所有資料回預設範本？')) return;
+    localStorage.removeItem(TCT_STORE_KEY);
+    TCT.load();
+    renderUtilsTab();
+    showToast('已重置回預設範本');
+  };
+})();
+
+
+// ============================================================
+// 漢民科技 TCT 部門實戰平台 — 路由、全站搜尋、主題與字體控制
+// ============================================================
+
+(function () {
+  const PAGE_META = {
+    fleet: ['機台總覽＆保固動線', 'SMT（MY700/MY300/AOI/MYTower/HC-850）與創控 MiTAP 全台客戶管理'],
+    troubleshoot: ['現場排錯＆無網路極短指令', 'JPI DAO 壓縮・AOI 漏檢誤判與工控機壓測・MIDAS 140g ＆ 錫膏防呆'],
+    pm: ['裝機・PM 保養・新人認證', '分機型 Checklist・中英文 A4 客戶驗收簽核單・部門 30/60/90 天認證'],
+    micron: ['美光 MMTN 工安＆16 台 MiTAP', '12:00 高風險截單日曆・名冊個資防洩遮罩・每日 LINE 開完工回報'],
+    quote: ['客戶報價單製單＆毛利防呆', '對內 45% 收益試算 vs 客戶隱藏進價安全版・A4 PDF 與報價信'],
+    parts: ['TCT 備品庫存＆長交期預警', 'SMT＋創控雙線安全庫存紅黃燈・不可竄改領料流水帳・英文詢價信'],
+    roi: ['五大主力設備規格＆提案 ROI', 'MY700 / MY300 / AOI / MYTower / HC-850 雙模式簡報與省工回本試算'],
+    mail: ['瑞典原廠英文信＆雙語術語庫', '嚴格事實護欄・48 小時未回標紅催信・SMT / AOI / 創控術語速查'],
+    report: ['8D 異常報告＆部門月報 QBR', 'Editorial 極簡 vs 漢民藍白雙主題・SR 結案率與 45% PO 收益匯報'],
+    utils: ['離線修圖・差旅報帳・個人簽名檔', '100% 不上傳現場照片遮罩去 EXIF・出差憑證彙整・部門共享備份']
+  };
+
+  let activeTab = 'fleet';
+
+  window.switchTab = function (tab) {
+    if (!PAGE_META[tab]) tab = 'fleet';
+    activeTab = tab;
+    document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+    const target = document.getElementById('view-' + tab);
+    if (target) target.classList.remove('hidden');
+
+    document.querySelectorAll('#mainNav .nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    document.getElementById('pageTitle').textContent = PAGE_META[tab][0];
+    document.getElementById('pageSub').textContent = PAGE_META[tab][1];
+    toggleSidebar(false);
+    renderActiveTab();
+  };
+
+  window.renderActiveTab = function () {
+    const map = {
+      fleet: window.renderFleetTab,
+      troubleshoot: window.renderTroubleshootTab,
+      pm: window.renderPmTab,
+      micron: window.renderMicronTab,
+      quote: window.renderQuoteTab,
+      parts: window.renderPartsTab,
+      roi: window.renderRoiTab,
+      mail: window.renderMailTab,
+      report: window.renderReportTab,
+      utils: window.renderUtilsTab
+    };
+    if (map[activeTab]) map[activeTab]();
+    updateAllBadges();
+  };
+
+  window.updateAllBadges = function () {
+    const d = TCT.data;
+    const bf = document.getElementById('badgeFleet'); if (bf) bf.textContent = (d.machines || []).length;
+    const bm = document.getElementById('badgeMicron'); if (bm) bm.textContent = `${(d.mitapUnits || []).filter(u => u.status === '完工').length}/16`;
+    const bp = document.getElementById('badgeParts'); if (bp) bp.textContent = (d.parts || []).filter(p => p.stock < p.safe).length + '缺';
+    const bc = document.getElementById('badgeCase'); if (bc) bc.textContent = (d.cases || []).filter(c => c.status === '等待原廠').length;
+  };
+
+  window.toggleSidebar = function (open) {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    if (!sb || !bd) return;
+    sb.classList.toggle('open', open);
+    bd.classList.toggle('hidden', !open);
+  };
+
+  window.toggleTheme = function () {
+    const root = document.documentElement;
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('tct_theme', next);
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = next === 'dark' ? '切換淺色' : '切換深色';
+  };
+
+  window.setFontScale = function (px) {
+    document.documentElement.style.setProperty('--base-size', px);
+    localStorage.setItem('tct_font', px);
+    ['fontS', 'fontM', 'fontL'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', (id === 'fontS' && px === '18px') || (id === 'fontM' && px === '20px') || (id === 'fontL' && px === '22px'));
+    });
+  };
+
+  window.handleGlobalSearch = function (q) {
+    const panel = document.getElementById('globalSearchPanel');
+    const kw = q.trim().toLowerCase();
+    if (!kw) { panel.classList.add('hidden'); return; }
+    const hits = [];
+    (TCT.data.machines || []).forEach(m => {
+      if ([m.client, m.model, m.region, m.note, m.sn].join(' ').toLowerCase().includes(kw)) {
+        hits.push({ tab: 'fleet', type: '機台', text: `${m.client} · ${m.model} (${m.region}) — ${m.note}` });
+      }
+    });
+    (TCT.data.parts || []).forEach(p => {
+      if ([p.pn, p.name, p.model, p.note].join(' ').toLowerCase().includes(kw)) {
+        hits.push({ tab: 'parts', type: '備品', text: `${p.pn} · ${p.name}（現有 ${p.stock} / 安全 ${p.safe}）` });
+      }
+    });
+    Object.entries(PAGE_META).forEach(([tab, [t, s]]) => {
+      if ((t + s).toLowerCase().includes(kw)) hits.push({ tab, type: '模組', text: `${t} — ${s}` });
+    });
+
+    panel.classList.remove('hidden');
+    panel.innerHTML = hits.length
+      ? hits.slice(0, 12).map(h => `<div class="search-hit" onclick="jumpFromSearch('${h.tab}')"><span><span class="tag tag-blue" style="margin-right:8px;">${esc(h.type)}</span>${esc(h.text)}</span><span style="color:var(--muted);">前往 →</span></div>`).join('')
+      : '<div style="font-size:0.8rem;color:var(--muted);">查無相符項目</div>';
+  };
+
+  window.jumpFromSearch = function (tab) {
+    document.getElementById('globalSearch').value = '';
+    document.getElementById('globalSearchPanel').classList.add('hidden');
+    switchTab(tab);
+  };
+
+  // Boot
+  const savedTheme = localStorage.getItem('tct_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  const tBtn = document.getElementById('themeBtn');
+  if (tBtn) tBtn.textContent = savedTheme === 'dark' ? '切換淺色' : '切換深色';
+  setFontScale(localStorage.getItem('tct_font') || '20px');
+
+  document.querySelectorAll('#mainNav .nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  TCT.load();
+  switchTab('fleet');
+})();
+
+  </script>
+</body>
+</html>
