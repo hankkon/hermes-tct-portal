@@ -116,6 +116,33 @@ body {
 .brand-title { font-size: 0.92rem; font-weight: 800; color: var(--text-strong); line-height: 1.2; }
 .brand-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
 
+/* Top-Left Remaining Quota War Room Widget */
+.war-room-mini {
+  margin: 10px 10px 4px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  font-variant-numeric: tabular-nums;
+}
+.war-room-mini:hover { border-color: var(--accent); background: var(--surface-hover); }
+.wr-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.wr-title { font-size: 0.72rem; font-weight: 800; color: var(--text-strong); letter-spacing: 0.02em; }
+.wr-live { font-size: 0.7rem; font-weight: 800; }
+.wr-row { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); margin-bottom: 3px; }
+.wr-bar { height: 6px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+.wr-fill { height: 100%; border-radius: 99px; transition: width 0.25s; }
+.wr-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border);
+}
+.wr-grid div { display: flex; flex-direction: column; }
+.wr-grid span { font-size: 0.6rem; color: var(--muted); }
+.wr-grid strong { font-size: 0.72rem; color: var(--text-strong); font-weight: 800; }
+.wr-foot { margin-top: 7px; font-size: 0.64rem; color: var(--accent-text); font-weight: 700; text-align: right; }
+
 .nav { flex: 1; overflow-y: auto; padding: 10px 10px 18px; }
 .nav-group {
   font-size: 0.66rem;
@@ -423,12 +450,21 @@ tr.row-amber { background: var(--amber-bg) !important; }
       <div class="brand">
         <div class="brand-mark">TCT</div>
         <div>
-          <div class="brand-title">漢民 TCT 實戰平台 v2</div>
-          <div class="brand-sub">SMT × 創控・12 大系統全整合</div>
+          <div class="brand-title">漢民 TCT 實戰平台 v2.1</div>
+          <div class="brand-sub">SMT × 創控・13 大系統全整合</div>
         </div>
       </div>
 
+      <!-- 左上角常駐：剩餘可用戰情室＆Token 數據迷你雷達 -->
+      <div class="war-room-mini" id="topLeftWarRoom" onclick="switchTab('token')" title="點擊開啟完整 Token 使用數據表與剩餘可用戰情室"></div>
+
       <nav class="nav" id="mainNav">
+        <div class="nav-group">AI 額度與戰情</div>
+        <button class="nav-btn" data-tab="token">
+          <span>Token 數據＆剩餘戰情室</span>
+          <span class="badge" id="badgeToken">剩8%</span>
+        </button>
+
         <div class="nav-group">戰情・異常・知識庫</div>
         <button class="nav-btn active" data-tab="fleet">
           <span>33 台機台總覽＆動線</span>
@@ -527,6 +563,7 @@ tr.row-amber { background: var(--amber-bg) !important; }
       <div id="globalSearchPanel" class="search-overlay hidden"></div>
 
       <main class="content">
+        <section id="view-token" class="view hidden"></section>
         <section id="view-fleet" class="view"></section>
         <section id="view-issues" class="view hidden"></section>
         <section id="view-kb" class="view hidden"></section>
@@ -760,6 +797,350 @@ window.importAllJson = function (e) {
   reader.readAsText(f);
   e.target.value = '';
 };
+
+
+// ============================================================
+// 左上角常駐「剩餘可用戰情室」＋「AI Token 使用數據表」模組
+// 支援實時重置倒數、燃燒配速建議、剩餘可跑次數估算、Token 明細表與 CSV 匯出
+// ============================================================
+
+(function () {
+  const tState = {
+    filterModel: 'ALL',
+    sortBy: 'time' // time | tokens
+  };
+
+  function ensureTokenData() {
+    if (!TCT.data.tokenQuota) {
+      TCT.data.tokenQuota = {
+        planName: 'Claude Max (2x 假日加倍)',
+        sessionUsedPct: 92,
+        sessionResetTime: '13:40',
+        weeklyUsedPct: 28,
+        weeklyResetLabel: '週四 10:00',
+        duetUsedUsd: 7.71,
+        duetLimitUsd: 500,
+        dailyUsedUsd: 0.59,
+        dailyLimitUsd: 75,
+        resetPasses: 1,
+        resetPassNote: 'Fable reset（到期 2027-03-09）',
+        updatedAt: todayStr() + ' 12:18'
+      };
+    }
+    if (!TCT.data.tokenLogs) {
+      TCT.data.tokenLogs = [
+        { id: 'tl1', time: '2026-12-25 05:07', model: 'Opus 5.6 Max', category: '旗艦實戰套件', task: '第一波 4 套工具（#62–#65：外商面試/液冷/履歷/Win11急救）', inputTok: 185000, outputTok: 92000, thinkTok: 140000, sessPct: 27, usd: 1.90, note: '4 套實測通過（Token 為參考估算值）' },
+        { id: 'tl2', time: '2026-12-25 07:28', model: 'Opus 5.6 Max', category: '漢民＋實戰工具', task: '第二波 4 套工具（#66–#69：8D報告/英文口說/還債/Win場景）', inputTok: 172000, outputTok: 86000, thinkTok: 128000, sessPct: 23, usd: 1.75, note: 'Session 累計 50%' },
+        { id: 'tl3', time: '2026-12-25 08:47', model: 'Opus 5.6 Max', category: '漢民＋行動工具', task: '第三波 5 套工具（#70–#74：排錯決策/談薪/歸檔/iPhone/發布）', inputTok: 215000, outputTok: 108000, thinkTok: 162000, sessPct: 28, usd: 2.15, note: '8:40 AM 時段自動刷新' },
+        { id: 'tl4', time: '2026-12-25 09:58', model: 'Opus 5.6 Max', category: '漢民 TCT 核心', task: '第四波 5 套漢民系統（#75–#79：報價/美光/ROI/月報/原廠信）', inputTok: 230000, outputTok: 118000, thinkTok: 175000, sessPct: 29, usd: 0.65, note: '新時段 1% → 30%' },
+        { id: 'tl5', time: '2026-12-25 10:58', model: 'Opus 5.6 Max', category: '漢民 TCT 核心', task: '第五波 5 套漢民系統（#80–#84：備品/PM/受訓/差旅/動線）', inputTok: 224000, outputTok: 112000, thinkTok: 168000, sessPct: 26, usd: 0.67, note: '30% → 56%' },
+        { id: 'tl6', time: '2026-12-25 12:18', model: 'Opus 5.6 Max', category: '漢民 TCT 核心', task: '第六波 5 套漢民系統（#85–#89：AOI/JPI DR/Supabase/QBR/耗材）', inputTok: 248000, outputTok: 126000, thinkTok: 192000, sessPct: 36, usd: 0.59, note: '56% → 92% 滿載收官' }
+      ];
+    }
+    return { q: TCT.data.tokenQuota, logs: TCT.data.tokenLogs };
+  }
+
+  function calcCountdown(hhmm) {
+    if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return { label: '未設定', hoursLeft: 0 };
+    const [hh, mm] = hhmm.split(':').map(Number);
+    const now = new Date();
+    const target = new Date(now);
+    target.setHours(hh, mm, 0, 0);
+    if (target <= now) target.setDate(target.getDate() + 1);
+    const diffSec = Math.max(0, Math.floor((target - now) / 1000));
+    const h = Math.floor(diffSec / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    const s = diffSec % 60;
+    return {
+      label: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`,
+      hoursLeft: diffSec / 3600
+    };
+  }
+
+  function fmtTok(n) {
+    const v = Number(n) || 0;
+    if (v >= 1000000) return (v / 1000000).toFixed(2) + 'M';
+    if (v >= 1000) return (v / 1000).toFixed(1) + 'K';
+    return String(v);
+  }
+
+  // -------------------- TOP-LEFT SIDEBAR WAR ROOM WIDGET --------------------
+  window.renderTopLeftWarRoom = function () {
+    const box = document.getElementById('topLeftWarRoom');
+    if (!box) return;
+    const { q, logs } = ensureTokenData();
+    const sessRem = Math.max(0, Math.min(100, 100 - (Number(q.sessionUsedPct) || 0)));
+    const weekRem = Math.max(0, Math.min(100, 100 - (Number(q.weeklyUsedPct) || 0)));
+    const duetRem = Math.max(0, (Number(q.duetLimitUsd) || 0) - (Number(q.duetUsedUsd) || 0));
+    const cd = calcCountdown(q.sessionResetTime);
+    const totalTok = logs.reduce((s, r) => s + (Number(r.inputTok) || 0) + (Number(r.outputTok) || 0) + (Number(r.thinkTok) || 0), 0);
+    const sessColor = sessRem <= 15 ? 'var(--red)' : sessRem <= 40 ? 'var(--amber)' : 'var(--green)';
+    const weekColor = weekRem <= 20 ? 'var(--red)' : weekRem <= 45 ? 'var(--amber)' : 'var(--accent)';
+
+    box.innerHTML = `
+      <div class="wr-head">
+        <span class="wr-title">剩餘可用戰情室</span>
+        <span class="wr-live" style="color:${sessColor};">● 剩 ${sessRem}%</span>
+      </div>
+      <div class="wr-row">
+        <span>5h 時段剩餘</span>
+        <strong style="color:${sessColor};">${sessRem}%</strong>
+      </div>
+      <div class="wr-bar"><div class="wr-fill" style="width:${sessRem}%;background:${sessColor};"></div></div>
+      <div class="wr-row" style="margin-top:6px;">
+        <span>每週額度剩餘</span>
+        <strong style="color:${weekColor};">${weekRem}%</strong>
+      </div>
+      <div class="wr-bar"><div class="wr-fill" style="width:${weekRem}%;background:${weekColor};"></div></div>
+      <div class="wr-grid">
+        <div><span>下次重置</span><strong id="wrCountdown">${cd.label}</strong></div>
+        <div><span>附加餘額</span><strong>$${duetRem.toFixed(0)}</strong></div>
+        <div><span>累計 Token</span><strong>${fmtTok(totalTok)}</strong></div>
+        <div><span>重置券</span><strong>${q.resetPasses} 張</strong></div>
+      </div>
+      <div class="wr-foot">點此進入完整 Token 數據表 →</div>
+    `;
+  };
+
+  // Live 1-second countdown ticker for the top-left widget
+  setInterval(() => {
+    if (!TCT.data || !TCT.data.tokenQuota) return;
+    const cd = calcCountdown(TCT.data.tokenQuota.sessionResetTime);
+    const el1 = document.getElementById('wrCountdown');
+    if (el1) el1.textContent = cd.label;
+    const el2 = document.getElementById('tkCountdownBig');
+    if (el2) el2.textContent = cd.label;
+  }, 1000);
+
+  // -------------------- FULL TOKEN TABLE & WAR ROOM VIEW --------------------
+  window.renderTokenTab = function () {
+    const el = document.getElementById('view-token');
+    const { q, logs } = ensureTokenData();
+    const sessRem = Math.max(0, Math.min(100, 100 - (Number(q.sessionUsedPct) || 0)));
+    const weekRem = Math.max(0, Math.min(100, 100 - (Number(q.weeklyUsedPct) || 0)));
+    const duetRem = Math.max(0, (Number(q.duetLimitUsd) || 0) - (Number(q.duetUsedUsd) || 0));
+    const dailyRem = Math.max(0, (Number(q.dailyLimitUsd) || 0) - (Number(q.dailyUsedUsd) || 0));
+    const cd = calcCountdown(q.sessionResetTime);
+
+    const pacePerHr = cd.hoursLeft > 0.1 ? (sessRem / cd.hoursLeft).toFixed(1) : sessRem.toFixed(1);
+    const estOpusRuns = Math.floor(sessRem / 7); // 約 6~8% / 套 Opus Max
+    const estSonnetRuns = Math.floor(sessRem / 2);
+
+    const models = ['ALL', ...new Set(logs.map(l => l.model).filter(Boolean))];
+    let shown = logs.filter(l => tState.filterModel === 'ALL' || l.model === tState.filterModel);
+    if (tState.sortBy === 'tokens') {
+      shown = [...shown].sort((a, b) => ((b.inputTok + b.outputTok + b.thinkTok) - (a.inputTok + a.outputTok + a.thinkTok)));
+    }
+
+    const sumIn = shown.reduce((s, r) => s + (Number(r.inputTok) || 0), 0);
+    const sumOut = shown.reduce((s, r) => s + (Number(r.outputTok) || 0), 0);
+    const sumThk = shown.reduce((s, r) => s + (Number(r.thinkTok) || 0), 0);
+    const sumAll = sumIn + sumOut + sumThk;
+    const sumUsd = shown.reduce((s, r) => s + (Number(r.usd) || 0), 0);
+
+    // Breakdown by category for horizontal bars
+    const byCat = {};
+    logs.forEach(r => {
+      const k = r.category || '其他';
+      byCat[k] = (byCat[k] || 0) + (Number(r.inputTok) || 0) + (Number(r.outputTok) || 0) + (Number(r.thinkTok) || 0);
+    });
+    const maxCat = Math.max(1, ...Object.values(byCat));
+
+    el.innerHTML = `
+      <div class="kpi-row">
+        <div class="kpi ${sessRem <= 15 ? 'red' : sessRem <= 40 ? 'amber' : 'green'}">
+          <div class="kpi-lbl">5 小時 Session 剩餘可用</div>
+          <div class="kpi-val">${sessRem}%</div>
+          <div class="kpi-note">已用 ${q.sessionUsedPct}% ｜ 距重置 <strong id="tkCountdownBig">${cd.label}</strong></div>
+        </div>
+        <div class="kpi ${weekRem <= 20 ? 'red' : 'blue'}">
+          <div class="kpi-lbl">每週額度剩餘可用</div>
+          <div class="kpi-val">${weekRem}%</div>
+          <div class="kpi-note">已用 ${q.weeklyUsedPct}% ｜ 重置：${esc(q.weeklyResetLabel)}</div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-lbl">附加 / API 剩餘可用額度</div>
+          <div class="kpi-val">$${duetRem.toFixed(2)}</div>
+          <div class="kpi-note">24h 剩餘 $${dailyRem.toFixed(2)} / $${q.dailyLimitUsd} ｜ 總額 $${q.duetLimitUsd}</div>
+        </div>
+        <div class="kpi amber">
+          <div class="kpi-lbl">建議燃燒配速＆剩餘火力</div>
+          <div class="kpi-val">${pacePerHr}% / hr</div>
+          <div class="kpi-note">約可再跑 <strong>${estOpusRuns}</strong> 套 Opus Max 或 <strong>${estSonnetRuns}</strong> 套 Sonnet</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">更新即時額度（對照 claude.ai/settings/usage 同步）</h3>
+            <span class="tag tag-blue">更新：${esc(q.updatedAt || '—')}</span>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>方案名稱</label><input value="${esc(q.planName)}" onchange="tkUpdQuota('planName',this.value)" /></div>
+              <div class="field"><label>5h Session 已用 (%)</label><input type="number" min="0" max="100" value="${q.sessionUsedPct}" onchange="tkUpdQuota('sessionUsedPct',Number(this.value)||0)" /></div>
+              <div class="field"><label>下次 5h 重置時間 (24h)</label><input value="${esc(q.sessionResetTime)}" placeholder="13:40" onchange="tkUpdQuota('sessionResetTime',this.value)" /></div>
+              <div class="field"><label>每週額度已用 (%)</label><input type="number" min="0" max="100" value="${q.weeklyUsedPct}" onchange="tkUpdQuota('weeklyUsedPct',Number(this.value)||0)" /></div>
+              <div class="field"><label>附加額度已用 (USD)</label><input type="number" step="0.01" value="${q.duetUsedUsd}" onchange="tkUpdQuota('duetUsedUsd',Number(this.value)||0)" /></div>
+              <div class="field"><label>24h 上限已用 (USD)</label><input type="number" step="0.01" value="${q.dailyUsedUsd}" onchange="tkUpdQuota('dailyUsedUsd',Number(this.value)||0)" /></div>
+              <div class="field"><label>剩餘重置券（張）</label><input type="number" min="0" value="${q.resetPasses}" onchange="tkUpdQuota('resetPasses',Number(this.value)||0)" /></div>
+              <div class="field"><label>重置券備註</label><input value="${esc(q.resetPassNote)}" onchange="tkUpdQuota('resetPassNote',this.value)" /></div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-green btn-xs" onclick="tkResetSessionNow()">剛重置歸零 (Session → 0%)</button>
+              <a class="btn btn-ghost btn-xs" href="https://claude.ai/settings/usage" target="_blank" rel="noopener">開啟 Claude 額度頁核對 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">各分類 Token 消耗占比（合計 ${fmtTok(sumAll)} Tokens）</h3></div>
+          <div class="panel-body">
+            ${Object.entries(byCat).map(([cat, val]) => {
+              const pct = Math.round((val / maxCat) * 100);
+              return `<div style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
+                  <span>${esc(cat)}</span>
+                  <span>${val.toLocaleString()} (${fmtTok(val)})</span>
+                </div>
+                <div class="wr-bar" style="height:9px;margin-top:4px;"><div class="wr-fill" style="width:${pct}%;background:var(--accent);"></div></div>
+              </div>`;
+            }).join('')}
+            <div class="alert" style="margin-top:12px;margin-bottom:0;font-size:0.74rem;">
+              <strong>戰術提示：</strong>目前重置券餘 <strong>${q.resetPasses} 張</strong>（${esc(q.resetPassNote)}）。Session 剩餘 ${sessRem}%，建議優先把高消耗的 <strong>Opus 5.6 Max</strong> 用在漢民系統、複雜架構與關鍵文件，其餘小修改用標準模式即可。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">使用 Token 詳細數據表（共 ${shown.length} 筆紀錄）</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn ${tState.sortBy === 'time' ? '' : 'btn-ghost'} btn-xs" onclick="tkSetSort('time')">依時間排序</button>
+            <button class="btn ${tState.sortBy === 'tokens' ? '' : 'btn-ghost'} btn-xs" onclick="tkSetSort('tokens')">依耗量排序</button>
+            <button class="btn btn-ghost btn-xs" onclick="tkExportCsv()">匯出 Token 數據 CSV</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="toolbar">
+            <span style="font-size:0.74rem;color:var(--muted);font-weight:700;">模型篩選：</span>
+            ${models.map(m => `<button class="btn ${tState.filterModel === m ? '' : 'btn-ghost'} btn-xs" onclick="tkSetModel('${esc(m)}')">${m === 'ALL' ? '全部模型' : esc(m)}</button>`).join('')}
+          </div>
+
+          <div class="form-grid" style="margin-bottom:14px;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
+            <input id="tlMod" value="Opus 5.6 Max" placeholder="模型名稱" />
+            <input id="tlCat" value="漢民 TCT 核心" placeholder="分類" />
+            <input id="tlTask" placeholder="任務內容摘要" />
+            <input type="number" id="tlIn" placeholder="Input Tokens" />
+            <input type="number" id="tlOut" placeholder="Output Tokens" />
+            <input type="number" id="tlThk" placeholder="Thinking Tokens" />
+            <input type="number" id="tlPct" placeholder="消耗 Session %" />
+            <input type="number" step="0.01" id="tlUsd" placeholder="費用 USD" />
+            <button class="btn btn-sm" onclick="tkAddLog()">＋ 新增一筆紀錄</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>時間</th><th>模型 / 分類</th><th>執行任務</th>
+                  <th>Input</th><th>Output</th><th>Thinking</th><th>總計 Tokens</th>
+                  <th>Session %</th><th>USD</th><th>刪</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${shown.map(r => {
+                  const idx = logs.indexOf(r);
+                  const tot = (Number(r.inputTok) || 0) + (Number(r.outputTok) || 0) + (Number(r.thinkTok) || 0);
+                  return `<tr>
+                    <td style="white-space:nowrap;">${esc(r.time)}</td>
+                    <td><span class="tag tag-blue">${esc(r.model)}</span><div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">${esc(r.category)}</div></td>
+                    <td><strong>${esc(r.task)}</strong><div style="font-size:0.7rem;color:var(--muted);">${esc(r.note)}</div></td>
+                    <td>${(Number(r.inputTok) || 0).toLocaleString()}</td>
+                    <td>${(Number(r.outputTok) || 0).toLocaleString()}</td>
+                    <td>${(Number(r.thinkTok) || 0).toLocaleString()}</td>
+                    <td style="font-weight:800;color:var(--accent-text);">${tot.toLocaleString()}</td>
+                    <td>${r.sessPct ? r.sessPct + '%' : '—'}</td>
+                    <td>$${(Number(r.usd) || 0).toFixed(2)}</td>
+                    <td><button class="btn btn-ghost btn-xs" onclick="tkDelLog(${idx})">刪</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+              <tfoot>
+                <tr style="background:var(--surface-2);font-weight:800;">
+                  <td colspan="3">合計（共 ${shown.length} 筆）</td>
+                  <td>${sumIn.toLocaleString()}</td>
+                  <td>${sumOut.toLocaleString()}</td>
+                  <td>${sumThk.toLocaleString()}</td>
+                  <td style="color:var(--green);">${sumAll.toLocaleString()} (${fmtTok(sumAll)})</td>
+                  <td>—</td>
+                  <td>$${sumUsd.toFixed(2)}</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+    window.renderTopLeftWarRoom();
+  };
+
+  window.tkUpdQuota = (k, v) => {
+    const { q } = ensureTokenData();
+    q[k] = v;
+    const now = new Date();
+    q.updatedAt = `${todayStr()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    TCT.save('戰情室額度已更新');
+    window.renderTokenTab();
+  };
+  window.tkResetSessionNow = () => {
+    const { q } = ensureTokenData();
+    q.sessionUsedPct = 0;
+    TCT.save('已將 5h Session 歸零（剩餘 100% 可用）');
+    window.renderTokenTab();
+  };
+  window.tkSetModel = (m) => { tState.filterModel = m; window.renderTokenTab(); };
+  window.tkSetSort = (s) => { tState.sortBy = s; window.renderTokenTab(); };
+  window.tkAddLog = () => {
+    const task = document.getElementById('tlTask').value.trim();
+    if (!task) return showToast('請輸入任務摘要');
+    const now = new Date();
+    const ts = `${todayStr()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const { logs } = ensureTokenData();
+    logs.unshift({
+      id: 'tl_' + Date.now(), time: ts,
+      model: document.getElementById('tlMod').value.trim() || 'Opus 5.6 Max',
+      category: document.getElementById('tlCat').value.trim() || '漢民 TCT 核心',
+      task,
+      inputTok: Number(document.getElementById('tlIn').value) || 0,
+      outputTok: Number(document.getElementById('tlOut').value) || 0,
+      thinkTok: Number(document.getElementById('tlThk').value) || 0,
+      sessPct: Number(document.getElementById('tlPct').value) || 0,
+      usd: Number(document.getElementById('tlUsd').value) || 0,
+      note: '手動登錄'
+    });
+    TCT.save('已新增 Token 使用紀錄');
+    window.renderTokenTab();
+  };
+  window.tkDelLog = (i) => {
+    if (!confirm('刪除此筆 Token 紀錄？')) return;
+    TCT.data.tokenLogs.splice(i, 1);
+    TCT.save('已刪除');
+    window.renderTokenTab();
+  };
+  window.tkExportCsv = () => {
+    const { logs } = ensureTokenData();
+    const rows = [['時間', '模型', '分類', '任務', 'Input Tokens', 'Output Tokens', 'Thinking Tokens', '總計 Tokens', 'Session %', 'USD', '備註']];
+    logs.forEach(r => {
+      const tot = (Number(r.inputTok) || 0) + (Number(r.outputTok) || 0) + (Number(r.thinkTok) || 0);
+      rows.push([r.time, r.model, r.category, r.task, r.inputTok, r.outputTok, r.thinkTok, tot, r.sessPct, r.usd, r.note]);
+    });
+    downloadCsv(`AI_Token使用數據表_${todayStr()}.csv`, rows);
+  };
+})();
 
 
 // ============================================================
@@ -2862,6 +3243,7 @@ window.importAllJson = function (e) {
 
 (function () {
   const PAGE_META = {
+    token: ['AI Token 使用數據表＆剩餘可用戰情室', '即時追蹤 5h / 每週剩餘額度、倒數重置、燃燒配速與各任務 Token 耗量明細'],
     fleet: ['33 台機台總覽＆出差動線', 'SMT（MY700/MY300/AOI/MYTower/HC-850）與創控 MiTAP 全台客戶納管'],
     issues: ['異常追蹤看板＆處理時間軸', 'Open / Closed 狀態管理・逾期標紅・逐日處理 Log'],
     kb: ['TCT 維修經驗庫（26 筆真實案例）', 'Error Code 全文快搜・逐步排除 SOP・匯出 Obsidian Markdown'],
@@ -2896,6 +3278,7 @@ window.importAllJson = function (e) {
 
   window.renderActiveTab = function () {
     const map = {
+      token: window.renderTokenTab,
       fleet: window.renderFleetTab,
       issues: window.renderIssuesTab,
       kb: window.renderKbTab,
@@ -2915,6 +3298,9 @@ window.importAllJson = function (e) {
 
   window.updateAllBadges = function () {
     const d = TCT.data;
+    if (window.renderTopLeftWarRoom) window.renderTopLeftWarRoom();
+    const bt = document.getElementById('badgeToken');
+    if (bt && d.tokenQuota) bt.textContent = '剩' + Math.max(0, 100 - (Number(d.tokenQuota.sessionUsedPct) || 0)) + '%';
     const bf = document.getElementById('badgeFleet'); if (bf) bf.textContent = (d.machines || []).length;
     const bi = document.getElementById('badgeIssues'); if (bi) bi.textContent = (d.issues || []).filter(x => x.state !== 'Closed').length + '/' + (d.issues || []).length;
     const bk = document.getElementById('badgeKb'); if (bk) bk.textContent = (d.repairCases || []).length;
