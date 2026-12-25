@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>漢民科技 TCT 部門實戰工作平台｜SMT × 創控</title>
+  <title>漢民科技 TCT 部門實戰工作平台 v2.0｜SMT × 創控</title>
   <style>
 /* ============================================================
    漢民科技 TCT 部門實戰平台 — Swiss-Industrial / Linear 設計系統
@@ -423,63 +423,71 @@ tr.row-amber { background: var(--amber-bg) !important; }
       <div class="brand">
         <div class="brand-mark">TCT</div>
         <div>
-          <div class="brand-title">漢民 TCT 實戰平台</div>
-          <div class="brand-sub">SMT × 創控・部門共用版</div>
+          <div class="brand-title">漢民 TCT 實戰平台 v2</div>
+          <div class="brand-sub">SMT × 創控・12 大系統全整合</div>
         </div>
       </div>
 
       <nav class="nav" id="mainNav">
-        <div class="nav-group">日常現場與排錯</div>
+        <div class="nav-group">戰情・異常・知識庫</div>
         <button class="nav-btn active" data-tab="fleet">
-          <span>機台總覽＆保固動線</span>
-          <span class="badge" id="badgeFleet">0</span>
+          <span>33 台機台總覽＆動線</span>
+          <span class="badge" id="badgeFleet">33</span>
         </button>
+        <button class="nav-btn" data-tab="issues">
+          <span>異常追蹤＆處理時間軸</span>
+          <span class="badge" id="badgeIssues">6</span>
+        </button>
+        <button class="nav-btn" data-tab="kb">
+          <span>維修經驗庫 (26 實戰案例)</span>
+          <span class="badge" id="badgeKb">26</span>
+        </button>
+
+        <div class="nav-group">現場排錯與保養</div>
         <button class="nav-btn" data-tab="troubleshoot">
-          <span>現場排錯＆離線指令</span>
+          <span>離線指令・AOI・DR・耗材</span>
           <span class="badge">SOP</span>
         </button>
         <button class="nav-btn" data-tab="pm">
-          <span>裝機・PM・受訓認證</span>
+          <span>裝機・PM 驗收・新人認證</span>
           <span class="badge" id="badgePm">PM</span>
         </button>
-
-        <div class="nav-group">美光工安與創控</div>
         <button class="nav-btn" data-tab="micron">
-          <span>美光 MMTN＆MiTAP</span>
+          <span>美光 MMTN＆MiTAP 參數</span>
           <span class="badge" id="badgeMicron">16</span>
         </button>
 
-        <div class="nav-group">商務報價與備品</div>
+        <div class="nav-group">商務報價・備品・提案</div>
         <button class="nav-btn" data-tab="quote">
-          <span>客戶報價＆毛利防呆</span>
+          <span>客戶報價＆45% 毛利防呆</span>
           <span class="badge">PDF</span>
         </button>
         <button class="nav-btn" data-tab="parts">
-          <span>備品庫存＆長交期</span>
+          <span>備品庫存＆長交期預警</span>
           <span class="badge" id="badgeParts">0</span>
         </button>
         <button class="nav-btn" data-tab="roi">
-          <span>五大機台規格＆ROI</span>
+          <span>五大機台規格＆提案 ROI</span>
           <span class="badge">提案</span>
         </button>
 
-        <div class="nav-group">信件・報告・工具</div>
+        <div class="nav-group">信件・簡報・離線工具</div>
         <button class="nav-btn" data-tab="mail">
-          <span>原廠英文信＆術語庫</span>
+          <span>原廠英文信＆32 術語庫</span>
           <span class="badge" id="badgeCase">0</span>
         </button>
         <button class="nav-btn" data-tab="report">
-          <span>8D 報告＆月報 QBR</span>
+          <span>8D・SR 月報・8 頁 QBR</span>
           <span class="badge">簡報</span>
         </button>
         <button class="nav-btn" data-tab="utils">
-          <span>離線修圖・差旅・設定</span>
+          <span>修圖・差旅・Supabase・設定</span>
           <span class="badge">工具</span>
         </button>
       </nav>
 
       <div class="sidebar-foot">
-        <div class="profile-chip" onclick="switchTab('utils')" title="點擊切換個人簽名檔">
+        <div class="profile-chip" onclick="switchTab('utils')" title="點擊設定個人漢民簽名檔">
           <div class="profile-dot"></div>
           <div class="profile-info">
             <div class="profile-name" id="sideUserName">TCT 工程師</div>
@@ -501,12 +509,12 @@ tr.row-amber { background: var(--amber-bg) !important; }
         <div class="topbar-left">
           <button class="btn btn-ghost btn-sm mobile-only" onclick="toggleSidebar(true)">☰</button>
           <div>
-            <h1 class="page-title" id="pageTitle">機台總覽＆保固動線</h1>
+            <h1 class="page-title" id="pageTitle">33 台機台總覽＆動線</h1>
             <div class="page-sub" id="pageSub">SMT（MY700/MY300/AOI/MYTower/HC-850）與創控 MiTAP 全台客戶管理</div>
           </div>
         </div>
         <div class="topbar-right">
-          <input type="text" class="quick-search" id="globalSearch" placeholder="全站快搜：料號、客戶、術語、指令..." oninput="handleGlobalSearch(this.value)" />
+          <input type="text" class="quick-search" id="globalSearch" placeholder="全站快搜：Error 255、CB板、料號、客戶..." oninput="handleGlobalSearch(this.value)" />
           <div class="seg">
             <button class="seg-btn" id="fontS" onclick="setFontScale('18px')">18</button>
             <button class="seg-btn active" id="fontM" onclick="setFontScale('20px')">20</button>
@@ -520,6 +528,8 @@ tr.row-amber { background: var(--amber-bg) !important; }
 
       <main class="content">
         <section id="view-fleet" class="view"></section>
+        <section id="view-issues" class="view hidden"></section>
+        <section id="view-kb" class="view hidden"></section>
         <section id="view-troubleshoot" class="view hidden"></section>
         <section id="view-pm" class="view hidden"></section>
         <section id="view-micron" class="view hidden"></section>
@@ -533,81 +543,110 @@ tr.row-amber { background: var(--amber-bg) !important; }
     </div>
   </div>
 
+  <!-- Fullscreen 8-Slide QBR Presentation Overlay -->
+  <div id="qbrFullscreen" class="hidden" style="position:fixed;inset:0;z-index:300;background:#0B0F17;color:#F8FAFC;display:flex;flex-direction:column;">
+    <div style="padding:12px 24px;border-bottom:1px solid #243047;display:flex;justify-content:space-between;align-items:center;">
+      <div id="qbrFsMeta" style="font-size:0.84rem;font-weight:800;">QBR 簡報放映模式</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="qbrStep(-1)">← 上一頁</button>
+        <button class="btn btn-ghost btn-sm" onclick="qbrStep(1)">下一頁 →</button>
+        <button class="btn btn-danger btn-sm" onclick="qbrCloseFs()">結束放映 (Esc)</button>
+      </div>
+    </div>
+    <div id="qbrFsBody" style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:32px;"></div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
 
   <script>
+window.TCT_REAL_SEED = {"machines":[{"id":"m01","line":"SMT","client":"旺矽MPI","region":"新竹/竹北","model":"AOI #1","sn":"","owner":"Gary","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m02","line":"SMT","client":"旺矽MPI","region":"新竹/竹北","model":"AOI #2","sn":"","owner":"Gary","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m03","line":"SMT","client":"旺矽MPI(竹北)","region":"新竹/竹北","model":"MY700 #1","sn":"21908","owner":"Ian","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m04","line":"SMT","client":"旺矽MPI(新埔)","region":"新竹/竹北","model":"MY700 #2","sn":"","owner":"Ian","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m05","line":"SMT","client":"旺矽MPI(新埔)","region":"新竹/竹北","model":"MY700 #3","sn":"","owner":"Ian","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m06","line":"SMT","client":"群創","region":"台灣廠區","model":"MY700","sn":"21242","owner":"Ian","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m07","line":"SMT","client":"DIS Tech","region":"新竹/竹北","model":"MY700","sn":"21485","owner":"Trevor","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m08","line":"SMT","client":"DIS Tech","region":"新竹/竹北","model":"MY300","sn":"","owner":"Trevor","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m09","line":"SMT","client":"鴻佰","region":"桃園","model":"MY700 #1","sn":"","owner":"Trevor","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m10","line":"SMT","client":"鴻佰","region":"桃園","model":"MY700 #2","sn":"","owner":"Trevor","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m11","line":"SMT","client":"緯穎","region":"台灣廠區","model":"Tower #1","sn":"","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m12","line":"SMT","client":"緯穎","region":"台灣廠區","model":"Tower #2","sn":"","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m13","line":"SMT","client":"緯穎","region":"台灣廠區","model":"Tower #3","sn":"","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m14","line":"SMT","client":"緯穎","region":"台灣廠區","model":"Tower #4","sn":"","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m15","line":"SMT","client":"緯穎","region":"台灣廠區","model":"Tower #5","sn":"","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m16","line":"SMT","client":"緯穎","region":"台灣廠區","model":"Tower #6","sn":"","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m17","line":"SMT","client":"漢測","region":"台灣廠區","model":"","sn":"","owner":"","status":"","pmDue":"","warranty":"","note":""},{"id":"m18","line":"創控","client":"美光(拉)","region":"台南/南科","model":"MiTAP","sn":"40100","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m19","line":"創控","client":"美光(拉)","region":"台南/南科","model":"MiTAP","sn":"40200","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m20","line":"創控","client":"美光(拉)","region":"台南/南科","model":"MiTAP","sn":"40300","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m21","line":"創控","client":"美光(拉)","region":"台南/南科","model":"MiTAP","sn":"40400","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m22","line":"創控","client":"美光","region":"台南/南科","model":"MiTAP","sn":"40500","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":"Site 待補（月保養表上空白）"},{"id":"m23","line":"創控","client":"美光","region":"台南/南科","model":"MiTAP","sn":"40600","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":"Site 待補（月保養表上空白）"},{"id":"m24","line":"創控","client":"美光","region":"台南/南科","model":"MiTAP","sn":"40700","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":"Site 待補（月保養表上空白）"},{"id":"m25","line":"創控","client":"美光","region":"台南/南科","model":"MiTAP","sn":"40800","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":"Site 待補（月保養表上空白）"},{"id":"m26","line":"創控","client":"美光(MMT)","region":"台南/南科","model":"MiTAP","sn":"40900","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m27","line":"創控","client":"美光(MMT)","region":"台南/南科","model":"MiTAP","sn":"41000","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m28","line":"創控","client":"美光(MMT)","region":"台南/南科","model":"MiTAP","sn":"41100","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m29","line":"創控","client":"美光(MMT)","region":"台南/南科","model":"MiTAP","sn":"41200","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m30","line":"創控","client":"美光(MTTW)","region":"台南/南科","model":"MiTAP","sn":"41300","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m31","line":"創控","client":"美光(MTTW)","region":"台南/南科","model":"MiTAP","sn":"41400","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m32","line":"創控","client":"美光(MTB)","region":"台南/南科","model":"MiTAP","sn":"41500","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""},{"id":"m33","line":"創控","client":"美光(MTB)","region":"台南/南科","model":"MiTAP","sn":"41600","owner":"","status":"正常運作中","pmDue":"","warranty":"N/A","note":""}],"issues":[{"id":"i001","no":1,"line":"SMT","client":"DIS Tech","model":"MY700","sn":"21485","priority":"中","state":"Closed","status":"正常運作中","openDate":"2026-09-05","due":"2026-09-21","closeDate":"2026-10-30","owner":"Ian","symptom":"控制板故障","cause":"CB板異常","action":"等待瑞典寄送 CB 板","remark":"","log":[]},{"id":"i002","no":2,"line":"SMT","client":"旺矽MPI(竹北)","model":"MY700","sn":"21908","priority":"中","state":"Closed","status":"正常運作中","openDate":"2026-09-05","due":"2026-09-30","closeDate":"2026-09-30","owner":"Ian","symptom":"AR噴頭故障","cause":"受力不均導致錫膏溢出","action":"需換新","remark":"","log":[]},{"id":"i003","no":3,"line":"SMT","client":"旺矽MPI(新埔)","model":"MY700","sn":"","priority":"中","state":"Open","status":"正常運作中","openDate":"2026-10-18","due":"2026-12-01","closeDate":"","owner":"Ian","symptom":"資料庫異常","cause":"資料庫異常滿","action":"backup為四月的備份\n待日本來台升級軟體","remark":"","log":[{"d":"2026-11-26","t":"JPI 跳「database exceeds safe level」：InventoryServerProduction.mdb 用系統管理員 PowerShell（DAO.DBEngine.120 CompactDatabase）壓縮後換檔，再於 JMC 刪 Layout + Compact DBs，1.94→約 1.5 GB，現場確認可用。舊檔留 _old.mdb。殘留問題待寄 Mycronic Kennet（WO-00056057）。"},{"d":"2026-12-11","t":"約兩週後同一警告又跳。先試 JMC Archive，顯示失敗；改用 PowerShell 壓縮出 C:\\c.mdb（當時未完成換檔）。"},{"d":"2026-12-11","t":"客戶反映程式（Layout）不能刪。Archive 雖顯示失敗，但已把部分 Layout 搬到 Inventory\\SecondlineArchiveFolder；已備份到 C:\\ArchiveBackup，用 JMC「Import from Archive」還原中，結果待確認。"},{"d":"2026-12-11","t":"待辦：資料庫兩週就滿，請 Kennet 確認 Archive 失敗原因、有無自動 Archive／保留天數設定。"}]},{"id":"i004","no":4,"line":"SMT","client":"DIS Tech","model":"MY300","sn":"","priority":"中","state":"Closed","status":"正常運作中","openDate":"2026-11-06","due":"2026-11-11","closeDate":"2026-11-11","owner":"Ian","symptom":"異常定位","cause":"定位版受潮","action":"調亮燈光至60%\n如下次再遇到需更換定位版","remark":"","log":[]},{"id":"i005","no":5,"line":"SMT","client":"DIS Tech","model":"MY300","sn":"","priority":"中","state":"Open","status":"正常運作中","openDate":"2026-11-01","due":"2026-12-01","closeDate":"","owner":"Ian","symptom":"左側打件異常","cause":"pin針歪斜","action":"待原廠工程師來台處理","remark":"","log":[]},{"id":"i20261211a","no":6,"line":"SMT","client":"","model":"MY700","sn":"","priority":"中","state":"處理中","status":"部分功能異常","openDate":"2026-12-10","due":"","closeDate":"","owner":"Ian","symptom":"點膠只噴一點就停／換卡匣跳 1101136 泵馬達電流太高","cause":"推測 Ejector 藍膠回流、堵塞（未經原廠確認）","action":"按 Details 記錄詳細內容；拆檢 Ejector 密封件與出膠口；不裝膠空跑換卡匣比對；連同 Ejector 序號、膠材批號問 Mycronic Kennet","remark":"客戶／機台待 Ian 補","log":[{"d":"2026-12-10","t":"2 號頭真空流量太低（2407002）。發現 inline 真空濾芯變藍損壞、細黑管內疑似都是藍膠，清潔時找不到管子另一端。"},{"d":"2026-12-10","t":"修完要關機時伺服 disabled、無法 Park（開蓋後安全迴路斷開），關蓋、拔起急停後 Reset。"},{"d":"2026-12-11","t":"高度區測高點多數 RP 為 0，程序只噴第一點就停止。"},{"d":"2026-12-11","t":"換卡匣時跳 1101136「泵馬達電流太高」，Details 待補。"},{"d":"2026-12-11","t":"USB 隨身碟壞掉（一般電腦也讀不到），改用 WinSCP 經網路線把 DispenseEvalBoard 傳到 700（帳號 jpsys），在 Edit → Import 匯入成功；檢查未過：程序點徑 250 µm，Head 1 卡匣（Almit Sn62U、Height_550）只能 330–520 µm。"}]}],"repairCases":[{"id":"c01","no":1,"date":"2026-07-15","model":"MY700","group":"Error 255 canic4（初始化失敗）","alarm":"Error 255 when loading servo canic4（2800001）","symptom":"新裝機／移機後開機 hardware initial 失敗","cause":"CAN 卡受潮（長途搬運、久未開機）","steps":["開機後放著等半小時","關機","再開一次，確認 Hardware initial OK","若仍失敗，再依案例 #3 檢查 CB 板","提醒客戶：久未做年度 PM 的機台建議盡快排 PM"],"parts":"","tags":["Error 255","canic4","CAN卡","受潮","移機","新裝機","hardware initial"],"timeSpent":"","status":"solved"},{"id":"c02","no":2,"date":"2026-08-18","model":"MY700","group":"網路設定（netsetup）","alarm":"ERROR: start of JPSys failed（jpsys start returned code 1）","symptom":"開機 JPSys 啟動失敗，卡在 configuring camera 之後","cause":"網路 DNS 設定問題，機台連不到設定的 DNS nameserver","steps":["重插電腦 CAN 卡、用 netsetup 重設 IP 都無效時，往 DNS 查","先確認有沒有系統備份可回復","su root 切成 root","執行 netsetup，primary nameserver 欄位留空（或讓機台連得到 DNS 的 IP）","重開機確認 JPSys 正常啟動"],"parts":"","tags":["JPSys","開機失敗","netsetup","DNS","nameserver","su root"],"timeSpent":"約 20 分鐘（8/18 10:43–11:02 對話）","status":"solved"},{"id":"c03","no":3,"date":"2026-08-18","model":"MY700","group":"Error 255 canic4（初始化失敗）","alarm":"Error 255 when loading servo canic4（2800001）；Failed to initialize the system","symptom":"初始化失敗，Conveyor 其中一塊 CB 板 CMOT5 指示燈不亮","cause":"CB 板本體故障（整塊對調後問題跟著板子走）","steps":["點開錯誤視窗 Details 確認是 servo / CB 板問題","關機斷電，打開 Conveyor 下方黑色蓋子（CB 板左右各一塊），開機看指示燈","先只對調 CMOT5（銀色模組）：問題沒轉移","對調時依手冊 Figure 46 把旋鈕地址碼改成對應位置，確認接頭插好","整塊 CB 板對調（白色接頭先擰鬆固定螺絲，卡扣往兩邊撥開）","問題轉移 → 判定 CB 板故障並更換"],"parts":"4027503 PCBA CB WITH CMOT5 ×1","tags":["CB板","CMOT5","不亮燈","紅燈","Error 255","canic4","地址碼","對調","控制板"],"timeSpent":"約 4.5 小時（8/18 11:07–15:30 確認板子壞）","status":"solved"},{"id":"c04","no":4,"date":"2026-08-18","model":"MY700","group":"換 CB 板後軌道／進板報錯","alarm":"Error 211002052 Motor speed out of control；Current Z-axis position is above safety position","symptom":"換 CB 板後進板報錯，前平台下不去","cause":"換板後程式的板子設定與機台狀態不一致","steps":["板子先放出來","先載入其他程式","到「編輯」裡找回現在的程式，修改板子類型","重新進板確認"],"parts":"","tags":["Motor speed out of control","Z軸","安全位置","進板報錯","平台下不去","板子類型","換程式"],"timeSpent":"","status":"solved"},{"id":"c05","no":5,"date":"2026-07-17","model":"MY700","group":"","alarm":"Error 1100001 Mechanical stop；Error 24 nozzleOffset not valid；Pump motor current too high","symptom":"料匣一裝上就報錯（移機後突然出現）","cause":"原廠判斷：Z 軸摩擦力過大、滑塊可能損壞；也可能噴頭曾被撞","steps":["確認是否料匣一裝上就報錯","有 2 號頭的話改裝 2 號頭測試，排除 1 號頭撞傷","換另一個料匣測試","仍報 → 指向 Z 軸（裝料匣後面帶滑塊的單元）","依原廠建議更換料匣軟板與料匣馬達"],"parts":"料匣軟板、料匣馬達（建議）","tags":["料匣","Mechanical stop","Pump motor current too high","Z軸","滑塊","撞頭","移機","Error 24"],"timeSpent":"對話約 45 分鐘（7/17 11:28–12:12），最終結果未定","status":"pending"},{"id":"c06","no":6,"date":"2026-07-16","model":"MY700","group":"網路設定（netsetup）","alarm":"Failed to bring up eth0；Link detected: no","symptom":"移機換網路插孔後改 IP，網路連不上","cause":"網卡沒有連線；原廠判斷可能是主板或系統","steps":["主畫面按 Alt+F3（筆電 Fn+Alt+F3）開終端機","ifconfig 查目前 IP","netsetup → Netsetup → Static → 輸入新 IP → OK","開機「Waiting up to 10 more seconds for network configuration」是正常的","Code 電腦 TransferTool 設定檔改成新 IP","ethtool eth0 看 Link detected；為 no 且網路線確定插好 → 依原廠建議用升級用的 iso 重裝系統"],"parts":"","tags":["改IP","網路","netsetup","ifconfig","ethtool","eth0","Alt+F3","TransferTool","重裝系統"],"timeSpent":"對話約 40 分鐘（7/16 16:38–17:20），最終結果未定","status":"pending"},{"id":"c07","no":7,"date":"2026-07-20","model":"MY700","group":"","alarm":"錯誤 2400001 軌跡規劃錯誤（Ordered target speed is larger than the allowed speed）","symptom":"Z 量測完成後報錯，噴不到板子上（picoshot 噴頭）","cause":"offline cassette model 的 frequency 設定過高","steps":["同一噴頭在 demo 板噴正常 → 排除噴頭與機台","只有這個程式報錯 → 查程式／cassette model","把 offline cassette model 的 frequency 調低（改 240 可正常噴印；原廠另建議可試 180）","重新產生程式後試噴"],"parts":"","tags":["軌跡規劃錯誤","2400001","trajectory","frequency","頻率","cassette model","噴印","噴射"],"timeSpent":"約 2 天（7/20 18:53 報問題 → 7/22 11:12 解決）","status":"solved"},{"id":"c08","no":8,"date":"2026-07-20","model":"MY700","group":"資料庫／JPI","alarm":"JMC：找不到 database","symptom":"JMC 開啟報錯，找不到資料庫","cause":"原廠判斷：資料庫路徑或資料遺失","steps":["先用 offline computer 的 backup HDD 回復","不行再依原廠建議重新安裝 JPI"],"parts":"","tags":["JMC","database","資料庫","JPI","backup","offline computer"],"timeSpent":"","status":"pending"},{"id":"c09","no":9,"date":"2026-11-05","model":"MY300","group":"MY300 定位／吸嘴","alarm":"E-OPTCENT-79 Failed to locate HYDRA tool reference marks","symptom":"MY300 無法定位，打件中止","cause":"右側 linescan 相機視野被遮擋／相機異常，或 HYDRA 高速頭參考板異常","steps":["檢查右側 linescan 相機（會發紅光處）有沒有異物遮擋；沒髒就不用清","確認 Tool／吸嘴安裝狀態","按 Alt+F2 進 web interface 主頁，調出相機辨識失敗的圖片，判斷是否相機問題","此例 0201 可以、換 1005 就不行，可作為判斷線索","排除相機後 → 依原廠建議更換 HYDRA 高速頭參考板"],"parts":"","tags":["定位","無法定位","HYDRA","reference marks","相機","異物","MY300","linescan","web interface","Alt+F2","參考板"],"timeSpent":"","status":"pending"},{"id":"c10","no":10,"date":"2026-08-19","model":"MY700","group":"換 CB 板後軌道／進板報錯","alarm":"Set width 報錯（前軌）","symptom":"換 CB 板後前軌調寬報錯、軌道寬度不動（後軌正常）","cause":"軌道寬度馬達或軌道控制板異常（待確認）","steps":["在 Hardware 單獨初始化軌道（初始化時寬度本來不會動，過了不代表正常）","subsystem 畫面點 conw 做寬度初始化","仍不動 → 關機重開、整機初始化，並錄下軌道動作影片","初始化後先把後軌寬度設 100 測試","前後對調馬達／控制板看問題是否轉移","等待期間 cassette 膠材可放冰箱約一週，或帶到鄰近同機台客戶使用"],"parts":"軌道寬度馬達 4007072（建議）","tags":["軌道","寬度","set width","前軌","conw","4007072","初始化"],"timeSpent":"","status":"pending"},{"id":"c11","no":11,"date":"2026-08-26","model":"MIDAS 吸嘴","group":"","alarm":"換吸嘴時撞機（撞到 A13）","symptom":"換吸嘴時撞機、吸嘴下降卡住","cause":"MIDAS 吸嘴 O-ring 老化或油脂加錯","steps":["對照原廠「撞機案例分析」簡報確認是同一現象","檢查 MIDAS 吸嘴 O-ring 是否久未更換","密封圈一定要塗 Omicron 油脂","更換 O-ring；之後每年更換一次"],"parts":"MIDAS 吸嘴 O-ring（密封圈）","tags":["撞機","MIDAS","吸嘴","O-ring","密封圈","Omicron","油脂","A13"],"timeSpent":"","status":"pending"},{"id":"c12","no":12,"date":"2026-08-26","model":"MY700","group":"進板／軌道不動","alarm":"","symptom":"進板異常，板子進不去或卡在入口","cause":"進板模式設定錯，或入口感測器數值太低（需 \u003e25）","steps":["user setup 確認進板模式：手動模式要把板子推到入口感測器","設定進出方向（Direction Mode，例如 RightInLeftOut 右進左出）","只測程式進出板可用 pass-through 模式，不需 holder 治具","做 update and calibration，看入口感測器數值（16 不行，需 \u003e25）","調整感測器位置；調不上來 → 換 CB 板"],"parts":"CB 板（數值調不上來時）","tags":["進板","user setup","手動","自動","Direction Mode","pass-through","入口感測器","CB板"],"timeSpent":"","status":"solved"},{"id":"c13","no":13,"date":"2026-10-15","model":"MY700","group":"進板／軌道不動","alarm":"","symptom":"接上下游軌道（SMEMA）後跑程式，軌道不動","cause":"機台仍在手動模式／進出方向未設定","steps":["確認上下游 SMEMA 訊號線已接好","改成自動模式","設定進出板方向（此例右進右出）","重新跑程式確認軌道會動"],"parts":"","tags":["SMEMA","上下游","軌道不動","自動模式","右進右出","噴印機"],"timeSpent":"","status":"solved"},{"id":"c14","no":14,"date":"2026-10-19","model":"MY700","group":"","alarm":"初始化時跳出錯誤","symptom":"初始化時偶爾報錯","cause":"緊急開關（EMO）異常，或 XMB 控制板故障","steps":["先檢查緊急開關（EMO）是否正常","EMO 正常 → 懷疑 XMB 控制板","更換 XMB（位於主機箱左側）後重新初始化"],"parts":"XMB 控制板 4037955（建議）","tags":["初始化","EMO","緊急開關","XMB","4037955","控制板"],"timeSpent":"","status":"pending"},{"id":"c15","no":15,"date":"2026-10-19","model":"MY700","group":"","alarm":"","symptom":"想確認機台能不能使用 BA 噴頭","cause":"BA 噴頭需特定選配與頭卡版本","steps":["確認有 option fine pitch","確認有清洗站","拆開頭卡（head control unit）看標籤是 CMOT3 還是 CMOT5","三項都符合再測試 BA 噴頭"],"parts":"","tags":["BA噴頭","AR","fine pitch","清洗站","頭卡","head control unit","CMOT3","CMOT5"],"timeSpent":"","status":"info"},{"id":"c16","no":16,"date":"2026-10-13","model":"MY300","group":"","alarm":"","symptom":"條碼槍綁定元件，接不上 MYCenter","cause":"條碼槍未設成虛擬 COM 口、驅動未安裝","steps":["安裝條碼槍與印表機驅動","找出條碼槍說明書，先掃「恢復 default」條碼","再掃「USB 虛擬 RS-232（COM）」條碼","安裝 USB 轉 COM 驅動","到 MYCenter 設定 COM 口（參考 MYCenter 手冊 AD18045 附錄 Printers and Scanners）"],"parts":"","tags":["MY300","MYCenter","條碼槍","barcode","印表機","COM","RS-232","AD18045"],"timeSpent":"","status":"solved"},{"id":"c17","no":17,"date":"2026-09-24","model":"MY300","group":"資料庫／JPI","alarm":"","symptom":"無法上機（load 不了程式），換程式也一樣","cause":"原廠判斷：沒連上機器資料庫（待確認）","steps":["看畫面提示訊息","換一個程式上機確認是否所有程式都不行","確認是否已連上機器資料庫"],"parts":"","tags":["MY300","上機","load","資料庫","database"],"timeSpent":"","status":"pending"},{"id":"c18","no":18,"date":"2026-10-21","model":"貼片機","group":"","alarm":"Camera calibration 失敗","symptom":"做 camera calibration 時校正治具一直掉下來，校正過不了","cause":"吸嘴吸不住校正治具","steps":["確認是錫膏印刷機還是貼片機","換 C23 吸嘴後重做 camera calibration"],"parts":"C23 吸嘴 L-012-0383C","tags":["camera calibration","相機校正","治具","掉落","C23","L-012-0383C"],"timeSpent":"","status":"pending"},{"id":"c19","no":19,"date":"2026-10-21","model":"MY700 離線編程","group":"資料庫／JPI","alarm":"","symptom":"客戶元件庫（料庫）設定亂掉","cause":"元件庫資料損壞，需重裝 JPI（未完全解決）","steps":["確認離線編程用 FLE 還是 LPS，在 help／關於查版本","重裝前先 Backup","在 FLE 把之前的程式全部導出","重裝 JPI（JPI Install 3.6.10.0，安裝說明 4059803 Factory Logix Express Install）；注意重裝後原元件庫會不見","仍不行 → 從 0 安裝（先重裝系統再裝編程軟體），或在 ServiceMax 開 case 問瑞典"],"parts":"","tags":["元件庫","料庫","FLE","LPS","JPI","重裝","Backup","ServiceMax"],"timeSpent":"","status":"pending"},{"id":"c20","no":20,"date":"2026-11-11","model":"MY700 離線編程","group":"資料庫／JPI","alarm":"archive error（SQL 資料庫錯誤）","symptom":"FLE 資料庫滿了，出現 archive error","cause":"FLE SQL 資料庫容量滿","steps":["先用上次 backup 的檔案還原，讓機台恢復運作","參考 ServiceMax 中類似 archive error 案例的處理建議","仍不行 → ServiceMax 開 case，附客戶問題描述，把資料庫交給瑞典嘗試修復"],"parts":"","tags":["FLE","database","資料庫滿","archive error","SQL","backup","還原","ServiceMax"],"timeSpent":"","status":"solved"},{"id":"c21","no":21,"date":"2026-10-29","model":"MY300","group":"MY300 定位／吸嘴","alarm":"","symptom":"貼裝偏移；客戶詢問 CPK 校正方法","cause":"吸嘴變形或吸嘴桿偏心，或需重新校正","steps":["檢查吸嘴有沒有變形","關機用手旋轉吸嘴桿，從下往上看是否同心，和其他桿子比較（可用千分表量，不需拆）","沒有偏心 → 依 MY300 Service Manual 4017118 做 calibration","CPK 驗證參考 p-010-0112-en Accuracy for chip and QFP"],"parts":"","tags":["MY300","偏移","同心","偏心","千分表","CPK","calibration","4017118"],"timeSpent":"","status":"pending"},{"id":"c22","no":22,"date":"2026-11-12","model":"MY300","group":"MY300 定位／吸嘴","alarm":"","symptom":"MY300 Hydra 吸嘴要買哪個料號？可以單支買嗎？","cause":"Hydra 吸嘴料號對照（每包 8 支，可單獨購買）","steps":["H04 → L-012-0592；H06 → L-012-0816（已改建議用陶瓷版）","陶瓷 H07（0402）→ 4058968","陶瓷 H08（01005）→ L-012-1346","陶瓷 H09（0201）→ L-012-1361","陶瓷 H10（0603／0805）→ 4058969","原廠建議優先買陶瓷吸嘴；其他型號請向原廠確認料號"],"parts":"","tags":["MY300","Hydra","吸嘴","nozzle","料號","陶瓷","耗材","預算"],"timeSpent":"","status":"info"},{"id":"c23","no":23,"date":"2026-10-08","model":"MY700","group":"","alarm":"","symptom":"客戶想從噴錫改成噴膠，要加購什麼？","cause":"噴錫（solder jet）和噴膠（advanjet）的 cassette、噴嘴都不同","steps":["噴膠用 ADVANJET，噴嘴與噴錫不同","需加購噴膠 option","ADVANJET valve 與針筒支架（30／10CC）","噴膠用清潔站（cleaning station）","Level sensor 升級","Holder Unit with Raised Motor 料號 4026077"],"parts":"","tags":["噴膠","噴錫","advanjet","cassette","清潔站","option","4026077"],"timeSpent":"","status":"info"},{"id":"c24","no":24,"date":"2026-11-06","model":"通用","group":"","alarm":"","symptom":"怎麼查備件料號、庫存，或把疑難問題交給瑞典總部？","cause":"代理商可用 ServiceMax 查備件與開 support case","steps":["ServiceMax 可搜尋備件：料號、是否停產、適用機型、總部庫存","急件可請原廠加急從瑞典訂購","現場解不了的問題 → ServiceMax 開 support case，附客戶問題描述（必要時附資料庫）","零件保固 1 年；過保 CB 板原廠只有新品、不維修，可詢問 RoR 返修","久未做年度 PM 的機台問題較多，建議按時 PM 並更換 PM kit"],"parts":"","tags":["ServiceMax","備件","料號","庫存","support case","保固","RoR","PM"],"timeSpent":"","status":"info"},{"id":"c25","no":25,"date":"2026-11-26","model":"MY700 / JPI","group":"資料庫容量警告（InventoryServerProduction.mdb）","alarm":"database exceeds safe level","symptom":"Mycronic JPI 跳出 database exceeds safe level 警告，資料庫檔案達 1.94 GB（現場機台無網路、無完整 Access）","cause":"InventoryServerProduction.mdb 長期累積 Layout 與歷史紀錄未壓縮／歸檔","steps":["備份原檔 C:\\Program Files (x86)\\MYCRONIC\\Common Files\\Inventory\\db\\InventoryServerProduction.mdb 為 _old.mdb","以系統管理員開啟 PowerShell（現場機台有 ACE engine）：執行 (New-Object -Com DAO.DBEngine.120).CompactDatabase(src,\"C:\\c.mdb\")","將壓縮後的 C:\\c.mdb 替換回原路徑","進入 JMC 刪除不需要的舊 Layout 並執行 Compact DBs（1.94 GB → 約 1.5 GB）；若兩週後再跳，先於 JMC 執行 Backup + Archive 並查各資料表 RecordCount"],"parts":"","tags":[null],"timeSpent":null,"status":"solved"},{"id":"c26","no":26,"date":"2026-12-16","model":"MY700","group":"Ejector Cassette EEPROM（誤判為 Calibration Tool）","alarm":"Holder Type = 1 (Calibration Tool)","symptom":"Head 2 Ejector Cassette 料架被誤判為 Calibration Tool（Holder Type=1）導致無法正常噴射","cause":"Cassette EEPROM 內 Holder Type 欄位異常變為 1","steps":["準備一支正常的 Ejector Cassette（Holder Type = 0）","透過 Exchange Cassette 流程先裝上正常的 Cassette","進入 Service \u003e Jetting \u003e Hardware，將 Cassette lock 設為 Off，手動拔除正常 Cassette、換裝問題 Cassette 後再將 lock 設為 On","進入 Service \u003e Jetting \u003e EEPROM \u003e Repair EEPROMs：按 Check → 確認 Memory OK → Holder type 填入 0 → 按 Repair 寫回"],"parts":"Ejector Cassette","tags":[null],"timeSpent":null,"status":"info"}],"mitapLogs":[{"id":"pm40400_202606","machineId":"m21","date":"2026-06-03","owner":"","note":"來源：Micron MiTAP 月保養作業紀錄表_範本 V3","Sensor_Module_count":"13723","Sensor_Module_HR":"12209","STD_psi":"600","Viewer_Press_sec":"150","N2_psi":"500","Manifold_Flow1":"＼","Manifold_Flow2":"＼","Manifold_Flow3":"＼","MOA_pump":"＼","MITAP_RH":"42.3","MITAP_Temp":"23.8","MITAP_GC1":"25.1","MITAP_GC3":"36.8","MITAP_3WAY":"44.5"},{"id":"pm40600_202606","machineId":"m23","date":"2026-06-05","owner":"","note":"來源：Micron MiTAP 月保養作業紀錄表_範本 V3","Sensor_Module_count":"74919/6614","Sensor_Module_HR":"17717/17717","STD_psi":"1300","Viewer_Press_sec":"150","N2_psi":"❌","Manifold_Flow1":"4.3","Manifold_Flow2":"26.3","Manifold_Flow3":"0","MOA_pump":"ok","MITAP_RH":"46.9","MITAP_Temp":"21.8","MITAP_GC1":"35.6","MITAP_GC3":"40.4","MITAP_3WAY":"57.2"},{"id":"pm41300_202606","machineId":"m30","date":"2026-06-05","owner":"","note":"原表這一列看起來整列往右偏了一格（最後的 45.1 落在備註欄），數值先照原表放，待確認；來源：Micron MiTAP 月保養作業紀錄表_範本 V3","Sensor_Module_count":"","Sensor_Module_HR":"4551","STD_psi":"7553","Viewer_Press_sec":"750","N2_psi":"150","Manifold_Flow1":"❌","Manifold_Flow2":"3.5","Manifold_Flow3":"0","MOA_pump":"0","MITAP_RH":"-","MITAP_Temp":"40.7","MITAP_GC1":"25.1","MITAP_GC3":"43.1","MITAP_3WAY":"46.5"},{"id":"pm41500_202606","machineId":"m32","date":"2026-06-09","owner":"","note":"415: C3 Benz圈 無法合歸；來源：Micron MiTAP 月保養作業紀錄表_範本 V3","Sensor_Module_count":"8323","Sensor_Module_HR":"5138","STD_psi":"1250","Viewer_Press_sec":"150","N2_psi":"2000","Manifold_Flow1":"4.6","Manifold_Flow2":"16.7","Manifold_Flow3":"5.2","MOA_pump":"ok","MITAP_RH":"40.9","MITAP_Temp":"23.3","MITAP_GC1":"37.1","MITAP_GC3":"41.1","MITAP_3WAY":"35.3"},{"id":"pm41600_202606","machineId":"m33","date":"2026-06-09","owner":"","note":"416: sensor 3 貼片更換；來源：Micron MiTAP 月保養作業紀錄表_範本 V3","Sensor_Module_count":"7775","Sensor_Module_HR":"5069","STD_psi":"1250","Viewer_Press_sec":"130","N2_psi":"2000","Manifold_Flow1":"3.6","Manifold_Flow2":"26","Manifold_Flow3":"0","MOA_pump":"ok","MITAP_RH":"46","MITAP_Temp":"22.2","MITAP_GC1":"43.8","MITAP_GC3":"67.5","MITAP_3WAY":"35.3"}]};
+
+
 // ============================================================
-// 漢民科技 TCT 部門實戰平台 — 共享資料中心 (localStorage + JSON)
-// 嚴格去個人隱私，每位 TCT 同事皆可獨立設定簽名檔與匯出入部門資料
+// 漢民科技 TCT 部門實戰平台 v2.0 — 共享資料中心 (localStorage + 真實種子資料)
+// 預載 33 台機台、6 筆追蹤異常、26 筆真實維修案例、5 筆 MiTAP 實測參數、14 項備品
+// 嚴格去個人隱私與客戶聯絡個資，每位 TCT 同事皆可獨立設定簽名檔與匯出入 JSON
 // ============================================================
 
-const TCT_STORE_KEY = 'hermes_tct_portal_v1';
+const TCT_STORE_KEY = 'hermes_tct_portal_v2';
 
-const DEFAULT_DATA = {
-  profile: {
-    nameZh: 'TCT 客服工程師',
-    nameEn: 'FSE',
-    company: 'Hermes Epitek Corp.（漢民科技股份有限公司）',
-    dept: 'TCT 部門（SMT / 創控）',
-    tel: '886-3-5797711 Ext.',
-    mobile: '',
-    email: '@hermes.com.tw'
-  },
-  machines: [
-    { id: 'M01', line: 'SMT', client: '旺矽 (MPI)', region: '新竹/新埔', model: 'MY700', sn: '[待填]', status: '待追蹤', pmDue: '2026-12-31', warranty: '[待填]', note: 'JPI 資料庫需定期檢查是否逼近 1.8GB' },
-    { id: 'M02', line: 'SMT', client: '旺矽 (MPI)', region: '新竹/新埔', model: 'MY300', sn: '[待填]', status: '正常', pmDue: '2027-01-20', warranty: '[待填]', note: '少量多樣產線，留意 MIDAS 2K/4K 140g 上限' },
-    { id: 'M03', line: 'SMT', client: 'DIS TECH', region: '新竹', model: 'MY700 / AOI', sn: '[待填]', status: '正常', pmDue: '2027-01-11', warranty: '[待填]', note: '報價單使用 DIS TECH 專用格式，不露進價' },
-    { id: 'M04', line: 'SMT', client: '緯穎 (Wiwynn)', region: '北部/南部', model: 'MYTower #1-#6', sn: '[待填]', status: '正常', pmDue: '2027-02-15', warranty: '[待填]', note: 'AI 伺服器大板產線，PIP 填孔改善追蹤' },
-    { id: 'M05', line: 'SMT', client: '鴻佰 (Ingrasys)', region: '桃園', model: 'MY700 #1/#2', sn: '[待填]', status: '正常', pmDue: '2027-02-20', warranty: '[待填]', note: '進廠留意門禁申請天數' },
-    { id: 'M06', line: 'SMT', client: '群創', region: '台南/竹南', model: 'AOI / MY300', sn: '[待填]', status: '正常', pmDue: '2027-03-01', warranty: '[待填]', note: 'Vision3D 工控機留意記憶體負載' },
-    { id: 'M07', line: '創控', client: '美光 (Micron MMTN)', region: '台南', model: 'MiTAP AMC (16台)', sn: 'MMTN-01~16', status: '月保養', pmDue: '2027-01-30', warranty: '合約內', note: '無塵室黑卡／高風險作業 12:00 前送審' },
-    { id: 'M08', line: '創控', client: '美光 (Micron 銅鑼)', region: '苗栗銅鑼', model: 'MiTAP AMC', sn: '[待填]', status: '正常', pmDue: '2027-01-25', warranty: '合約內', note: '北上南下可順路安排檢修' }
-  ],
-  mitapUnits: Array.from({ length: 16 }, (_, i) => ({
-    no: i + 1,
-    tag: `MiTAP-${String(i + 1).padStart(2, '0')}`,
-    area: i < 8 ? 'MMTN Fab A' : 'MMTN Fab B',
-    status: '待排',
-    lastPm: '',
-    note: ''
-  })),
-  roster: [
-    { name: '主承攬工程師 A', role: '漢民工安/主辦', idNo: 'A123456789', cardExp: '2027-06-30', highRisk: true },
-    { name: '次承攬監工 B', role: '易全科技監工', idNo: 'D123456789', cardExp: '2027-05-15', highRisk: true }
-  ],
-  parts: [
-    { pn: '4006999', name: 'Mycronic 常用備品 [機型待確認]', line: 'SMT', model: 'MY700/MY300', stock: 0, safe: 2, leadWeeks: 8, loc: '公司倉', note: '交期長需提前叫貨' },
-    { pn: '025-XL-0580E-FY', name: '專用料件 [機型待確認]', line: 'SMT', model: 'SMT', stock: 1, safe: 2, leadWeeks: 6, loc: '公司倉', note: '' },
-    { pn: 'JP-501', name: '點膠耗材 [供應商待確認]', line: 'SMT', model: 'MY700', stock: 3, safe: 3, leadWeeks: 4, loc: '公司倉', note: '' },
-    { pn: 'NC-6M', name: '清潔/耗材 [供應商待確認]', line: 'SMT', model: 'MY700', stock: 2, safe: 4, leadWeeks: 6, loc: '公司倉', note: '' },
-    { pn: '[依原廠手冊確認]', name: 'HC-850 鋼板刮刀', line: 'SMT', model: 'HC-850', stock: 1, safe: 2, leadWeeks: 6, loc: '公司倉', note: '待補原廠正式料號' },
-    { pn: '[依原廠手冊確認]', name: 'HC-850 鋼網擦拭紙', line: 'SMT', model: 'HC-850', stock: 5, safe: 4, leadWeeks: 3, loc: '公司倉', note: '待補原廠正式料號' },
-    { pn: '[依原廠手冊確認]', name: '創控 MiTAP 專用濾芯', line: '創控', model: 'MiTAP', stock: 4, safe: 8, leadWeeks: 6, loc: '公司倉', note: '美光 16 台月保養消耗快' }
-  ],
-  partLogs: [],
-  cases: [
-    { id: 'CASE-001', client: '旺矽 (MPI)', model: 'MY700', subject: 'JPI Database compaction & archiving follow-up', sentAt: '2026-12-23', status: '等待原廠', note: '確認封存週期建議' }
-  ],
-  quotes: [],
-  expenses: [],
-  srRecords: [
-    { date: '2026-12-10', client: '旺矽 (MPI)', model: 'MY700', title: '無網路環境 JPI 資料庫滿載壓縮救援', status: '已結案', hours: 3, poAmt: 0 },
-    { date: '2026-12-15', client: 'DIS TECH', model: 'MY700', title: '耗材與備品年度報價成交', status: '已結案', hours: 1, poAmt: 185000 },
-    { date: '2026-12-18', client: '美光 (MMTN)', model: 'MiTAP', title: '16 台 AMC 設備定期月保養', status: '已結案', hours: 8, poAmt: 120000 }
-  ],
-  trainingChecks: {}
-};
+function buildDefaultData() {
+  const seed = window.TCT_REAL_SEED || {};
+  return {
+    profile: {
+      nameZh: 'TCT 客服工程師',
+      nameEn: 'FSE',
+      company: 'Hermes Epitek Corp.（漢民科技股份有限公司）',
+      dept: 'TCT 部門（SMT / 創控）',
+      tel: '886-3-5797711 Ext.',
+      mobile: '',
+      email: '@hermes.com.tw'
+    },
+    machines: seed.machines && seed.machines.length ? structuredClone(seed.machines) : [],
+    issues: seed.issues && seed.issues.length ? structuredClone(seed.issues) : [],
+    repairCases: seed.repairCases && seed.repairCases.length ? structuredClone(seed.repairCases) : [],
+    mitapLogs: seed.mitapLogs && seed.mitapLogs.length ? structuredClone(seed.mitapLogs) : [],
+    mitapUnits: Array.from({ length: 16 }, (_, i) => ({
+      no: i + 1,
+      tag: `MiTAP-${String(i + 1).padStart(2, '0')}`,
+      area: i < 8 ? 'MMTN Fab A' : 'MMTN Fab B',
+      status: '待排',
+      lastPm: '',
+      note: ''
+    })),
+    roster: [
+      { name: '主承攬工程師 A', role: '漢民工安/主辦', idNo: 'A123456789', cardExp: '2027-06-30', highRisk: true },
+      { name: '次承攬監工 B', role: '易全科技監工', idNo: 'D123456789', cardExp: '2027-05-15', highRisk: true }
+    ],
+    parts: [
+      { pn: '4027503', name: 'PCBA CB WITH CMOT5（控制板）', line: 'SMT', model: 'MY700', stock: 1, safe: 2, leadWeeks: 8, loc: '公司倉', note: 'Error 255 canic4 關鍵備品，交期長' },
+      { pn: '4006999', name: 'Mycronic 常用備品 [機型待確認]', line: 'SMT', model: 'MY700/MY300', stock: 0, safe: 2, leadWeeks: 8, loc: '公司倉', note: '交期長需提前請購' },
+      { pn: '025-XL-0580E-FY', name: '專用皮帶／傳動料件 [機型待確認]', line: 'SMT', model: 'SMT', stock: 1, safe: 2, leadWeeks: 6, loc: '公司倉', note: '' },
+      { pn: 'JP-501', name: 'MY700 點膠耗材 [供應商待確認]', line: 'SMT', model: 'MY700', stock: 3, safe: 3, leadWeeks: 4, loc: '公司倉', note: '' },
+      { pn: 'NC-6M', name: '清潔／點膠耗材 [供應商待確認]', line: 'SMT', model: 'MY700', stock: 2, safe: 4, leadWeeks: 6, loc: '公司倉', note: '' },
+      { pn: '[依原廠手冊確認]', name: 'MY700 AR 噴射頭／膠閥總成', line: 'SMT', model: 'MY700', stock: 1, safe: 2, leadWeeks: 8, loc: '公司倉', note: '錫膏溢出受力不均易損耗' },
+      { pn: '[依原廠手冊確認]', name: 'MY700 撞針／噴嘴耗材組', line: 'SMT', model: 'MY700', stock: 2, safe: 4, leadWeeks: 6, loc: '公司倉', note: '依累積打點次數定期更換' },
+      { pn: '[依原廠手冊確認]', name: 'MY300 MIDAS 專用吸嘴組', line: 'SMT', model: 'MY300', stock: 3, safe: 4, leadWeeks: 6, loc: '公司倉', note: '2K/4K 貼裝頭專用' },
+      { pn: '[依原廠手冊確認]', name: 'AOI 工控機 64GB DDR4/DDR5 升級套組', line: 'SMT', model: 'AOI', stock: 1, safe: 1, leadWeeks: 2, loc: '公司倉', note: '解決 Vision3D 32GB Committed 瓶頸' },
+      { pn: '[依原廠手冊確認]', name: 'HC-850 鋼板刮刀', line: 'SMT', model: 'HC-850', stock: 1, safe: 2, leadWeeks: 6, loc: '公司倉', note: '待補原廠正式料號' },
+      { pn: '[依原廠手冊確認]', name: 'HC-850 鋼網擦拭紙', line: 'SMT', model: 'HC-850', stock: 5, safe: 4, leadWeeks: 3, loc: '公司倉', note: '待補原廠正式料號' },
+      { pn: '[依原廠手冊確認]', name: '創控 MiTAP 專用濾芯', line: '創控', model: 'MiTAP', stock: 4, safe: 8, leadWeeks: 6, loc: '公司倉', note: '美光 16 台月保養固定消耗' },
+      { pn: '[依原廠手冊確認]', name: '創控 MiTAP Sensor Module', line: '創控', model: 'MiTAP', stock: 1, safe: 2, leadWeeks: 8, loc: '公司倉', note: '依 Sensor_Module_HR 壽命預警更換' },
+      { pn: '[依原廠手冊確認]', name: '創控 MiTAP MOA Pump 維修包', line: '創控', model: 'MiTAP', stock: 1, safe: 2, leadWeeks: 6, loc: '公司倉', note: '月保養異常備用' }
+    ],
+    partLogs: [],
+    consumableLife: [
+      { id: 'cl1', client: '旺矽MPI(竹北)', model: 'MY700 #1', item: 'AR 噴射膠閥 / 撞針', changedAt: '2026-09-30', cycleDays: 90, countNote: '[依現場點數紀錄]' },
+      { id: 'cl2', client: 'DIS Tech', model: 'MY700', item: 'MY700 噴嘴清潔耗材', changedAt: '2026-10-30', cycleDays: 60, countNote: '[依原廠壽命確認]' },
+      { id: 'cl3', client: '美光 (MMTN)', model: 'MiTAP 群組', item: 'AMC 採樣濾芯', changedAt: '2026-11-25', cycleDays: 30, countNote: '月保養更換' }
+    ],
+    cases: [
+      { id: 'CASE-001', client: '旺矽 (MPI)', model: 'MY700', subject: 'JPI Database compaction & archiving interval confirmation', sentAt: '2026-12-23', status: '等待原廠', note: '確認封存週期建議' },
+      { id: 'CASE-002', client: 'DIS Tech', model: 'MY700', subject: 'CB Board (4027503) RMA & shipping lead time follow-up', sentAt: '2026-12-22', status: '等待原廠', note: '確認瑞典寄送進度' }
+    ],
+    quotes: [],
+    expenses: [],
+    srRecords: [
+      { date: '2026-10-30', client: 'DIS Tech', model: 'MY700', title: '4027503 控制板 (CB板) 更換結案', status: '已結案', hours: 4.5, poAmt: 220000 },
+      { date: '2026-11-26', client: '旺矽 (MPI)', model: 'MY700', title: '無網路無塵室 JPI 資料庫 DAO 壓縮救援 (1.94→1.5GB)', status: '已結案', hours: 3, poAmt: 0 },
+      { date: '2026-12-15', client: 'DIS Tech', model: 'MY700', title: '耗材與備品年度報價成交', status: '已結案', hours: 1, poAmt: 185000 },
+      { date: '2026-12-18', client: '美光 (MMTN)', model: 'MiTAP', title: '16 台 AMC 設備定期月保養', status: '已結案', hours: 8, poAmt: 120000 }
+    ],
+    trainingChecks: {}
+  };
+}
 
 window.TCT = {
   data: null,
   load() {
+    const def = buildDefaultData();
     try {
       const raw = localStorage.getItem(TCT_STORE_KEY);
       const parsed = raw ? JSON.parse(raw) : {};
-      this.data = Object.assign(structuredClone(DEFAULT_DATA), parsed);
-      this.data.profile = Object.assign(structuredClone(DEFAULT_DATA.profile), parsed.profile || {});
+      this.data = Object.assign(def, parsed);
+      this.data.profile = Object.assign(def.profile, parsed.profile || {});
     } catch {
-      this.data = structuredClone(DEFAULT_DATA);
+      this.data = def;
     }
     this.syncProfileUI();
     return this.data;
@@ -711,16 +750,327 @@ window.importAllJson = function (e) {
       const obj = JSON.parse(reader.result);
       if (!obj || typeof obj !== 'object') throw new Error('格式無效');
       if (!confirm('確定匯入此備份檔並覆蓋目前瀏覽器的本機資料？')) return;
-      TCT.data = Object.assign(structuredClone(DEFAULT_DATA), obj);
+      TCT.data = Object.assign(buildDefaultData(), obj);
       TCT.save('已成功匯入部門資料！');
       if (window.renderActiveTab) window.renderActiveTab();
-    } catch (err) {
+    } catch {
       showToast('匯入失敗：JSON 格式錯誤');
     }
   };
   reader.readAsText(f);
   e.target.value = '';
 };
+
+
+// ============================================================
+// 新增核心模組：
+// 1. 異常追蹤看板＆逐日處理時間軸 (issues — 預載 6 筆真實案件)
+// 2. TCT 維修經驗庫 (kb — 預載全部 26 筆真實 Obsidian 維修案例)
+// ============================================================
+
+(function () {
+  const cState = {
+    issFilter: 'ALL', // ALL | Open | Closed
+    issLine: 'ALL',
+    kbQuery: '',
+    kbModel: 'ALL',
+    kbOpenId: null
+  };
+
+  // -------------------- ISSUES TRACKER --------------------
+  window.renderIssuesTab = function () {
+    const el = document.getElementById('view-issues');
+    const list = TCT.data.issues || [];
+    const openCnt = list.filter(x => x.state !== 'Closed').length;
+    const closedCnt = list.filter(x => x.state === 'Closed').length;
+    const overdueCnt = list.filter(x => {
+      if (x.state === 'Closed') return false;
+      const d = daysUntil(x.due);
+      return d !== null && d < 0;
+    }).length;
+
+    const shown = list.filter(x => {
+      if (cState.issFilter === 'Open' && x.state === 'Closed') return false;
+      if (cState.issFilter === 'Closed' && x.state !== 'Closed') return false;
+      if (cState.issLine !== 'ALL' && x.line !== cState.issLine) return false;
+      return true;
+    });
+
+    el.innerHTML = `
+      <div class="kpi-row">
+        <div class="kpi blue"><div class="kpi-lbl">追蹤異常總數</div><div class="kpi-val">${list.length}</div></div>
+        <div class="kpi ${openCnt ? 'amber' : 'green'}"><div class="kpi-lbl">處理中 (Open)</div><div class="kpi-val">${openCnt}</div></div>
+        <div class="kpi ${overdueCnt ? 'red' : 'green'}"><div class="kpi-lbl">已逾期未結</div><div class="kpi-val">${overdueCnt}</div></div>
+        <div class="kpi green"><div class="kpi-lbl">已結案 (Closed)</div><div class="kpi-val">${closedCnt}</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">客戶機台異常追蹤看板＆逐日 Log</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-xs" onclick="issExportCsv()">匯出異常 CSV</button>
+            <button class="btn btn-sm" onclick="issToggleAdd()">＋ 新增異常追蹤</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="issAddBox" class="hidden" style="padding:14px;border:1px solid var(--border-strong);border-radius:6px;margin-bottom:14px;background:var(--surface-2);">
+            <div class="form-grid">
+              <div class="field"><label>產品線</label><select id="niLine"><option>SMT</option><option>創控</option></select></div>
+              <div class="field"><label>客戶</label><input id="niCli" placeholder="例：旺矽MPI(竹北)" /></div>
+              <div class="field"><label>機型</label><input id="niMod" placeholder="MY700 / MY300 / AOI / MiTAP" /></div>
+              <div class="field"><label>序號 S/N</label><input id="niSn" placeholder="[待填]" /></div>
+              <div class="field"><label>急迫度</label><select id="niPri"><option>高</option><option selected>中</option><option>低</option></select></div>
+              <div class="field"><label>開單日</label><input type="date" id="niOpen" value="${todayStr()}" /></div>
+              <div class="field"><label>預計完成日</label><input type="date" id="niDue" /></div>
+              <div class="field"><label>負責工程師</label><input id="niOwn" value="${esc(TCT.data.profile.nameZh)}" /></div>
+            </div>
+            <div class="grid-3" style="margin-top:10px;">
+              <div class="field"><label>異常現象</label><input id="niSym" placeholder="實測現象 / Error Code" /></div>
+              <div class="field"><label>研判根因</label><input id="niCau" placeholder="待確認或已驗證根因" /></div>
+              <div class="field"><label>下一步對策</label><input id="niAct" placeholder="如：待料、安排進廠" /></div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button class="btn btn-sm" onclick="issAddNew()">確認新增</button>
+              <button class="btn btn-ghost btn-sm" onclick="issToggleAdd()">取消</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            ${[['ALL', '全部'], ['Open', '處理中'], ['Closed', '已結案']].map(([k, lbl]) => `<button class="btn ${cState.issFilter === k ? '' : 'btn-ghost'} btn-xs" onclick="issSetFilter('${k}')">${lbl}</button>`).join('')}
+            <span style="margin-left:10px;font-size:0.74rem;color:var(--muted);">線別：</span>
+            ${['ALL', 'SMT', '創控'].map(l => `<button class="btn ${cState.issLine === l ? '' : 'btn-ghost'} btn-xs" onclick="issSetLine('${l}')">${l === 'ALL' ? '全部' : l}</button>`).join('')}
+          </div>
+
+          ${shown.map(item => {
+            const idx = list.indexOf(item);
+            const isClosed = item.state === 'Closed';
+            const d = !isClosed ? daysUntil(item.due) : null;
+            const overdue = d !== null && d < 0;
+            return `
+              <div class="panel" style="margin-bottom:12px;border-left:4px solid ${isClosed ? 'var(--green)' : overdue ? 'var(--red)' : 'var(--amber)'};">
+                <div class="panel-head">
+                  <div>
+                    <span class="tag ${item.line === 'SMT' ? 'tag-blue' : 'tag-green'}">${esc(item.line)}</span>
+                    <span class="tag ${isClosed ? 'tag-green' : overdue ? 'tag-red' : 'tag-amber'}">${isClosed ? '已結案' : overdue ? '逾期 ' + Math.abs(d) + ' 天' : '處理中'}</span>
+                    <strong style="margin-left:8px;">#${item.no} ${esc(item.client)} · ${esc(item.model)} ${item.serial ? '(' + esc(item.serial) + ')' : ''}</strong>
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span style="font-size:0.72rem;color:var(--muted);">負責：${esc(item.owner)} ｜ 開單：${esc(item.openDate)} ｜ 到期：${esc(item.due || '—')}</span>
+                    <button class="btn btn-ghost btn-xs" onclick="issToggleState(${idx})">${isClosed ? '重開' : '標記結案'}</button>
+                    <button class="btn btn-ghost btn-xs" onclick="issDel(${idx})">刪</button>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="grid-3" style="font-size:0.78rem;">
+                    <div><strong style="color:var(--muted);">現象：</strong>${esc(item.symptom)}</div>
+                    <div><strong style="color:var(--muted);">根因：</strong>${esc(item.cause || '待確認')}</div>
+                    <div><strong style="color:var(--muted);">對策／狀態：</strong>${esc(item.action || '—')}（${esc(item.status || '')}）</div>
+                  </div>
+                  ${(item.log && item.log.length) ? `
+                    <div style="margin-top:10px;padding-left:12px;border-left:2px solid var(--border-strong);font-size:0.74rem;">
+                      ${item.log.map(l => `<div style="margin-bottom:4px;"><strong style="color:var(--accent-text);">${esc(l.date || '')}</strong> ${esc(typeof l === 'string' ? l : (l.text || l.note || JSON.stringify(l)))}</div>`).join('')}
+                    </div>
+                  ` : ''}
+                  <div style="margin-top:10px;display:flex;gap:8px;">
+                    <input id="issLog_${idx}" style="flex:1;padding:6px 10px;font-size:0.76rem;" placeholder="新增本日處理進度紀錄（日期自動鎖定今日）..." />
+                    <button class="btn btn-ghost btn-xs" onclick="issAddLog(${idx})">＋ 記一筆 Log</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  };
+
+  window.issSetFilter = (f) => { cState.issFilter = f; renderIssuesTab(); };
+  window.issSetLine = (l) => { cState.issLine = l; renderIssuesTab(); };
+  window.issToggleAdd = () => document.getElementById('issAddBox').classList.toggle('hidden');
+  window.issAddNew = () => {
+    const cli = document.getElementById('niCli').value.trim();
+    const sym = document.getElementById('niSym').value.trim();
+    if (!cli || !sym) return showToast('請輸入客戶與異常現象');
+    const nextNo = (TCT.data.issues || []).reduce((m, x) => Math.max(m, Number(x.no) || 0), 0) + 1;
+    TCT.data.issues.unshift({
+      id: 'i' + Date.now(), no: nextNo,
+      line: document.getElementById('niLine').value,
+      client: cli,
+      model: document.getElementById('niMod').value.trim() || 'MY700',
+      serial: document.getElementById('niSn').value.trim(),
+      priority: document.getElementById('niPri').value,
+      state: 'Open', status: '追蹤中',
+      openDate: document.getElementById('niOpen').value || todayStr(),
+      due: document.getElementById('niDue').value,
+      closeDate: '',
+      owner: document.getElementById('niOwn').value.trim() || TCT.data.profile.nameZh,
+      symptom: sym,
+      cause: document.getElementById('niCau').value.trim(),
+      action: document.getElementById('niAct').value.trim(),
+      remark: '', log: []
+    });
+    TCT.save('已新增異常追蹤');
+    renderIssuesTab();
+  };
+  window.issToggleState = (i) => {
+    const it = TCT.data.issues[i];
+    if (it.state === 'Closed') { it.state = 'Open'; it.closeDate = ''; }
+    else { it.state = 'Closed'; it.closeDate = todayStr(); it.status = '正常運作中'; }
+    TCT.save('異常狀態已更新');
+    renderIssuesTab();
+  };
+  window.issAddLog = (i) => {
+    const inp = document.getElementById('issLog_' + i);
+    const txt = inp ? inp.value.trim() : '';
+    if (!txt) return showToast('請輸入進度內容');
+    TCT.data.issues[i].log = TCT.data.issues[i].log || [];
+    TCT.data.issues[i].log.unshift({ date: todayStr(), text: `[${TCT.data.profile.nameZh}] ${txt}` });
+    TCT.save('已新增處理 Log');
+    renderIssuesTab();
+  };
+  window.issDel = (i) => { if (!confirm('刪除此異常追蹤？')) return; TCT.data.issues.splice(i, 1); TCT.save('已刪除'); renderIssuesTab(); };
+  window.issExportCsv = () => {
+    const rows = [['編號', '產品線', '客戶', '機型', '序號', '狀態', '開單日', '到期日', '結案日', '負責', '現象', '根因', '對策']];
+    (TCT.data.issues || []).forEach(x => rows.push([x.no, x.line, x.client, x.model, x.serial, x.state, x.openDate, x.due, x.closeDate, x.owner, x.symptom, x.cause, x.action]));
+    downloadCsv(`漢民TCT異常追蹤_${todayStr()}.csv`, rows);
+  };
+
+  // -------------------- 26 REAL REPAIR CASES KB --------------------
+  window.renderKbTab = function () {
+    const el = document.getElementById('view-kb');
+    const all = TCT.data.repairCases || [];
+    const models = ['ALL', ...new Set(all.map(c => c.model).filter(Boolean))];
+    const q = cState.kbQuery.trim().toLowerCase();
+
+    const shown = all.filter(c => {
+      if (cState.kbModel !== 'ALL' && c.model !== cState.kbModel) return false;
+      if (!q) return true;
+      const hay = [c.alarm, c.symptom, c.cause, c.group, c.parts, c.model, (c.tags || []).join(' '), (c.steps || []).join(' ')].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    el.innerHTML = `
+      <div class="kpi-row">
+        <div class="kpi blue"><div class="kpi-lbl">收錄實戰維修案例</div><div class="kpi-val">${all.length}</div><div class="kpi-note">來自真實現場與原廠技術排錯</div></div>
+        <div class="kpi green"><div class="kpi-lbl">目前篩選符合</div><div class="kpi-val">${shown.length}</div><div class="kpi-note">輸入 Error Code 3 秒查解法</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">TCT 維修經驗庫（支援全文搜尋・一鍵匯出 Obsidian Markdown）</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-xs" onclick="kbExportAllMd()">匯出全部案例 .md</button>
+            <button class="btn btn-sm" onclick="kbToggleAdd()">＋ 新增維修案例</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="kbAddBox" class="hidden" style="padding:14px;border:1px solid var(--border-strong);border-radius:6px;margin-bottom:14px;background:var(--surface-2);">
+            <div class="form-grid">
+              <div class="field"><label>機型</label><input id="nkMod" value="MY700" /></div>
+              <div class="field"><label>問題分類群組</label><input id="nkGrp" placeholder="例：Error 255 / JPI / 光學" /></div>
+              <div class="field"><label>Alarm / Error Code</label><input id="nkAlm" placeholder="完整錯誤訊息" /></div>
+              <div class="field"><label>使用料號</label><input id="nkPrt" placeholder="如：4027503" /></div>
+              <div class="field"><label>標籤（逗號分隔）</label><input id="nkTag" placeholder="CB板, Error 255" /></div>
+              <div class="field"><label>發生日期</label><input type="date" id="nkDat" value="${todayStr()}" /></div>
+            </div>
+            <div class="grid-3" style="margin-top:10px;">
+              <div class="field"><label>現場現象</label><textarea id="nkSym" rows="3"></textarea></div>
+              <div class="field"><label>根因</label><textarea id="nkCau" rows="3"></textarea></div>
+              <div class="field"><label>排除步驟（一行一步）</label><textarea id="nkStp" rows="3"></textarea></div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button class="btn btn-sm" onclick="kbSaveNew()">儲存進經驗庫</button>
+              <button class="btn btn-ghost btn-sm" onclick="kbToggleAdd()">取消</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" style="flex:1;min-width:260px;" placeholder="搜 Error Code、症狀、料號、關鍵字（例：Error 255、netsetup、CB板、JPI、錫膏、感測器）..." value="${esc(cState.kbQuery)}" oninput="kbSearch(this.value)" />
+            ${models.map(m => `<button class="btn ${cState.kbModel === m ? '' : 'btn-ghost'} btn-xs" onclick="kbSetModel('${esc(m)}')">${m === 'ALL' ? '全部機型' : esc(m)}</button>`).join('')}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${shown.map(c => {
+              const isOpen = cState.kbOpenId === c.id;
+              return `
+                <div style="border:1px solid var(--border);border-radius:6px;background:var(--surface-2);overflow:hidden;">
+                  <div style="padding:12px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;" onclick="kbToggleOpen('${c.id}')">
+                    <div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
+                        <span class="tag tag-blue">#${c.no} ${esc(c.model)}</span>
+                        ${c.group ? `<span class="tag tag-gray">${esc(c.group)}</span>` : ''}
+                        ${c.parts ? `<span class="tag tag-amber">料號：${esc(c.parts)}</span>` : ''}
+                        <span style="font-size:0.7rem;color:var(--muted);">${esc(c.date || '')}</span>
+                      </div>
+                      <div style="font-weight:800;font-size:0.86rem;color:var(--text-strong);">${esc(c.alarm || c.symptom)}</div>
+                      <div style="font-size:0.76rem;color:var(--muted);margin-top:3px;"><strong>根因：</strong>${esc(c.cause || '—')}</div>
+                    </div>
+                    <span class="tag tag-gray">${isOpen ? '收合 ▲' : '展開步驟 ▼'}</span>
+                  </div>
+                  ${isOpen ? `
+                    <div style="padding:14px 16px;border-top:1px solid var(--border);background:var(--surface);font-size:0.8rem;">
+                      <div style="margin-bottom:8px;"><strong>現場現象：</strong>${esc(c.symptom || '—')}</div>
+                      <div style="margin-bottom:8px;"><strong>標準排除步驟：</strong>
+                        <ol style="margin:6px 0 0;padding-left:22px;">
+                          ${(c.steps || []).map(s => `<li style="margin-bottom:4px;">${esc(s)}</li>`).join('')}
+                        </ol>
+                      </div>
+                      ${c.timeSpent ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:6px;">耗時參考：${esc(c.timeSpent)}</div>` : ''}
+                      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <div>${(c.tags || []).map(t => `<span class="tag tag-gray" style="margin-right:4px;">#${esc(t)}</span>`).join('')}</div>
+                        <button class="btn btn-ghost btn-xs" onclick="kbExportOneMd('${c.id}')">匯出此筆 Obsidian .md</button>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  window.kbSearch = (v) => { cState.kbQuery = v; renderKbTab(); };
+  window.kbSetModel = (m) => { cState.kbModel = m; renderKbTab(); };
+  window.kbToggleOpen = (id) => { cState.kbOpenId = cState.kbOpenId === id ? null : id; renderKbTab(); };
+  window.kbToggleAdd = () => document.getElementById('kbAddBox').classList.toggle('hidden');
+  window.kbSaveNew = () => {
+    const alm = document.getElementById('nkAlm').value.trim();
+    const sym = document.getElementById('nkSym').value.trim();
+    if (!alm && !sym) return showToast('請輸入錯誤訊息或現象');
+    const nextNo = (TCT.data.repairCases || []).reduce((m, x) => Math.max(m, Number(x.no) || 0), 0) + 1;
+    TCT.data.repairCases.unshift({
+      id: 'c' + Date.now(), no: nextNo,
+      date: document.getElementById('nkDat').value || todayStr(),
+      model: document.getElementById('nkMod').value.trim() || 'MY700',
+      group: document.getElementById('nkGrp').value.trim(),
+      alarm: alm, symptom: sym,
+      cause: document.getElementById('nkCau').value.trim(),
+      steps: document.getElementById('nkStp').value.split('\n').map(s => s.trim()).filter(Boolean),
+      parts: document.getElementById('nkPrt').value.trim(),
+      tags: document.getElementById('nkTag').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+      timeSpent: '', status: 'solved'
+    });
+    TCT.save('已加入維修經驗庫');
+    renderKbTab();
+  };
+  function caseToMd(c) {
+    return `---\ncase_no: ${c.no}\ndate: ${c.date || ''}\nmodel: ${c.model}\ngroup: "${c.group || ''}"\nparts: "${c.parts || ''}"\ntags: [${(c.tags || []).join(', ')}]\n---\n\n# #${c.no} [${c.model}] ${c.alarm || c.symptom}\n\n- **日期**：${c.date || ''}\n- **現象**：${c.symptom || ''}\n- **根因**：${c.cause || ''}\n- **料號**：${c.parts || '無'}\n\n## 排除步驟\n${(c.steps || []).map((s, i) => `${i + 1}. ${s}`).join('\n')}\n`;
+  }
+  window.kbExportOneMd = (id) => {
+    const c = (TCT.data.repairCases || []).find(x => x.id === id);
+    if (!c) return;
+    const md = caseToMd(c);
+    copyText(md, '已複製並下載 Obsidian Markdown');
+    downloadBlob(`TCT案例_${c.no}_${c.model}.md`, md, 'text/markdown;charset=utf-8');
+  };
+  window.kbExportAllMd = () => {
+    const md = (TCT.data.repairCases || []).map(caseToMd).join('\n---\n\n');
+    downloadBlob(`漢民TCT維修經驗庫_全${(TCT.data.repairCases || []).length}筆_${todayStr()}.md`, md, 'text/markdown;charset=utf-8');
+    showToast('已匯出全部維修案例 Markdown');
+  };
+})();
 
 
 // ============================================================
@@ -895,8 +1245,9 @@ window.importAllJson = function (e) {
     const nav = `
       <div class="subtabs">
         <button class="subtab ${sub === 'cmd' ? 'active' : ''}" onclick="tsSetSub('cmd')">無網路大字極短指令（JPI / AOI）</button>
+        <button class="subtab ${sub === 'dr' ? 'active' : ''}" onclick="tsSetSub('dr')">JPI / 機台 10 步驟 DR 災難復原</button>
         <button class="subtab ${sub === 'aoi' ? 'active' : ''}" onclick="tsSetSub('aoi')">Mycronic AOI 漏檢／誤判＆工控機</button>
-        <button class="subtab ${sub === 'midas' ? 'active' : ''}" onclick="tsSetSub('midas')">MY300 MIDAS ＆ 錫膏防呆</button>
+        <button class="subtab ${sub === 'midas' ? 'active' : ''}" onclick="tsSetSub('midas')">MIDAS・錫膏防呆＆膠閥壽命</button>
         <button class="subtab ${sub === 'obsidian' ? 'active' : ''}" onclick="tsSetSub('obsidian')">一鍵產出 Obsidian 維修筆記</button>
       </div>
     `;
@@ -917,6 +1268,28 @@ window.importAllJson = function (e) {
             </div>
           </div>
         `).join('')}
+      `;
+    } else if (sub === 'dr') {
+      const drSteps = [
+        '立即停止所有 JPI / JMC 與自動寫入程式，避免持續損毀索引。',
+        '先做唯讀磁碟與 .mdb 檔案大小檢查，拍照記錄原始時間戳與大小（絕不竄改日期）。',
+        '以唯讀複製方式建立帶日期時間戳之冷備份檔，並同步複製至離線備份硬碟。',
+        '計算原檔與冷備份檔之 SHA256 雜湊值確認備份 100% 完整。',
+        '若硬碟出現 SMART 異常或讀寫錯誤，立即停止就地壓縮並改以硬碟備品還原映像檔。',
+        '確認磁碟健康後，開啟系統管理員 PowerShell 執行 DAO.DBEngine.120 輸出至新檔 JPI_new.mdb。',
+        '比對新舊檔案大小（正常應明顯瘦身）並以 JMC 開啟測試歷史紀錄讀取是否正常。',
+        '啟動 JMC 封存（Archive）舊期生產紀錄，降低長期逼近 2GB 上限風險。',
+        '執行一次實板／空跑驗證確認寫入紀錄與 Alarm 均正常無誤。',
+        '記錄本次處理前後大小、時間與日期至異常追蹤與維修經驗庫，通知客戶恢復生產。'
+      ];
+      body = `
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">Mycronic JPI / 機台災難復原（DR）10 步驟安全 SOP</h3></div>
+          <div class="panel-body">
+            <div class="alert red"><strong>紅線原則：</strong>無備份絕不動原檔！若原檔已損毀無法開啟，優先從最近一次乾淨冷備份還原並回報原廠確認。</div>
+            ${drSteps.map((s, i) => `<label class="check-row"><input type="checkbox" /><span><strong>Step ${i + 1}：</strong>${esc(s)}</span></label>`).join('')}
+          </div>
+        </div>
       `;
     } else if (sub === 'aoi') {
       const a = fState.aoiLog;
@@ -948,6 +1321,7 @@ window.importAllJson = function (e) {
         </div>
       `;
     } else if (sub === 'midas') {
+      const lifes = TCT.data.consumableLife || [];
       body = `
         <div class="grid-2">
           <div class="panel">
@@ -970,6 +1344,30 @@ window.importAllJson = function (e) {
                 <div class="field"><label>是否已依原廠規格書完成回溫？</label><select id="pasteWarm" onchange="tsCheckPaste()"><option value="yes">是，已達室溫並攪拌</option><option value="no">否，剛從冷藏取出</option></select></div>
               </div>
               <div id="pasteRes" class="alert" style="margin-top:12px;">請輸入兩種錫膏型號進行比對（不同廠牌／助焊劑系統嚴禁混料，未確認參數請查原廠 TDS）。</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">MY700 / MY300 / MiTAP 關鍵耗材（膠閥・撞針・吸嘴・濾芯）壽命追蹤</h3></div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>客戶 / 機台</th><th>耗材項目</th><th>上次更換日（鎖定）</th><th>建議週期(天)</th><th>備註／打點數</th><th>操作</th></tr></thead>
+                <tbody>
+                  ${lifes.map((x, i) => {
+                    const passed = x.changedAt ? -(daysUntil(x.changedAt) || 0) : 0;
+                    const due = passed >= (x.cycleDays || 90);
+                    return `<tr class="${due ? 'row-red' : passed >= (x.cycleDays || 90) * 0.8 ? 'row-amber' : ''}">
+                      <td><strong>${esc(x.client)}</strong> · ${esc(x.model)}</td>
+                      <td>${esc(x.item)}</td>
+                      <td>${esc(x.changedAt)}（已用 ${passed} 天）</td>
+                      <td>${x.cycleDays} 天 ${due ? '<span class="tag tag-red">建議檢查/更換</span>' : ''}</td>
+                      <td>${esc(x.countNote)}</td>
+                      <td><button class="btn btn-ghost btn-xs" onclick="tsMarkReplaced(${i})">今日已換新</button></td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -1000,6 +1398,7 @@ window.importAllJson = function (e) {
   };
 
   window.tsSetSub = (s) => { fState.tsSub = s; renderTroubleshootTab(); };
+  window.tsMarkReplaced = (i) => { TCT.data.consumableLife[i].changedAt = todayStr(); TCT.save('已記錄今日更換日期'); renderTroubleshootTab(); };
   window.tsCopyCmd = (i) => copyText(OFFLINE_CMDS[i].cmd, '已複製極短指令');
   window.tsCopyAoiSummary = () => {
     const txt = [
@@ -1252,6 +1651,7 @@ window.importAllJson = function (e) {
     const nav = `
       <div class="subtabs">
         <button class="subtab ${sub === 'mitap' ? 'active' : ''}" onclick="mcSetSub('mitap')">16 台創控 MiTAP 月保養 (${doneCnt}/16)</button>
+        <button class="subtab ${sub === 'params' ? 'active' : ''}" onclick="mcSetSub('params')">MiTAP 15 項儀器參數實測紀錄 (${(TCT.data.mitapLogs || []).length})</button>
         <button class="subtab ${sub === 'ehs' ? 'active' : ''}" onclick="mcSetSub('ehs')">美光 MMTN 進廠截單＆名冊遮罩</button>
         <button class="subtab ${sub === 'line' ? 'active' : ''}" onclick="mcSetSub('line')">每日 LINE 開完工回報產生器</button>
       </div>
@@ -1288,6 +1688,50 @@ window.importAllJson = function (e) {
                       <td><input value="${esc(u.note)}" placeholder="例：更換濾芯、校驗 OK" style="width:100%;" onchange="mcUpdUnit(${idx},'note',this.value)" /></td>
                     </tr>
                   `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (sub === 'params') {
+      const logs = TCT.data.mitapLogs || [];
+      body = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">創控 MiTAP 儀器專業量測參數紀錄（歷史日期鎖定不竄改）</h3>
+            <button class="btn btn-ghost btn-xs" onclick="mcExportParamsCsv()">匯出參數總表 CSV</button>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid" style="margin-bottom:14px;">
+              <input type="date" id="mpDate" value="${todayStr()}" />
+              <input id="mpMid" placeholder="機台編號（如 MiTAP-01）" />
+              <input id="mpOwn" value="${esc(TCT.data.profile.nameZh)}" placeholder="保養工程師" />
+              <input id="mpHr" placeholder="Sensor_Module_HR" />
+              <input id="mpStd" placeholder="STD_psi" />
+              <input id="mpN2" placeholder="N2_psi" />
+              <input id="mpF1" placeholder="Manifold_Flow1/2/3" />
+              <input id="mpMoa" placeholder="MOA_pump" />
+              <input id="mpRh" placeholder="RH / Temp" />
+              <input id="mpGc" placeholder="GC1 / GC3 / 3WAY" />
+              <input id="mpNote" placeholder="備註" />
+              <button class="btn btn-sm" onclick="mcAddParamLog()">＋ 寫入實測紀錄</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>日期 / 機台</th><th>工程師</th><th>Sensor HR</th><th>STD / N2 psi</th><th>Manifold Flow 1/2/3</th><th>MOA Pump</th><th>RH / Temp</th><th>GC1 / GC3 / 3WAY</th><th>備註</th></tr></thead>
+                <tbody>
+                  ${logs.map(l => `<tr>
+                    <td><strong>${esc(l.date)}</strong><div style="font-size:0.7rem;color:var(--muted);">${esc(l.machineId)}</div></td>
+                    <td>${esc(l.owner)}</td>
+                    <td>${esc(l.Sensor_Module_HR || '—')}</td>
+                    <td>${esc(l.STD_psi || '—')} / ${esc(l.N2_psi || '—')}</td>
+                    <td>${esc([l.Manifold_Flow1, l.Manifold_Flow2, l.Manifold_Flow3].filter(Boolean).join(' / ') || '—')}</td>
+                    <td>${esc(l.MOA_pump || '—')}</td>
+                    <td>${esc([l.MITAP_RH, l.MITAP_Temp].filter(Boolean).join(' / ') || '—')}</td>
+                    <td>${esc([l.MITAP_GC1, l.MITAP_GC3, l.MITAP_3WAY].filter(Boolean).join(' / ') || '—')}</td>
+                    <td>${esc(l.note)}</td>
+                  </tr>`).join('')}
                 </tbody>
               </table>
             </div>
@@ -1385,6 +1829,32 @@ window.importAllJson = function (e) {
     renderMicronTab();
   };
   window.mcDelRoster = (i) => { TCT.data.roster.splice(i, 1); TCT.save('已移除'); renderMicronTab(); };
+  window.mcAddParamLog = () => {
+    const mid = document.getElementById('mpMid').value.trim();
+    if (!mid) return showToast('請輸入機台編號');
+    const flows = document.getElementById('mpF1').value.split('/');
+    const rht = document.getElementById('mpRh').value.split('/');
+    const gcs = document.getElementById('mpGc').value.split('/');
+    TCT.data.mitapLogs.unshift({
+      id: 'pm_' + Date.now(), machineId: mid, date: document.getElementById('mpDate').value || todayStr(),
+      owner: document.getElementById('mpOwn').value.trim() || TCT.data.profile.nameZh,
+      Sensor_Module_HR: document.getElementById('mpHr').value.trim(),
+      STD_psi: document.getElementById('mpStd').value.trim(),
+      N2_psi: document.getElementById('mpN2').value.trim(),
+      Manifold_Flow1: (flows[0] || '').trim(), Manifold_Flow2: (flows[1] || '').trim(), Manifold_Flow3: (flows[2] || '').trim(),
+      MOA_pump: document.getElementById('mpMoa').value.trim(),
+      MITAP_RH: (rht[0] || '').trim(), MITAP_Temp: (rht[1] || '').trim(),
+      MITAP_GC1: (gcs[0] || '').trim(), MITAP_GC3: (gcs[1] || '').trim(), MITAP_3WAY: (gcs[2] || '').trim(),
+      note: document.getElementById('mpNote').value.trim()
+    });
+    TCT.save('已寫入 MiTAP 實測參數紀錄');
+    renderMicronTab();
+  };
+  window.mcExportParamsCsv = () => {
+    const rows = [['日期', '機台', '工程師', 'Sensor_HR', 'STD_psi', 'N2_psi', 'Flow1', 'Flow2', 'Flow3', 'MOA_pump', 'RH', 'Temp', 'GC1', 'GC3', '3WAY', '備註']];
+    (TCT.data.mitapLogs || []).forEach(l => rows.push([l.date, l.machineId, l.owner, l.Sensor_Module_HR, l.STD_psi, l.N2_psi, l.Manifold_Flow1, l.Manifold_Flow2, l.Manifold_Flow3, l.MOA_pump, l.MITAP_RH, l.MITAP_Temp, l.MITAP_GC1, l.MITAP_GC3, l.MITAP_3WAY, l.note]));
+    downloadCsv(`創控MiTAP實測參數_${todayStr()}.csv`, rows);
+  };
 })();
 
 
@@ -1781,22 +2251,51 @@ window.importAllJson = function (e) {
   };
 
   const MAIL_TEMPLATES = {
-    down: ['機台 Down 緊急開 Case（請原廠遠端）', (c, m, sn, det) => `Subject: [URGENT] Machine Down Support Request - ${m} (S/N: ${sn || '[S/N]'})\n\nDear Mycronic Support Team,\n\nWe are currently supporting a customer site (${c}) where ${m} (S/N: ${sn || '[S/N]'}) encountered an unexpected stop.\n\nObserved Facts & Troubleshooting Done:\n${det || '- [Insert exact error code, timestamp, and verified checks]'}\n\nCould you please review the attached logs and advise the next recommended action or arrange a remote session?\n\nBest regards,\n${TCT.signatureText()}`],
-    log: ['附 Log / 壓測數據請原廠判讀根因', (c, m, sn, det) => `Subject: Log Analysis Request - ${m} (S/N: ${sn || '[S/N]'})\n\nDear Mycronic Support Team,\n\nPlease find attached the machine logs collected on-site from ${m} (S/N: ${sn || '[S/N]'}).\n\nSummary of On-Site Measurements:\n${det || '- [Insert measured numbers & timestamps without alteration]'}\n\nWe would appreciate your technical assessment based on the attached data.\n\nBest regards,\n${TCT.signatureText()}`],
-    lead: ['催原廠備品交期 / 確認出貨日', (c, m, sn, det) => `Subject: Follow-up on Spare Part Lead Time - ${m}\n\nDear Team,\n\nCould you kindly provide an updated shipping schedule for the ordered spare part(s) related to ${m}?\n\nDetails:\n${det || '- PO / Part No.: [Insert PO & P/N]'}\n\nThank you for your prompt update.\n\nBest regards,\n${TCT.signatureText()}`],
-    upgrade: ['向客戶提出客觀硬體升級建議（如 AOI 記憶體）', (c, m, sn, det) => `Subject: ${m} 工控機實測數據與硬體升級建議說明\n\n您好：\n\n針對貴司 ${m}（序號：${sn || '[待填]'}）先前發生之異常，以下提供現場實測紀錄與改善建議供評估：\n\n${det || '- 實測現象與數據：[請僅填寫現場實際量測值]'}\n\n如確認安排升級或需進一步測試窗口，歡迎隨時告知。\n\nBest regards,\n${TCT.signatureText()}`]
+    down: ['1. 機台 Down 緊急開 Case（請瑞典原廠遠端）', (c, m, sn, det) => `Subject: [URGENT] Machine Down Support Request - ${m} (S/N: ${sn || '[S/N]'})\n\nDear Mycronic Support Team,\n\nWe are currently supporting a customer site (${c}) where ${m} (S/N: ${sn || '[S/N]'}) encountered an unexpected stop.\n\nObserved Facts & Troubleshooting Done:\n${det || '- [Insert exact error code, timestamp, and verified checks]'}\n\nCould you please review the attached logs and advise the next recommended action or arrange a remote session?\n\nBest regards,\n${TCT.signatureText()}`],
+    log: ['2. 附 Log / 壓測數據請原廠判讀根因', (c, m, sn, det) => `Subject: Log Analysis Request - ${m} (S/N: ${sn || '[S/N]'})\n\nDear Mycronic Support Team,\n\nPlease find attached the machine logs collected on-site from ${m} (S/N: ${sn || '[S/N]'}).\n\nSummary of On-Site Measurements:\n${det || '- [Insert measured numbers & timestamps without alteration]'}\n\nWe would appreciate your technical assessment based on the attached data.\n\nBest regards,\n${TCT.signatureText()}`],
+    lead: ['3. 催原廠備品交期 / 確認出貨排程', (c, m, sn, det) => `Subject: Follow-up on Spare Part Lead Time - ${m}\n\nDear Team,\n\nCould you kindly provide an updated shipping schedule for the ordered spare part(s) related to ${m}?\n\nDetails:\n${det || '- PO / Part No.: [Insert PO & P/N]'}\n\nThank you for your prompt update.\n\nBest regards,\n${TCT.signatureText()}`],
+    rma: ['4. 原廠 RMA 故障板件退換貨申請（如 CB 板）', (c, m, sn, det) => `Subject: RMA Request - Faulty Part Return for ${m} (S/N: ${sn || '[S/N]'})\n\nDear Mycronic Support Team,\n\nAfter on-site cross-swap verification, we confirmed the faulty part on ${m} (S/N: ${sn || '[S/N]'}) and would like to initiate an RMA.\n\nVerified Findings:\n${det || '- Part No. & Serial: [Insert P/N]\n- Cross-swap test result: Fault followed the board.'}\n\nPlease advise the RMA number and return instructions.\n\nBest regards,\n${TCT.signatureText()}`],
+    spec: ['5. 向原廠書面確認規格書差異（如點徑 / 選配）', (c, m, sn, det) => `Subject: Official Specification Clarification Request - ${m}\n\nDear Mycronic Product Support,\n\nTo ensure accurate technical communication with our customer, could you kindly confirm the official specification for ${m} regarding the item(s) below?\n\n${det || '- [List exact spec point to confirm]'}\n\nThank you for your confirmation.\n\nBest regards,\n${TCT.signatureText()}`],
+    pm: ['6. 通知客戶排定定期保養 (PM) 停機窗口', (c, m, sn, det) => `主旨：【漢民科技定期保養通知】${c} ${m} 機台 PM 排程確認\n\n您好：\n\n貴司 ${m}（序號：${sn || '[待填]'}）即將到達定期保養週期，為確保機台維持穩定稼動，建議安排約 [待填] 小時之停機窗口進行預防保養與系統備份。\n\n${det || '建議時段：[請填 2 個可配合日期]'}\n\n再請惠覆方便進廠時間，謝謝！\n\nBest regards,\n${TCT.signatureText()}`],
+    upgrade: ['7. 向客戶提出客觀硬體升級建議（如 AOI 記憶體）', (c, m, sn, det) => `主旨：${m} 工控機實測數據與硬體升級建議說明\n\n您好：\n\n針對貴司 ${m}（序號：${sn || '[待填]'}）先前發生之異常，以下提供現場實測紀錄與改善建議供評估：\n\n${det || '- 實測現象與數據：[請僅填寫現場實際量測值]'}\n\n如確認安排升級或需進一步測試窗口，歡迎隨時告知。\n\nBest regards,\n${TCT.signatureText()}`],
+    jpi: ['8. 提醒客戶 JPI 資料庫逼近上限（建議安排維護）', (c, m, sn, det) => `主旨：【預防維護提醒】${c} ${m} JPI 資料庫容量檢視與封存建議\n\n您好：\n\n近期巡檢發現貴司 ${m}（序號：${sn || '[待填]'}）之 JPI 資料庫容量已接近警戒值，為避免達到上限影響生產，建議儘速安排維護窗口進行完整冷備份、JMC 封存與資料庫壓縮。\n\n${det || '- 實測容量與日期：[請填實測數值]'}\n\n再請告知可停機維護時段，謝謝！\n\nBest regards,\n${TCT.signatureText()}`],
+    boundary: ['9. 禮貌澄清非機台硬體責任（附事實證據）', (c, m, sn, det) => `主旨：${c} ${m} 現場檢測事實紀錄與後續配合說明\n\n您好：\n\n本日針對貴司 ${m}（序號：${sn || '[待填]'}）已完成現場測試，依據實測結果機台本體功能正常，以下整理實測數據供貴司製程／廠務團隊進一步確認：\n\n${det || '- 實測條件與結果：[僅列可驗證事實]'}\n\n後續如需本司配合交叉驗證，歡迎隨時聯繫。\n\nBest regards,\n${TCT.signatureText()}`],
+    close: ['10. 客戶異常結案報告寄送與驗收確認', (c, m, sn, det) => `主旨：【結案報告】${c} ${m} 維修處置完成通知\n\n您好：\n\n貴司 ${m}（序號：${sn || '[待填]'}）之異常已於現場處置完成並通過跑機驗證，摘要如下：\n\n${det || '- 根因與處置：[填實際處置步驟與驗證結果]'}\n\n附上服務紀錄供存查，感謝配合！\n\nBest regards,\n${TCT.signatureText()}`]
   };
 
   const GLOSSARY = [
     ['Escape（漏檢）', 'AOI 未檢出實際不良品，屬最嚴重風險，調參數時不可因降誤判而增加漏檢。'],
     ['False Call（誤判）', 'AOI 將良品誤判為不良，增加複判人力負擔。'],
     ['MIDAS', 'Mycronic MY300 高精度貼裝頭（2K/4K 相機，單顆元件重量上限 140g）。'],
+    ['Hydra', 'Mycronic MY300 高速貼裝頭，主打多吸嘴高速貼片。'],
+    ['Agilis Feeder', 'Mycronic 專用智慧料架，支援快速上料與條碼防呆。'],
     ['JPI / JMC', 'Mycronic 噴射點錫資料庫與管控軟體；需防 Access 2GB 滿載並定期封存壓縮。'],
+    ['DAO.DBEngine.120', '無網路環境下透過 PowerShell 呼叫本機 Access 資料庫引擎進行 JPI 壓縮。'],
+    ['Error 255 canic4', '常見於 MY700 伺服初始化失敗：可能為 CAN 卡受潮或 Conveyor 下方 CB 板/CMOT5 異常。'],
+    ['PCBA CB WITH CMOT5 (4027503)', 'MY700 傳板控制板，對調確認時務必依手冊設定旋鈕地址碼。'],
+    ['netsetup (DNS)', 'MY700 開機 JPSys 失敗若卡 configuring camera 後，檢查 primary nameserver 是否連不到。'],
+    ['Vision3D', 'Mycronic AOI 3D 光學檢測主程式，大板高負載需留意工控機記憶體瓶頸。'],
     ['Committed Memory', 'Windows 已認可記憶體總量，若遠超實體 RAM（如 32GB 機台飆至 52GB）易致 Vision3D 當機。'],
+    ['Coplanarity（共面度）', '3D AOI 量測 IC 引腳或 BGA 錫球是否平整貼合焊盤。'],
+    ['Tombstone（立碑）', '晶片元件回焊時一端翹起，常與錫膏回溫、點錫量或熱分布不均相關。'],
+    ['Solder Bridging（連錫/橋接）', '相鄰焊墊錫膏相連導致短路，AOI 重點檢測項目。'],
+    ['PIP（Pin-in-Paste）', '通孔回流焊／填孔製程，AI 伺服器大板（如緯穎）常見關注項目。'],
+    ['MYTower', 'Mycronic SMD 智能料塔，減少人工找料換線與盤點錯誤。'],
+    ['HC-850', 'HCX 大板鋼板印刷機，支援最大 850×610mm 滿板印刷，可搭配 MY700 複合提案。'],
     ['AMC / MiTAP', '氣載分子汙染物監測設備（創控產品線），美光無塵室定期保養核心設備。'],
+    ['Sensor Module HR', 'MiTAP 感測模組累積運轉時數，定期追蹤以預警更換。'],
+    ['MOA Pump', 'MiTAP 採樣幫浦模組，影響氣流與壓力量測穩定度。'],
+    ['Manifold Flow 1/2/3', '創控採樣歧管各路流量，月保養關鍵確認指標。'],
+    ['STD psi / N2 psi', 'MiTAP 標準氣體與氮氣管路壓力實測值。'],
     ['JHA', 'Job Hazard Analysis（工作安全分析），美光 MMTN 進廠必備工安文件。'],
-    ['PIP（Pin-in-Paste）', '通孔回流焊／填孔製程，緯穎大板產線常見關注項目。'],
-    ['MTTR', 'Mean Time To Repair，平均修復時間，客服部門重要績效指標。']
+    ['LOTO', 'Lockout / Tagout（上鎖掛牌），設備維修與高風險作業安全防誤啟動程序。'],
+    ['高架作業防護計畫', '美光進廠使用合梯或高架作業時必送審之專屬安全計畫（留意 12:00 截單）。'],
+    ['MTTR', 'Mean Time To Repair，平均修復時間，客服部門核心績效指標。'],
+    ['SR 結案率', 'Service Request 按期結案比率，與部門績效與 45% PO 收益同為月報重點。'],
+    ['QBR', 'Quarterly Business Review，客戶季度商務與維運回顧簡報。'],
+    ['8D Report', '八步驟問題解決報告（D1–D8），半導體與一線大廠標準異常結案格式。'],
+    ['RMA', 'Return Merchandise Authorization，故障零組件退回原廠檢測或更換流程。'],
+    ['TDS / MSDS', '耗材技術資料表與安全資料表，錫膏回溫與相容性須嚴格依原廠 TDS 執行。']
   ];
 
   // -------------------- MODULE 8: MAIL & GLOSSARY --------------------
@@ -1875,6 +2374,23 @@ window.importAllJson = function (e) {
           </div>
         </div>
       `;
+    } else if (sub === 'sync') {
+      const sql = `-- 漢民 TCT 部門多人共用看板 Supabase PostgreSQL Schema + RLS\nCREATE TABLE IF NOT EXISTS tct_machines (\n  id text PRIMARY KEY, line text NOT NULL, client text NOT NULL, region text,\n  model text NOT NULL, sn text, owner text, status text, pm_due text, warranty text, note text,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_issues (\n  id text PRIMARY KEY, no int, line text, client text, model text, sn text,\n  priority text, state text, status text, open_date text, due text, close_date text,\n  owner text, symptom text, cause text, action text, log jsonb DEFAULT '[]'::jsonb,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_repair_cases (\n  id text PRIMARY KEY, no int, date text, model text, grp text, alarm text,\n  symptom text, cause text, steps jsonb DEFAULT '[]'::jsonb, parts text, tags jsonb DEFAULT '[]'::jsonb\n);\nALTER TABLE tct_machines ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_issues ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_repair_cases ENABLE ROW LEVEL SECURITY;\nCREATE POLICY "auth_all_machines" ON tct_machines FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_issues" ON tct_issues FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_cases" ON tct_repair_cases FOR ALL TO authenticated USING (true) WITH CHECK (true);`;
+      body = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">部門多人協作：一鍵產生 Supabase Schema + RLS 與安全合併</h3>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ghost btn-xs" onclick="copyText(document.getElementById('sbSql').value,'已複製 Supabase SQL')">複製 SQL</button>
+              <button class="btn btn-sm" onclick="utExportSupabaseInserts()">下載現有資料 INSERT SQL</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="alert">將下方 SQL 貼進 Supabase SQL Editor 即可建立部門雲端資料庫；搭配左下角「匯出備份／匯入」即可在無網路工廠與雲端之間安全同步。</div>
+            <textarea id="sbSql" rows="12" style="width:100%;font-family:var(--font-mono);font-size:0.74rem;">${esc(sql)}</textarea>
+          </div>
+        </div>
+      `;
     } else {
       const q = dState.glossQ.trim().toLowerCase();
       const rows = GLOSSARY.filter(g => !q || (g[0] + g[1]).toLowerCase().includes(q));
@@ -1929,8 +2445,9 @@ window.importAllJson = function (e) {
       <div class="toolbar" style="justify-content:space-between;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn ${dState.repType === '8d' ? '' : 'btn-ghost'} btn-sm" onclick="rpSetType('8d')">客戶 8D 異常技術報告</button>
-          <button class="btn ${dState.repType === 'monthly' ? '' : 'btn-ghost'} btn-sm" onclick="rpSetType('monthly')">部門月報＆QBR（SR / 45% PO）</button>
-          <button class="btn btn-ghost btn-sm" onclick="rpToggleStyle()">切換風格：${dState.repStyle === 'editorial' ? 'Editorial 極簡雜誌版' : '漢民藍白商務版'}</button>
+          <button class="btn ${dState.repType === 'monthly' ? '' : 'btn-ghost'} btn-sm" onclick="rpSetType('monthly')">部門月報＆SR 收益</button>
+          <button class="btn btn-green btn-sm" onclick="qbrOpenFs()">全螢幕放映 8 頁 QBR 簡報 ▶</button>
+          <button class="btn btn-ghost btn-sm" onclick="rpToggleStyle()">切換風格：${dState.repStyle === 'editorial' ? 'Editorial 極簡版' : '漢民藍白商務版'}</button>
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-ghost btn-sm" onclick="rpExportHtml()">匯出單檔離線 HTML</button>
@@ -2045,6 +2562,56 @@ window.importAllJson = function (e) {
     showToast('已匯出獨立離線 HTML 報告（可直接寄給客戶或主管）');
   };
 
+  // -------------------- 8-SLIDE FULLSCREEN QBR PRESENTATION --------------------
+  let qbrIdx = 0;
+  function getQbrSlides() {
+    const d = TCT.data;
+    const srs = d.srRecords || [];
+    const totalPo = srs.reduce((s, x) => s + (Number(x.poAmt) || 0), 0);
+    const lowParts = (d.parts || []).filter(p => p.stock < p.safe);
+    return [
+      { title: '漢民科技 TCT 部門｜年度客戶維運回顧 (QBR)', sub: `SMT × 創控雙產品線｜簡報人：${d.profile.nameZh}｜${todayStr()}`, html: `<div style="font-size:1.1rem;line-height:1.9;">涵蓋 <strong>${(d.machines || []).length} 台納管機台</strong>、<strong>${(d.repairCases || []).length} 筆實戰知識庫</strong>與關鍵異常改善成果。<br>本簡報所有數據均取自現場實測與部門紀錄，未確認項目標示 [待補]。</div>` },
+      { title: '02｜年度維運核心指標 (KPI)', sub: 'SR 結案效率與 45% PO 收益貢獻', html: `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px;"><div style="padding:20px;border:1px solid #CBD5E1;"><div>納管設備總數</div><div style="font-size:2.2rem;font-weight:900;color:#14245F;">${(d.machines || []).length} 台</div></div><div style="padding:20px;border:1px solid #CBD5E1;"><div>實戰知識庫累積</div><div style="font-size:2.2rem;font-weight:900;color:#15803D;">${(d.repairCases || []).length} 筆</div></div><div style="padding:20px;border:1px solid #CBD5E1;"><div>統計區間 PO 總額</div><div style="font-size:2.2rem;font-weight:900;color:#14245F;">NT$ ${totalPo.toLocaleString()}</div></div></div>` },
+      { title: '03｜全台客戶機台分布與妥善率', sub: 'SMT（MY700 / MY300 / AOI / MYTower / HC-850）× 創控 MiTAP', html: `<p>SMT 機台：<strong>${(d.machines || []).filter(m => m.line === 'SMT').length} 台</strong>｜創控 MiTAP 機台：<strong>${(d.machines || []).filter(m => m.line === '創控').length} 台</strong></p><p>目前追蹤中異常：<strong>${(d.issues || []).filter(x => x.state !== 'Closed').length} 件</strong>｜已結案異常：<strong>${(d.issues || []).filter(x => x.state === 'Closed').length} 件</strong></p><p style="color:#64748B;">（各廠區妥善率百分比：[依客戶 MES 紀錄填入]）</p>` },
+      { title: '04｜重大根因改善實績', sub: '從救火到預防性維護的關鍵案例', html: `<ul style="line-height:2;"><li><strong>Mycronic JPI 無網路資料庫搶修</strong>：系統管理員 PowerShell DAO 壓縮＋JMC 封存，1.94GB → 約 1.5GB 避免客戶停線。</li><li><strong>AOI 工控機記憶體根因排除</strong>：抓出 32GB 實體記憶體歸零與 Committed 52GB 瓶頸，升級 64GB 消除 Vision3D 當機。</li><li><strong>Error 255 canic4 / CB 板快速隔離</strong>：透過對調測試精準鎖定 4027503 CB 板異常並完成更換結案。</li></ul>` },
+      { title: '05｜美光 MMTN 工安合規與 16 台 MiTAP 月保養', sub: '嚴守無塵室工安零事故與高風險 12:00 截單紀律', html: `<p>本月 MiTAP 完工進度：<strong>${(d.mitapUnits || []).filter(u => u.status === '完工').length} / 16 台</strong>｜已建立 15 項原廠儀器量測參數歷史追蹤（STD/N2 psi、Manifold Flow、MOA Pump、Sensor HR 等）。</p>` },
+      { title: '06｜備品健康度與長交期風險預警', sub: '提前佈局 ≥6 週長交期關鍵料件', html: `<p>目前低於安全庫存料號共 <strong>${lowParts.length} 項</strong>：</p><ul>${lowParts.slice(0, 6).map(p => `<li><code>${esc(p.pn)}</code> ${esc(p.name)}（現有 ${p.stock} / 安全 ${p.safe}，交期 ${p.leadWeeks} 週）</li>`).join('') || '<li>全數備品均高於安全庫存</li>'}</ul>` },
+      { title: '07｜下一年度升級與擴充提案', sub: 'MYTower 智能料塔 × HC-850 大板印刷機 × MY700 複合方案', html: `<ul style="line-height:2;"><li><strong>MYTower 智能料塔</strong>：針對少量多樣高換線客戶，量化省下每日人工找料工時並降低錯料風險。</li><li><strong>HC-850＋MY700 複合產線</strong>：兼顧 850×610mm 滿板大印刷與異形／補點彈性（未確認參數均依原廠書面確認）。</li></ul>` },
+      { title: '08｜漢民科技 TCT 專屬客服窗口', sub: 'Thank You & Q&A', html: `<div style="font-size:1.15rem;line-height:2;white-space:pre-line;margin-top:20px;">${esc(TCT.signatureText())}</div>` }
+    ];
+  }
+
+  function renderQbrSlide() {
+    const slides = getQbrSlides();
+    if (qbrIdx < 0) qbrIdx = 0;
+    if (qbrIdx >= slides.length) qbrIdx = slides.length - 1;
+    const s = slides[qbrIdx];
+    const isEd = dState.repStyle === 'editorial';
+    document.getElementById('qbrFsMeta').textContent = `QBR 簡報放映（${qbrIdx + 1} / ${slides.length}）｜風格：${isEd ? 'Editorial 極簡' : '漢民藍白'}｜鍵盤 ← / → 換頁`;
+    document.getElementById('qbrFsBody').innerHTML = `
+      <div style="width:min(1040px,94vw);min-height:520px;background:#FFFFFF;color:#0F172A;padding:48px 56px;border-top:${isEd ? '4px solid #0F172A' : '8px solid #14245F'};border-radius:4px;">
+        <div style="font-size:0.85rem;font-weight:800;color:${isEd ? '#64748B' : '#14245F'};letter-spacing:0.06em;">${esc(s.sub)}</div>
+        <h2 style="margin:8px 0 22px;font-size:2rem;color:${isEd ? '#0F172A' : '#14245F'};border-bottom:1px solid #CBD5E1;padding-bottom:14px;">${esc(s.title)}</h2>
+        <div style="font-size:1.05rem;">${s.html}</div>
+      </div>
+    `;
+  }
+
+  window.qbrOpenFs = () => {
+    qbrIdx = 0;
+    document.getElementById('qbrFullscreen').classList.remove('hidden');
+    renderQbrSlide();
+  };
+  window.qbrCloseFs = () => document.getElementById('qbrFullscreen').classList.add('hidden');
+  window.qbrStep = (d) => { qbrIdx += d; renderQbrSlide(); };
+  document.addEventListener('keydown', (e) => {
+    const fs = document.getElementById('qbrFullscreen');
+    if (!fs || fs.classList.contains('hidden')) return;
+    if (e.key === 'Escape') window.qbrCloseFs();
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); window.qbrStep(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); window.qbrStep(-1); }
+  });
+
   // -------------------- MODULE 10: OFFLINE PHOTO + TRAVEL + PROFILE --------------------
   let photoImg = null, isDraw = false, sx = 0, sy = 0;
 
@@ -2053,8 +2620,9 @@ window.importAllJson = function (e) {
     const sub = dState.utilSub;
     const nav = `
       <div class="subtabs">
-        <button class="subtab ${sub === 'photo' ? 'active' : ''}" onclick="utSetSub('photo')">100% 離線現場修圖＆遮序號</button>
+        <button class="subtab ${sub === 'photo' ? 'active' : ''}" onclick="utSetSub('photo')">100% 離線修圖＆遮序號</button>
         <button class="subtab ${sub === 'travel' ? 'active' : ''}" onclick="utSetSub('travel')">差旅費報帳彙整</button>
+        <button class="subtab ${sub === 'sync' ? 'active' : ''}" onclick="utSetSub('sync')">部門 Supabase SQL＆JSON 同步</button>
         <button class="subtab ${sub === 'profile' ? 'active' : ''}" onclick="utSetSub('profile')">我的漢民簽名檔＆資料備份</button>
       </div>
     `;
@@ -2115,6 +2683,23 @@ window.importAllJson = function (e) {
           </div>
         </div>
       `;
+    } else if (sub === 'sync') {
+      const sql = `-- 漢民 TCT 部門多人共用看板 Supabase PostgreSQL Schema + RLS\nCREATE TABLE IF NOT EXISTS tct_machines (\n  id text PRIMARY KEY, line text NOT NULL, client text NOT NULL, region text,\n  model text NOT NULL, sn text, owner text, status text, pm_due text, warranty text, note text,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_issues (\n  id text PRIMARY KEY, no int, line text, client text, model text, sn text,\n  priority text, state text, status text, open_date text, due text, close_date text,\n  owner text, symptom text, cause text, action text, log jsonb DEFAULT '[]'::jsonb,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_repair_cases (\n  id text PRIMARY KEY, no int, date text, model text, grp text, alarm text,\n  symptom text, cause text, steps jsonb DEFAULT '[]'::jsonb, parts text, tags jsonb DEFAULT '[]'::jsonb\n);\nALTER TABLE tct_machines ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_issues ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_repair_cases ENABLE ROW LEVEL SECURITY;\nCREATE POLICY "auth_all_machines" ON tct_machines FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_issues" ON tct_issues FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_cases" ON tct_repair_cases FOR ALL TO authenticated USING (true) WITH CHECK (true);`;
+      body = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">部門多人協作：一鍵產生 Supabase Schema + RLS 與安全合併</h3>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ghost btn-xs" onclick="copyText(document.getElementById('sbSql').value,'已複製 Supabase SQL')">複製 SQL</button>
+              <button class="btn btn-sm" onclick="utExportSupabaseInserts()">下載現有資料 INSERT SQL</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="alert">將下方 SQL 貼進 Supabase SQL Editor 即可建立部門雲端資料庫；搭配左下角「匯出備份／匯入」即可在無網路工廠與雲端之間安全同步。</div>
+            <textarea id="sbSql" rows="12" style="width:100%;font-family:var(--font-mono);font-size:0.74rem;">${esc(sql)}</textarea>
+          </div>
+        </div>
+      `;
     } else {
       const p = TCT.data.profile;
       body = `
@@ -2170,7 +2755,24 @@ window.importAllJson = function (e) {
       if (dState.photoTool === 'blur') {
         ctx.fillStyle = '#0F172A';
         ctx.fillRect(x, y, w, h);
-      } else {
+      } else if (sub === 'sync') {
+      const sql = `-- 漢民 TCT 部門多人共用看板 Supabase PostgreSQL Schema + RLS\nCREATE TABLE IF NOT EXISTS tct_machines (\n  id text PRIMARY KEY, line text NOT NULL, client text NOT NULL, region text,\n  model text NOT NULL, sn text, owner text, status text, pm_due text, warranty text, note text,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_issues (\n  id text PRIMARY KEY, no int, line text, client text, model text, sn text,\n  priority text, state text, status text, open_date text, due text, close_date text,\n  owner text, symptom text, cause text, action text, log jsonb DEFAULT '[]'::jsonb,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_repair_cases (\n  id text PRIMARY KEY, no int, date text, model text, grp text, alarm text,\n  symptom text, cause text, steps jsonb DEFAULT '[]'::jsonb, parts text, tags jsonb DEFAULT '[]'::jsonb\n);\nALTER TABLE tct_machines ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_issues ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_repair_cases ENABLE ROW LEVEL SECURITY;\nCREATE POLICY "auth_all_machines" ON tct_machines FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_issues" ON tct_issues FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_cases" ON tct_repair_cases FOR ALL TO authenticated USING (true) WITH CHECK (true);`;
+      body = `
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">部門多人協作：一鍵產生 Supabase Schema + RLS 與安全合併</h3>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ghost btn-xs" onclick="copyText(document.getElementById('sbSql').value,'已複製 Supabase SQL')">複製 SQL</button>
+              <button class="btn btn-sm" onclick="utExportSupabaseInserts()">下載現有資料 INSERT SQL</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="alert">將下方 SQL 貼進 Supabase SQL Editor 即可建立部門雲端資料庫；搭配左下角「匯出備份／匯入」即可在無網路工廠與雲端之間安全同步。</div>
+            <textarea id="sbSql" rows="12" style="width:100%;font-family:var(--font-mono);font-size:0.74rem;">${esc(sql)}</textarea>
+          </div>
+        </div>
+      `;
+    } else {
         ctx.strokeStyle = '#EF4444';
         ctx.lineWidth = 4;
         ctx.strokeRect(x, y, w, h);
@@ -2239,25 +2841,39 @@ window.importAllJson = function (e) {
     renderUtilsTab();
     showToast('已重置回預設範本');
   };
+  window.utExportSupabaseInserts = () => {
+    const q = (s) => `'${String(s ?? '').replace(/'/g, "''")}'`;
+    const lines = ['-- 漢民 TCT 機台與維修案例冪等匯入 SQL'];
+    (TCT.data.machines || []).forEach(m => {
+      lines.push(`INSERT INTO tct_machines (id,line,client,region,model,sn,owner,status,pm_due,warranty,note) VALUES (${q(m.id)},${q(m.line)},${q(m.client)},${q(m.region)},${q(m.model)},${q(m.sn)},${q(m.owner)},${q(m.status)},${q(m.pmDue)},${q(m.warranty)},${q(m.note)}) ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, note=EXCLUDED.note, updated_at=now();`);
+    });
+    (TCT.data.repairCases || []).forEach(c => {
+      lines.push(`INSERT INTO tct_repair_cases (id,no,date,model,grp,alarm,symptom,cause,steps,parts,tags) VALUES (${q(c.id)},${Number(c.no) || 0},${q(c.date)},${q(c.model)},${q(c.group)},${q(c.alarm)},${q(c.symptom)},${q(c.cause)},${q(JSON.stringify(c.steps || []))}::jsonb,${q(c.parts)},${q(JSON.stringify(c.tags || []))}::jsonb) ON CONFLICT (id) DO NOTHING;`);
+    });
+    downloadBlob(`漢民TCT_Supabase匯入_${todayStr()}.sql`, lines.join('\n'), 'text/sql;charset=utf-8');
+    showToast('已下載 Supabase 冪等 INSERT SQL');
+  };
 })();
 
 
 // ============================================================
-// 漢民科技 TCT 部門實戰平台 — 路由、全站搜尋、主題與字體控制
+// 漢民科技 TCT 部門實戰平台 v2.0 — 路由、全站搜尋、主題與字體控制
 // ============================================================
 
 (function () {
   const PAGE_META = {
-    fleet: ['機台總覽＆保固動線', 'SMT（MY700/MY300/AOI/MYTower/HC-850）與創控 MiTAP 全台客戶管理'],
-    troubleshoot: ['現場排錯＆無網路極短指令', 'JPI DAO 壓縮・AOI 漏檢誤判與工控機壓測・MIDAS 140g ＆ 錫膏防呆'],
-    pm: ['裝機・PM 保養・新人認證', '分機型 Checklist・中英文 A4 客戶驗收簽核單・部門 30/60/90 天認證'],
-    micron: ['美光 MMTN 工安＆16 台 MiTAP', '12:00 高風險截單日曆・名冊個資防洩遮罩・每日 LINE 開完工回報'],
-    quote: ['客戶報價單製單＆毛利防呆', '對內 45% 收益試算 vs 客戶隱藏進價安全版・A4 PDF 與報價信'],
-    parts: ['TCT 備品庫存＆長交期預警', 'SMT＋創控雙線安全庫存紅黃燈・不可竄改領料流水帳・英文詢價信'],
-    roi: ['五大主力設備規格＆提案 ROI', 'MY700 / MY300 / AOI / MYTower / HC-850 雙模式簡報與省工回本試算'],
-    mail: ['瑞典原廠英文信＆雙語術語庫', '嚴格事實護欄・48 小時未回標紅催信・SMT / AOI / 創控術語速查'],
-    report: ['8D 異常報告＆部門月報 QBR', 'Editorial 極簡 vs 漢民藍白雙主題・SR 結案率與 45% PO 收益匯報'],
-    utils: ['離線修圖・差旅報帳・個人簽名檔', '100% 不上傳現場照片遮罩去 EXIF・出差憑證彙整・部門共享備份']
+    fleet: ['33 台機台總覽＆出差動線', 'SMT（MY700/MY300/AOI/MYTower/HC-850）與創控 MiTAP 全台客戶納管'],
+    issues: ['異常追蹤看板＆處理時間軸', 'Open / Closed 狀態管理・逾期標紅・逐日處理 Log'],
+    kb: ['TCT 維修經驗庫（26 筆真實案例）', 'Error Code 全文快搜・逐步排除 SOP・匯出 Obsidian Markdown'],
+    troubleshoot: ['無網路極短指令・AOI・DR 復原・耗材壽命', 'JPI DAO 壓縮・10 步 DR 復原・MIDAS 140g ＆ 膠閥吸嘴壽命'],
+    pm: ['裝機・PM 保養・新人認證', '6 機型 Checklist・中英文 A4 客戶驗收簽核單・30/60/90 天認證'],
+    micron: ['美光 MMTN 工安＆MiTAP 專業參數', '16 台月保養・15 項原廠儀器量測參數・12:00 截單日曆・個資遮罩與 LINE 回報'],
+    quote: ['客戶報價單製單＆45% 毛利防呆', '對內成本與 45% 收益試算 vs 客戶隱藏進價安全版・A4 PDF 與報價信'],
+    parts: ['TCT 備品庫存＆長交期預警', '14 項雙線常用料號・安全庫存紅黃燈・日期鎖定流水帳・英文原廠詢價信'],
+    roi: ['五大主力設備規格＆提案 ROI', 'MY700 / MY300 / AOI / MYTower / HC-850 雙模式簡報與 MYTower 回本試算'],
+    mail: ['瑞典原廠英文信＆32 條雙語術語庫', '10 種實戰英文信模板・嚴格事實護欄・48 小時未回自動標紅催信'],
+    report: ['8D 異常報告・SR 月報・8 頁 QBR 簡報', 'Editorial 極簡 vs 漢民藍白雙風格・全螢幕鍵盤放映・匯出離線 HTML / PDF'],
+    utils: ['離線修圖・差旅報帳・Supabase 同步・簽名檔', '100% 不上傳 2 格對比遮罩去 EXIF・差旅憑證・Supabase SQL 與 JSON 差異合併']
   };
 
   let activeTab = 'fleet';
@@ -2281,6 +2897,8 @@ window.importAllJson = function (e) {
   window.renderActiveTab = function () {
     const map = {
       fleet: window.renderFleetTab,
+      issues: window.renderIssuesTab,
+      kb: window.renderKbTab,
       troubleshoot: window.renderTroubleshootTab,
       pm: window.renderPmTab,
       micron: window.renderMicronTab,
@@ -2298,6 +2916,8 @@ window.importAllJson = function (e) {
   window.updateAllBadges = function () {
     const d = TCT.data;
     const bf = document.getElementById('badgeFleet'); if (bf) bf.textContent = (d.machines || []).length;
+    const bi = document.getElementById('badgeIssues'); if (bi) bi.textContent = (d.issues || []).filter(x => x.state !== 'Closed').length + '/' + (d.issues || []).length;
+    const bk = document.getElementById('badgeKb'); if (bk) bk.textContent = (d.repairCases || []).length;
     const bm = document.getElementById('badgeMicron'); if (bm) bm.textContent = `${(d.mitapUnits || []).filter(u => u.status === '完工').length}/16`;
     const bp = document.getElementById('badgeParts'); if (bp) bp.textContent = (d.parts || []).filter(p => p.stock < p.safe).length + '缺';
     const bc = document.getElementById('badgeCase'); if (bc) bc.textContent = (d.cases || []).filter(c => c.status === '等待原廠').length;
@@ -2334,9 +2954,19 @@ window.importAllJson = function (e) {
     const kw = q.trim().toLowerCase();
     if (!kw) { panel.classList.add('hidden'); return; }
     const hits = [];
+    (TCT.data.repairCases || []).forEach(c => {
+      if ([c.alarm, c.symptom, c.cause, c.parts, c.model, (c.tags || []).join(' ')].join(' ').toLowerCase().includes(kw)) {
+        hits.push({ tab: 'kb', type: '維修案例 #' + c.no, text: `[${c.model}] ${c.alarm || c.symptom} — ${c.cause}` });
+      }
+    });
+    (TCT.data.issues || []).forEach(x => {
+      if ([x.client, x.model, x.symptom, x.cause, x.action].join(' ').toLowerCase().includes(kw)) {
+        hits.push({ tab: 'issues', type: '異常 #' + x.no, text: `${x.client} · ${x.model} — ${x.symptom} (${x.state})` });
+      }
+    });
     (TCT.data.machines || []).forEach(m => {
-      if ([m.client, m.model, m.region, m.note, m.sn].join(' ').toLowerCase().includes(kw)) {
-        hits.push({ tab: 'fleet', type: '機台', text: `${m.client} · ${m.model} (${m.region}) — ${m.note}` });
+      if ([m.client, m.model, m.region, m.note, m.sn, m.owner].join(' ').toLowerCase().includes(kw)) {
+        hits.push({ tab: 'fleet', type: '機台', text: `${m.client} · ${m.model} (${m.owner || '—'})` });
       }
     });
     (TCT.data.parts || []).forEach(p => {
@@ -2344,13 +2974,10 @@ window.importAllJson = function (e) {
         hits.push({ tab: 'parts', type: '備品', text: `${p.pn} · ${p.name}（現有 ${p.stock} / 安全 ${p.safe}）` });
       }
     });
-    Object.entries(PAGE_META).forEach(([tab, [t, s]]) => {
-      if ((t + s).toLowerCase().includes(kw)) hits.push({ tab, type: '模組', text: `${t} — ${s}` });
-    });
 
     panel.classList.remove('hidden');
     panel.innerHTML = hits.length
-      ? hits.slice(0, 12).map(h => `<div class="search-hit" onclick="jumpFromSearch('${h.tab}')"><span><span class="tag tag-blue" style="margin-right:8px;">${esc(h.type)}</span>${esc(h.text)}</span><span style="color:var(--muted);">前往 →</span></div>`).join('')
+      ? hits.slice(0, 15).map(h => `<div class="search-hit" onclick="jumpFromSearch('${h.tab}')"><span><span class="tag tag-blue" style="margin-right:8px;">${esc(h.type)}</span>${esc(h.text)}</span><span style="color:var(--muted);">前往 →</span></div>`).join('')
       : '<div style="font-size:0.8rem;color:var(--muted);">查無相符項目</div>';
   };
 
