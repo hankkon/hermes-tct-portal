@@ -18,6 +18,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0B0F17;
   --surface: #121824;
   --surface-2: #182030;
@@ -44,6 +45,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg: #F4F6F9;
   --surface: #FFFFFF;
   --surface-2: #F8FAFC;
@@ -115,33 +117,6 @@ body {
 }
 .brand-title { font-size: 0.92rem; font-weight: 800; color: var(--text-strong); line-height: 1.2; }
 .brand-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
-
-/* Top-Left Remaining Quota War Room Widget */
-.war-room-mini {
-  margin: 10px 10px 4px;
-  padding: 11px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-2);
-  cursor: pointer;
-  transition: border-color 0.12s, background 0.12s;
-  font-variant-numeric: tabular-nums;
-}
-.war-room-mini:hover { border-color: var(--accent); background: var(--surface-hover); }
-.wr-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.wr-title { font-size: 0.72rem; font-weight: 800; color: var(--text-strong); letter-spacing: 0.02em; }
-.wr-live { font-size: 0.7rem; font-weight: 800; }
-.wr-row { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); margin-bottom: 3px; }
-.wr-bar { height: 6px; border-radius: 99px; background: var(--bg); overflow: hidden; }
-.wr-fill { height: 100%; border-radius: 99px; transition: width 0.25s; }
-.wr-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border);
-}
-.wr-grid div { display: flex; flex-direction: column; }
-.wr-grid span { font-size: 0.6rem; color: var(--muted); }
-.wr-grid strong { font-size: 0.72rem; color: var(--text-strong); font-weight: 800; }
-.wr-foot { margin-top: 7px; font-size: 0.64rem; color: var(--accent-text); font-weight: 700; text-align: right; }
 
 .nav { flex: 1; overflow-y: auto; padding: 10px 10px 18px; }
 .nav-group {
@@ -249,14 +224,21 @@ body {
 .btn-sm { padding: 6px 11px; font-size: 0.74rem; }
 .btn-xs { padding: 4px 8px; font-size: 0.68rem; }
 
-input[type="text"], input[type="number"], input[type="date"], input[type="email"], select, textarea {
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea {
   font-family: inherit;
   font-size: 0.82rem;
   padding: 8px 11px;
+  min-height: 36px;
+  line-height: 1.35;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--text);
+}
+table input:not([type="checkbox"]):not([type="radio"]), table select {
+  padding: 5px 8px;
+  min-height: 32px;
+  font-size: 0.78rem;
 }
 input:focus, select:focus, textarea:focus {
   outline: none;
@@ -410,8 +392,9 @@ tr.row-amber { background: var(--amber-bg) !important; }
 }
 .search-hit {
   padding: 8px 12px; border-bottom: 1px solid var(--border);
-  cursor: pointer; display: flex; justify-content: space-between; gap: 12px; font-size: 0.8rem;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.8rem;
 }
+.search-hit > span:last-child { white-space: nowrap; flex-shrink: 0; }
 .search-hit:hover { background: var(--surface-hover); }
 
 .hidden { display: none !important; }
@@ -447,12 +430,23 @@ table select { min-width: 78px; white-space: nowrap; }
   .topbar h1, #pageTitle { font-size: 1rem !important; line-height: 1.25 !important; }
   #pageSub { font-size: 0.7rem !important; }
   .kpi-row { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; margin-bottom: 10px !important; }
+  .kpi-row > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .kpi { padding: 10px 12px !important; }
   .kpi-val { font-size: 1.25rem !important; }
   .kpi-lbl { font-size: 0.68rem !important; }
   .toolbar { gap: 6px !important; }
   .tct-auth-inputs { width: 100% !important; }
   .tct-auth-inputs input { flex: 1 1 130px !important; width: auto !important; min-width: 0 !important; }
+  .table-wrap { -webkit-overflow-scrolling: touch; position: relative; }
+  .table-wrap::before {
+    content: "← 左右滑動查看完整表格 →";
+    display: block;
+    font-size: 0.66rem;
+    color: var(--muted);
+    text-align: right;
+    padding: 0 2px 4px;
+    letter-spacing: 0.02em;
+  }
 }
 
 @media print {
@@ -817,350 +811,6 @@ window.importAllJson = function (e) {
 
 
 // ============================================================
-// 左上角常駐「剩餘可用戰情室」＋「AI Token 使用數據表」模組
-// 支援實時重置倒數、燃燒配速建議、剩餘可跑次數估算、Token 明細表與 CSV 匯出
-// ============================================================
-
-(function () {
-  const tState = {
-    filterModel: 'ALL',
-    sortBy: 'time' // time | tokens
-  };
-
-  function ensureTokenData() {
-    if (!TCT.data.tokenQuota) {
-      TCT.data.tokenQuota = {
-        planName: 'Claude Max (2x 假日加倍)',
-        sessionUsedPct: 92,
-        sessionResetTime: '13:40',
-        weeklyUsedPct: 28,
-        weeklyResetLabel: '週四 10:00',
-        duetUsedUsd: 7.71,
-        duetLimitUsd: 500,
-        dailyUsedUsd: 0.59,
-        dailyLimitUsd: 75,
-        resetPasses: 1,
-        resetPassNote: 'Fable reset（到期 2027-03-09）',
-        updatedAt: todayStr() + ' 12:18'
-      };
-    }
-    if (!TCT.data.tokenLogs) {
-      TCT.data.tokenLogs = [
-        { id: 'tl1', time: '2026-12-25 05:07', model: 'Opus 5.6 Max', category: '旗艦實戰套件', task: '第一波 4 套工具（#62–#65：外商面試/液冷/履歷/Win11急救）', inputTok: 185000, outputTok: 92000, thinkTok: 140000, sessPct: 27, usd: 1.90, note: '4 套實測通過（Token 為參考估算值）' },
-        { id: 'tl2', time: '2026-12-25 07:28', model: 'Opus 5.6 Max', category: '漢民＋實戰工具', task: '第二波 4 套工具（#66–#69：8D報告/英文口說/還債/Win場景）', inputTok: 172000, outputTok: 86000, thinkTok: 128000, sessPct: 23, usd: 1.75, note: 'Session 累計 50%' },
-        { id: 'tl3', time: '2026-12-25 08:47', model: 'Opus 5.6 Max', category: '漢民＋行動工具', task: '第三波 5 套工具（#70–#74：排錯決策/談薪/歸檔/iPhone/發布）', inputTok: 215000, outputTok: 108000, thinkTok: 162000, sessPct: 28, usd: 2.15, note: '8:40 AM 時段自動刷新' },
-        { id: 'tl4', time: '2026-12-25 09:58', model: 'Opus 5.6 Max', category: '漢民 TCT 核心', task: '第四波 5 套漢民系統（#75–#79：報價/美光/ROI/月報/原廠信）', inputTok: 230000, outputTok: 118000, thinkTok: 175000, sessPct: 29, usd: 0.65, note: '新時段 1% → 30%' },
-        { id: 'tl5', time: '2026-12-25 10:58', model: 'Opus 5.6 Max', category: '漢民 TCT 核心', task: '第五波 5 套漢民系統（#80–#84：備品/PM/受訓/差旅/動線）', inputTok: 224000, outputTok: 112000, thinkTok: 168000, sessPct: 26, usd: 0.67, note: '30% → 56%' },
-        { id: 'tl6', time: '2026-12-25 12:18', model: 'Opus 5.6 Max', category: '漢民 TCT 核心', task: '第六波 5 套漢民系統（#85–#89：AOI/JPI DR/Supabase/QBR/耗材）', inputTok: 248000, outputTok: 126000, thinkTok: 192000, sessPct: 36, usd: 0.59, note: '56% → 92% 滿載收官' }
-      ];
-    }
-    return { q: TCT.data.tokenQuota, logs: TCT.data.tokenLogs };
-  }
-
-  function calcCountdown(hhmm) {
-    if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return { label: '未設定', hoursLeft: 0 };
-    const [hh, mm] = hhmm.split(':').map(Number);
-    const now = new Date();
-    const target = new Date(now);
-    target.setHours(hh, mm, 0, 0);
-    if (target <= now) target.setDate(target.getDate() + 1);
-    const diffSec = Math.max(0, Math.floor((target - now) / 1000));
-    const h = Math.floor(diffSec / 3600);
-    const m = Math.floor((diffSec % 3600) / 60);
-    const s = diffSec % 60;
-    return {
-      label: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`,
-      hoursLeft: diffSec / 3600
-    };
-  }
-
-  function fmtTok(n) {
-    const v = Number(n) || 0;
-    if (v >= 1000000) return (v / 1000000).toFixed(2) + 'M';
-    if (v >= 1000) return (v / 1000).toFixed(1) + 'K';
-    return String(v);
-  }
-
-  // -------------------- TOP-LEFT SIDEBAR WAR ROOM WIDGET --------------------
-  window.renderTopLeftWarRoom = function () {
-    const box = document.getElementById('topLeftWarRoom');
-    if (!box) return;
-    const { q, logs } = ensureTokenData();
-    const sessRem = Math.max(0, Math.min(100, 100 - (Number(q.sessionUsedPct) || 0)));
-    const weekRem = Math.max(0, Math.min(100, 100 - (Number(q.weeklyUsedPct) || 0)));
-    const duetRem = Math.max(0, (Number(q.duetLimitUsd) || 0) - (Number(q.duetUsedUsd) || 0));
-    const cd = calcCountdown(q.sessionResetTime);
-    const totalTok = logs.reduce((s, r) => s + (Number(r.inputTok) || 0) + (Number(r.outputTok) || 0) + (Number(r.thinkTok) || 0), 0);
-    const sessColor = sessRem <= 15 ? 'var(--red)' : sessRem <= 40 ? 'var(--amber)' : 'var(--green)';
-    const weekColor = weekRem <= 20 ? 'var(--red)' : weekRem <= 45 ? 'var(--amber)' : 'var(--accent)';
-
-    box.innerHTML = `
-      <div class="wr-head">
-        <span class="wr-title">剩餘可用戰情室</span>
-        <span class="wr-live" style="color:${sessColor};">● 剩 ${sessRem}%</span>
-      </div>
-      <div class="wr-row">
-        <span>5h 時段剩餘</span>
-        <strong style="color:${sessColor};">${sessRem}%</strong>
-      </div>
-      <div class="wr-bar"><div class="wr-fill" style="width:${sessRem}%;background:${sessColor};"></div></div>
-      <div class="wr-row" style="margin-top:6px;">
-        <span>每週額度剩餘</span>
-        <strong style="color:${weekColor};">${weekRem}%</strong>
-      </div>
-      <div class="wr-bar"><div class="wr-fill" style="width:${weekRem}%;background:${weekColor};"></div></div>
-      <div class="wr-grid">
-        <div><span>下次重置</span><strong id="wrCountdown">${cd.label}</strong></div>
-        <div><span>附加餘額</span><strong>$${duetRem.toFixed(0)}</strong></div>
-        <div><span>累計 Token</span><strong>${fmtTok(totalTok)}</strong></div>
-        <div><span>重置券</span><strong>${q.resetPasses} 張</strong></div>
-      </div>
-      <div class="wr-foot">點此進入完整 Token 數據表 →</div>
-    `;
-  };
-
-  // Live 1-second countdown ticker for the top-left widget
-  setInterval(() => {
-    if (!TCT.data || !TCT.data.tokenQuota) return;
-    const cd = calcCountdown(TCT.data.tokenQuota.sessionResetTime);
-    const el1 = document.getElementById('wrCountdown');
-    if (el1) el1.textContent = cd.label;
-    const el2 = document.getElementById('tkCountdownBig');
-    if (el2) el2.textContent = cd.label;
-  }, 1000);
-
-  // -------------------- FULL TOKEN TABLE & WAR ROOM VIEW --------------------
-  window.renderTokenTab = function () {
-    const el = document.getElementById('view-token');
-    const { q, logs } = ensureTokenData();
-    const sessRem = Math.max(0, Math.min(100, 100 - (Number(q.sessionUsedPct) || 0)));
-    const weekRem = Math.max(0, Math.min(100, 100 - (Number(q.weeklyUsedPct) || 0)));
-    const duetRem = Math.max(0, (Number(q.duetLimitUsd) || 0) - (Number(q.duetUsedUsd) || 0));
-    const dailyRem = Math.max(0, (Number(q.dailyLimitUsd) || 0) - (Number(q.dailyUsedUsd) || 0));
-    const cd = calcCountdown(q.sessionResetTime);
-
-    const pacePerHr = cd.hoursLeft > 0.1 ? (sessRem / cd.hoursLeft).toFixed(1) : sessRem.toFixed(1);
-    const estOpusRuns = Math.floor(sessRem / 7); // 約 6~8% / 套 Opus Max
-    const estSonnetRuns = Math.floor(sessRem / 2);
-
-    const models = ['ALL', ...new Set(logs.map(l => l.model).filter(Boolean))];
-    let shown = logs.filter(l => tState.filterModel === 'ALL' || l.model === tState.filterModel);
-    if (tState.sortBy === 'tokens') {
-      shown = [...shown].sort((a, b) => ((b.inputTok + b.outputTok + b.thinkTok) - (a.inputTok + a.outputTok + a.thinkTok)));
-    }
-
-    const sumIn = shown.reduce((s, r) => s + (Number(r.inputTok) || 0), 0);
-    const sumOut = shown.reduce((s, r) => s + (Number(r.outputTok) || 0), 0);
-    const sumThk = shown.reduce((s, r) => s + (Number(r.thinkTok) || 0), 0);
-    const sumAll = sumIn + sumOut + sumThk;
-    const sumUsd = shown.reduce((s, r) => s + (Number(r.usd) || 0), 0);
-
-    // Breakdown by category for horizontal bars
-    const byCat = {};
-    logs.forEach(r => {
-      const k = r.category || '其他';
-      byCat[k] = (byCat[k] || 0) + (Number(r.inputTok) || 0) + (Number(r.outputTok) || 0) + (Number(r.thinkTok) || 0);
-    });
-    const maxCat = Math.max(1, ...Object.values(byCat));
-
-    el.innerHTML = `
-      <div class="kpi-row">
-        <div class="kpi ${sessRem <= 15 ? 'red' : sessRem <= 40 ? 'amber' : 'green'}">
-          <div class="kpi-lbl">5 小時 Session 剩餘可用</div>
-          <div class="kpi-val">${sessRem}%</div>
-          <div class="kpi-note">已用 ${q.sessionUsedPct}% ｜ 距重置 <strong id="tkCountdownBig">${cd.label}</strong></div>
-        </div>
-        <div class="kpi ${weekRem <= 20 ? 'red' : 'blue'}">
-          <div class="kpi-lbl">每週額度剩餘可用</div>
-          <div class="kpi-val">${weekRem}%</div>
-          <div class="kpi-note">已用 ${q.weeklyUsedPct}% ｜ 重置：${esc(q.weeklyResetLabel)}</div>
-        </div>
-        <div class="kpi green">
-          <div class="kpi-lbl">附加 / API 剩餘可用額度</div>
-          <div class="kpi-val">$${duetRem.toFixed(2)}</div>
-          <div class="kpi-note">24h 剩餘 $${dailyRem.toFixed(2)} / $${q.dailyLimitUsd} ｜ 總額 $${q.duetLimitUsd}</div>
-        </div>
-        <div class="kpi amber">
-          <div class="kpi-lbl">建議燃燒配速＆剩餘火力</div>
-          <div class="kpi-val">${pacePerHr}% / hr</div>
-          <div class="kpi-note">約可再跑 <strong>${estOpusRuns}</strong> 套 Opus Max 或 <strong>${estSonnetRuns}</strong> 套 Sonnet</div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-head">
-            <h3 class="panel-title">更新即時額度（對照 claude.ai/settings/usage 同步）</h3>
-            <span class="tag tag-blue">更新：${esc(q.updatedAt || '—')}</span>
-          </div>
-          <div class="panel-body">
-            <div class="form-grid">
-              <div class="field"><label>方案名稱</label><input value="${esc(q.planName)}" onchange="tkUpdQuota('planName',this.value)" /></div>
-              <div class="field"><label>5h Session 已用 (%)</label><input type="number" min="0" max="100" value="${q.sessionUsedPct}" onchange="tkUpdQuota('sessionUsedPct',Number(this.value)||0)" /></div>
-              <div class="field"><label>下次 5h 重置時間 (24h)</label><input value="${esc(q.sessionResetTime)}" placeholder="13:40" onchange="tkUpdQuota('sessionResetTime',this.value)" /></div>
-              <div class="field"><label>每週額度已用 (%)</label><input type="number" min="0" max="100" value="${q.weeklyUsedPct}" onchange="tkUpdQuota('weeklyUsedPct',Number(this.value)||0)" /></div>
-              <div class="field"><label>附加額度已用 (USD)</label><input type="number" step="0.01" value="${q.duetUsedUsd}" onchange="tkUpdQuota('duetUsedUsd',Number(this.value)||0)" /></div>
-              <div class="field"><label>24h 上限已用 (USD)</label><input type="number" step="0.01" value="${q.dailyUsedUsd}" onchange="tkUpdQuota('dailyUsedUsd',Number(this.value)||0)" /></div>
-              <div class="field"><label>剩餘重置券（張）</label><input type="number" min="0" value="${q.resetPasses}" onchange="tkUpdQuota('resetPasses',Number(this.value)||0)" /></div>
-              <div class="field"><label>重置券備註</label><input value="${esc(q.resetPassNote)}" onchange="tkUpdQuota('resetPassNote',this.value)" /></div>
-            </div>
-            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-green btn-xs" onclick="tkResetSessionNow()">剛重置歸零 (Session → 0%)</button>
-              <a class="btn btn-ghost btn-xs" href="https://claude.ai/settings/usage" target="_blank" rel="noopener">開啟 Claude 額度頁核對 ↗</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head"><h3 class="panel-title">各分類 Token 消耗占比（合計 ${fmtTok(sumAll)} Tokens）</h3></div>
-          <div class="panel-body">
-            ${Object.entries(byCat).map(([cat, val]) => {
-              const pct = Math.round((val / maxCat) * 100);
-              return `<div style="margin-bottom:12px;">
-                <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
-                  <span>${esc(cat)}</span>
-                  <span>${val.toLocaleString()} (${fmtTok(val)})</span>
-                </div>
-                <div class="wr-bar" style="height:9px;margin-top:4px;"><div class="wr-fill" style="width:${pct}%;background:var(--accent);"></div></div>
-              </div>`;
-            }).join('')}
-            <div class="alert" style="margin-top:12px;margin-bottom:0;font-size:0.74rem;">
-              <strong>戰術提示：</strong>目前重置券餘 <strong>${q.resetPasses} 張</strong>（${esc(q.resetPassNote)}）。Session 剩餘 ${sessRem}%，建議優先把高消耗的 <strong>Opus 5.6 Max</strong> 用在漢民系統、複雜架構與關鍵文件，其餘小修改用標準模式即可。
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3 class="panel-title">使用 Token 詳細數據表（共 ${shown.length} 筆紀錄）</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn ${tState.sortBy === 'time' ? '' : 'btn-ghost'} btn-xs" onclick="tkSetSort('time')">依時間排序</button>
-            <button class="btn ${tState.sortBy === 'tokens' ? '' : 'btn-ghost'} btn-xs" onclick="tkSetSort('tokens')">依耗量排序</button>
-            <button class="btn btn-ghost btn-xs" onclick="tkExportCsv()">匯出 Token 數據 CSV</button>
-          </div>
-        </div>
-        <div class="panel-body">
-          <div class="toolbar">
-            <span style="font-size:0.74rem;color:var(--muted);font-weight:700;">模型篩選：</span>
-            ${models.map(m => `<button class="btn ${tState.filterModel === m ? '' : 'btn-ghost'} btn-xs" onclick="tkSetModel('${esc(m)}')">${m === 'ALL' ? '全部模型' : esc(m)}</button>`).join('')}
-          </div>
-
-          <div class="form-grid" style="margin-bottom:14px;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
-            <input id="tlMod" value="Opus 5.6 Max" placeholder="模型名稱" />
-            <input id="tlCat" value="漢民 TCT 核心" placeholder="分類" />
-            <input id="tlTask" placeholder="任務內容摘要" />
-            <input type="number" id="tlIn" placeholder="Input Tokens" />
-            <input type="number" id="tlOut" placeholder="Output Tokens" />
-            <input type="number" id="tlThk" placeholder="Thinking Tokens" />
-            <input type="number" id="tlPct" placeholder="消耗 Session %" />
-            <input type="number" step="0.01" id="tlUsd" placeholder="費用 USD" />
-            <button class="btn btn-sm" onclick="tkAddLog()">＋ 新增一筆紀錄</button>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>時間</th><th>模型 / 分類</th><th>執行任務</th>
-                  <th>Input</th><th>Output</th><th>Thinking</th><th>總計 Tokens</th>
-                  <th>Session %</th><th>USD</th><th>刪</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${shown.map(r => {
-                  const idx = logs.indexOf(r);
-                  const tot = (Number(r.inputTok) || 0) + (Number(r.outputTok) || 0) + (Number(r.thinkTok) || 0);
-                  return `<tr>
-                    <td style="white-space:nowrap;">${esc(r.time)}</td>
-                    <td><span class="tag tag-blue">${esc(r.model)}</span><div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">${esc(r.category)}</div></td>
-                    <td><strong>${esc(r.task)}</strong><div style="font-size:0.7rem;color:var(--muted);">${esc(r.note)}</div></td>
-                    <td>${(Number(r.inputTok) || 0).toLocaleString()}</td>
-                    <td>${(Number(r.outputTok) || 0).toLocaleString()}</td>
-                    <td>${(Number(r.thinkTok) || 0).toLocaleString()}</td>
-                    <td style="font-weight:800;color:var(--accent-text);">${tot.toLocaleString()}</td>
-                    <td>${r.sessPct ? r.sessPct + '%' : '—'}</td>
-                    <td>$${(Number(r.usd) || 0).toFixed(2)}</td>
-                    <td><button class="btn btn-ghost btn-xs" onclick="tkDelLog(${idx})">刪</button></td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-              <tfoot>
-                <tr style="background:var(--surface-2);font-weight:800;">
-                  <td colspan="3">合計（共 ${shown.length} 筆）</td>
-                  <td>${sumIn.toLocaleString()}</td>
-                  <td>${sumOut.toLocaleString()}</td>
-                  <td>${sumThk.toLocaleString()}</td>
-                  <td style="color:var(--green);">${sumAll.toLocaleString()} (${fmtTok(sumAll)})</td>
-                  <td>—</td>
-                  <td>$${sumUsd.toFixed(2)}</td>
-                  <td></td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-      </div>
-    `;
-    window.renderTopLeftWarRoom();
-  };
-
-  window.tkUpdQuota = (k, v) => {
-    const { q } = ensureTokenData();
-    q[k] = v;
-    const now = new Date();
-    q.updatedAt = `${todayStr()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    TCT.save('戰情室額度已更新');
-    window.renderTokenTab();
-  };
-  window.tkResetSessionNow = () => {
-    const { q } = ensureTokenData();
-    q.sessionUsedPct = 0;
-    TCT.save('已將 5h Session 歸零（剩餘 100% 可用）');
-    window.renderTokenTab();
-  };
-  window.tkSetModel = (m) => { tState.filterModel = m; window.renderTokenTab(); };
-  window.tkSetSort = (s) => { tState.sortBy = s; window.renderTokenTab(); };
-  window.tkAddLog = () => {
-    const task = document.getElementById('tlTask').value.trim();
-    if (!task) return showToast('請輸入任務摘要');
-    const now = new Date();
-    const ts = `${todayStr()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const { logs } = ensureTokenData();
-    logs.unshift({
-      id: 'tl_' + Date.now(), time: ts,
-      model: document.getElementById('tlMod').value.trim() || 'Opus 5.6 Max',
-      category: document.getElementById('tlCat').value.trim() || '漢民 TCT 核心',
-      task,
-      inputTok: Number(document.getElementById('tlIn').value) || 0,
-      outputTok: Number(document.getElementById('tlOut').value) || 0,
-      thinkTok: Number(document.getElementById('tlThk').value) || 0,
-      sessPct: Number(document.getElementById('tlPct').value) || 0,
-      usd: Number(document.getElementById('tlUsd').value) || 0,
-      note: '手動登錄'
-    });
-    TCT.save('已新增 Token 使用紀錄');
-    window.renderTokenTab();
-  };
-  window.tkDelLog = (i) => {
-    if (!confirm('刪除此筆 Token 紀錄？')) return;
-    TCT.data.tokenLogs.splice(i, 1);
-    TCT.save('已刪除');
-    window.renderTokenTab();
-  };
-  window.tkExportCsv = () => {
-    const { logs } = ensureTokenData();
-    const rows = [['時間', '模型', '分類', '任務', 'Input Tokens', 'Output Tokens', 'Thinking Tokens', '總計 Tokens', 'Session %', 'USD', '備註']];
-    logs.forEach(r => {
-      const tot = (Number(r.inputTok) || 0) + (Number(r.outputTok) || 0) + (Number(r.thinkTok) || 0);
-      rows.push([r.time, r.model, r.category, r.task, r.inputTok, r.outputTok, r.thinkTok, tot, r.sessPct, r.usd, r.note]);
-    });
-    downloadCsv(`AI_Token使用數據表_${todayStr()}.csv`, rows);
-  };
-})();
-
-
-// ============================================================
 // 新增核心模組：
 // 1. 異常追蹤看板＆逐日處理時間軸 (issues — 預載 6 筆真實案件)
 // 2. TCT 維修經驗庫 (kb — 預載全部 26 筆真實 Obsidian 維修案例)
@@ -1387,7 +1037,7 @@ window.importAllJson = function (e) {
           </div>
 
           <div class="toolbar">
-            <input type="text" style="flex:1;min-width:260px;" placeholder="搜 Error Code、症狀、料號、關鍵字（例：Error 255、netsetup、CB板、JPI、錫膏、感測器）..." value="${esc(cState.kbQuery)}" oninput="kbSearch(this.value)" />
+            <input id="kbSearchInput" type="text" style="flex:1;min-width:200px;" placeholder="搜 Error Code、症狀、料號、關鍵字..." value="${esc(cState.kbQuery)}" oncompositionstart="kbCompStart()" oncompositionend="kbCompEnd(this.value)" oninput="kbSearch(this.value)" />
             ${models.map(m => `<button class="btn ${cState.kbModel === m ? '' : 'btn-ghost'} btn-xs" onclick="kbSetModel('${esc(m)}')">${m === 'ALL' ? '全部機型' : esc(m)}</button>`).join('')}
           </div>
 
@@ -1396,18 +1046,18 @@ window.importAllJson = function (e) {
               const isOpen = cState.kbOpenId === c.id;
               return `
                 <div style="border:1px solid var(--border);border-radius:6px;background:var(--surface-2);overflow:hidden;">
-                  <div style="padding:12px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;" onclick="kbToggleOpen('${c.id}')">
-                    <div>
+                  <div style="padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;" onclick="kbToggleOpen('${c.id}')">
+                    <div style="min-width:0;flex:1 1 200px;">
                       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
                         <span class="tag tag-blue">#${c.no} ${esc(c.model)}</span>
                         ${c.group ? `<span class="tag tag-gray">${esc(c.group)}</span>` : ''}
                         ${c.parts ? `<span class="tag tag-amber">料號：${esc(c.parts)}</span>` : ''}
                         <span style="font-size:0.7rem;color:var(--muted);">${esc(c.date || '')}</span>
                       </div>
-                      <div style="font-weight:800;font-size:0.86rem;color:var(--text-strong);">${esc(c.alarm || c.symptom)}</div>
+                      <div style="font-weight:800;font-size:0.86rem;color:var(--text-strong);word-break:break-word;">${esc(c.alarm || c.symptom)}</div>
                       <div style="font-size:0.76rem;color:var(--muted);margin-top:3px;"><strong>根因：</strong>${esc(c.cause || '—')}</div>
                     </div>
-                    <span class="tag tag-gray">${isOpen ? '收合 ▲' : '展開步驟 ▼'}</span>
+                    <span class="tag tag-gray" style="flex-shrink:0;white-space:nowrap;">${isOpen ? '收合 ▲' : '展開步驟 ▼'}</span>
                   </div>
                   ${isOpen ? `
                     <div style="padding:14px 16px;border-top:1px solid var(--border);background:var(--surface);font-size:0.8rem;">
@@ -1433,7 +1083,16 @@ window.importAllJson = function (e) {
     `;
   };
 
-  window.kbSearch = (v) => { cState.kbQuery = v; renderKbTab(); };
+  let kbComposing = false;
+  window.kbCompStart = () => { kbComposing = true; };
+  window.kbCompEnd = (v) => { kbComposing = false; window.kbSearch(v); };
+  window.kbSearch = (v) => {
+    cState.kbQuery = v;
+    if (kbComposing) return;
+    renderKbTab();
+    const inp = document.getElementById('kbSearchInput');
+    if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
+  };
   window.kbSetModel = (m) => { cState.kbModel = m; renderKbTab(); };
   window.kbToggleOpen = (id) => { cState.kbOpenId = cState.kbOpenId === id ? null : id; renderKbTab(); };
   window.kbToggleAdd = () => document.getElementById('kbAddBox').classList.toggle('hidden');
@@ -2331,9 +1990,9 @@ window.importAllJson = function (e) {
             <div class="field"><label>報價單號</label><input value="${esc(bState.qNo)}" oninput="qtSetField('qNo',this.value,false)" /></div>
             <div class="field"><label>報價日期</label><input type="date" value="${esc(bState.qDate)}" onchange="qtSetField('qDate',this.value,false)" /></div>
             <div class="field"><label>幣別 / 稅別</label>
-              <div style="display:flex;gap:6px;">
-                <select onchange="qtSetField('qCurrency',this.value,true)">${['TWD', 'USD', 'EUR'].map(c => `<option ${bState.qCurrency === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
-                <select onchange="qtSetField('qTax',this.value==='1',true)"><option value="1" ${bState.qTax ? 'selected' : ''}>加 5% 營業稅</option><option value="0" ${!bState.qTax ? 'selected' : ''}>未稅/免稅</option></select>
+              <div style="display:flex;gap:6px;flex-wrap:nowrap;">
+                <select style="flex:0 0 84px;" onchange="qtSetField('qCurrency',this.value,true)">${['TWD', 'USD', 'EUR'].map(c => `<option ${bState.qCurrency === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+                <select style="flex:1 1 135px;min-width:130px;white-space:nowrap;" onchange="qtSetField('qTax',this.value==='1',true)"><option value="1" ${bState.qTax ? 'selected' : ''}>加 5% 營業稅</option><option value="0" ${!bState.qTax ? 'selected' : ''}>未稅/免稅</option></select>
               </div>
             </div>
           </div>
@@ -2778,23 +2437,6 @@ window.importAllJson = function (e) {
           </div>
         </div>
       `;
-    } else if (sub === 'sync') {
-      const sql = `-- 漢民 TCT 部門多人共用看板 Supabase PostgreSQL Schema + RLS\nCREATE TABLE IF NOT EXISTS tct_machines (\n  id text PRIMARY KEY, line text NOT NULL, client text NOT NULL, region text,\n  model text NOT NULL, sn text, owner text, status text, pm_due text, warranty text, note text,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_issues (\n  id text PRIMARY KEY, no int, line text, client text, model text, sn text,\n  priority text, state text, status text, open_date text, due text, close_date text,\n  owner text, symptom text, cause text, action text, log jsonb DEFAULT '[]'::jsonb,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_repair_cases (\n  id text PRIMARY KEY, no int, date text, model text, grp text, alarm text,\n  symptom text, cause text, steps jsonb DEFAULT '[]'::jsonb, parts text, tags jsonb DEFAULT '[]'::jsonb\n);\nALTER TABLE tct_machines ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_issues ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_repair_cases ENABLE ROW LEVEL SECURITY;\nCREATE POLICY "auth_all_machines" ON tct_machines FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_issues" ON tct_issues FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_cases" ON tct_repair_cases FOR ALL TO authenticated USING (true) WITH CHECK (true);`;
-      body = `
-        <div class="panel">
-          <div class="panel-head">
-            <h3 class="panel-title">部門多人協作：一鍵產生 Supabase Schema + RLS 與安全合併</h3>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-ghost btn-xs" onclick="copyText(document.getElementById('sbSql').value,'已複製 Supabase SQL')">複製 SQL</button>
-              <button class="btn btn-sm" onclick="utExportSupabaseInserts()">下載現有資料 INSERT SQL</button>
-            </div>
-          </div>
-          <div class="panel-body">
-            <div class="alert">將下方 SQL 貼進 Supabase SQL Editor 即可建立部門雲端資料庫；搭配左下角「匯出備份／匯入」即可在無網路工廠與雲端之間安全同步。</div>
-            <textarea id="sbSql" rows="12" style="width:100%;font-family:var(--font-mono);font-size:0.74rem;">${esc(sql)}</textarea>
-          </div>
-        </div>
-      `;
     } else {
       const q = dState.glossQ.trim().toLowerCase();
       const rows = GLOSSARY.filter(g => !q || (g[0] + g[1]).toLowerCase().includes(q));
@@ -2802,7 +2444,7 @@ window.importAllJson = function (e) {
         <div class="panel">
           <div class="panel-head"><h3 class="panel-title">SMT / AOI / 創控 雙語術語速查</h3></div>
           <div class="panel-body">
-            <input style="width:100%;margin-bottom:12px;" placeholder="搜尋術語（Escape、MIDAS、JPI、AMC、JHA...）" value="${esc(dState.glossQ)}" oninput="mlSearchGloss(this.value)" />
+            <input id="mlGlossInput" style="width:100%;margin-bottom:12px;" placeholder="搜尋術語（Escape、MIDAS、JPI、AMC、JHA...）" value="${esc(dState.glossQ)}" oncompositionstart="mlGlossCompStart()" oncompositionend="mlGlossCompEnd(this.value)" oninput="mlSearchGloss(this.value)" />
             <div class="table-wrap">
               <table>
                 <thead><tr><th style="width:28%;">術語</th><th>現場實務說明</th></tr></thead>
@@ -2833,7 +2475,16 @@ window.importAllJson = function (e) {
     const c = TCT.data.cases[i];
     copyText(`Subject: Gentle Follow-up: ${c.subject}\n\nDear Support Team,\n\nFollowing up on our message sent on ${c.sentAt} regarding ${c.model} (${c.subject}). Could you kindly share any update when convenient?\n\nBest regards,\n${TCT.signatureText()}`, '已複製英文禮貌催信');
   };
-  window.mlSearchGloss = (v) => { dState.glossQ = v; renderMailTab(); };
+  let glossComposing = false;
+  window.mlGlossCompStart = () => { glossComposing = true; };
+  window.mlGlossCompEnd = (v) => { glossComposing = false; window.mlSearchGloss(v); };
+  window.mlSearchGloss = (v) => {
+    dState.glossQ = v;
+    if (glossComposing) return;
+    renderMailTab();
+    const inp = document.getElementById('mlGlossInput');
+    if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
+  };
 
   // -------------------- MODULE 9: 8D REPORT & MONTHLY QBR --------------------
   window.renderReportTab = function () {
@@ -3110,7 +2761,7 @@ window.importAllJson = function (e) {
         <div class="panel">
           <div class="panel-head"><h3 class="panel-title">個人漢民簽名檔設定（每位同事各存各的瀏覽器，互不干擾）</h3></div>
           <div class="panel-body">
-            <div class="form-grid">
+            <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
               <div class="field"><label>中文姓名</label><input id="pfZh" value="${esc(p.nameZh)}" /></div>
               <div class="field"><label>英文名</label><input id="pfEn" value="${esc(p.nameEn)}" /></div>
               <div class="field"><label>公司名稱</label><input id="pfCo" value="${esc(p.company)}" /></div>
@@ -3141,47 +2792,41 @@ window.importAllJson = function (e) {
       ctx.fillStyle = '#94A3B8'; ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('請先點上方「選擇檔案」載入現場照片（100% 本機處理不上傳）', cv.width / 2, cv.height / 2);
     }
-    cv.onmousedown = (e) => {
-      if (!photoImg) return;
+    const getPos = (e) => {
       const r = cv.getBoundingClientRect();
-      sx = (e.clientX - r.left) * (cv.width / r.width);
-      sy = (e.clientY - r.top) * (cv.height / r.height);
+      const pt = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
+      return {
+        x: (pt.clientX - r.left) * (cv.width / r.width),
+        y: (pt.clientY - r.top) * (cv.height / r.height),
+      };
+    };
+    const startDraw = (e) => {
+      if (!photoImg) return;
+      if (e.cancelable) e.preventDefault();
+      const pos = getPos(e);
+      sx = pos.x; sy = pos.y;
       isDraw = true;
     };
-    cv.onmouseup = (e) => {
+    const endDraw = (e) => {
       if (!isDraw || !photoImg) return;
+      if (e.cancelable) e.preventDefault();
       isDraw = false;
-      const r = cv.getBoundingClientRect();
-      const ex = (e.clientX - r.left) * (cv.width / r.width);
-      const ey = (e.clientY - r.top) * (cv.height / r.height);
-      const x = Math.min(sx, ex), y = Math.min(sy, ey), w = Math.abs(ex - sx), h = Math.abs(ey - sy);
+      const pos = getPos(e);
+      const x = Math.min(sx, pos.x), y = Math.min(sy, pos.y), w = Math.abs(pos.x - sx), h = Math.abs(pos.y - sy);
       if (w < 4 || h < 4) return;
       if (dState.photoTool === 'blur') {
         ctx.fillStyle = '#0F172A';
         ctx.fillRect(x, y, w, h);
-      } else if (sub === 'sync') {
-      const sql = `-- 漢民 TCT 部門多人共用看板 Supabase PostgreSQL Schema + RLS\nCREATE TABLE IF NOT EXISTS tct_machines (\n  id text PRIMARY KEY, line text NOT NULL, client text NOT NULL, region text,\n  model text NOT NULL, sn text, owner text, status text, pm_due text, warranty text, note text,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_issues (\n  id text PRIMARY KEY, no int, line text, client text, model text, sn text,\n  priority text, state text, status text, open_date text, due text, close_date text,\n  owner text, symptom text, cause text, action text, log jsonb DEFAULT '[]'::jsonb,\n  updated_at timestamptz DEFAULT now()\n);\nCREATE TABLE IF NOT EXISTS tct_repair_cases (\n  id text PRIMARY KEY, no int, date text, model text, grp text, alarm text,\n  symptom text, cause text, steps jsonb DEFAULT '[]'::jsonb, parts text, tags jsonb DEFAULT '[]'::jsonb\n);\nALTER TABLE tct_machines ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_issues ENABLE ROW LEVEL SECURITY;\nALTER TABLE tct_repair_cases ENABLE ROW LEVEL SECURITY;\nCREATE POLICY "auth_all_machines" ON tct_machines FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_issues" ON tct_issues FOR ALL TO authenticated USING (true) WITH CHECK (true);\nCREATE POLICY "auth_all_cases" ON tct_repair_cases FOR ALL TO authenticated USING (true) WITH CHECK (true);`;
-      body = `
-        <div class="panel">
-          <div class="panel-head">
-            <h3 class="panel-title">部門多人協作：一鍵產生 Supabase Schema + RLS 與安全合併</h3>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-ghost btn-xs" onclick="copyText(document.getElementById('sbSql').value,'已複製 Supabase SQL')">複製 SQL</button>
-              <button class="btn btn-sm" onclick="utExportSupabaseInserts()">下載現有資料 INSERT SQL</button>
-            </div>
-          </div>
-          <div class="panel-body">
-            <div class="alert">將下方 SQL 貼進 Supabase SQL Editor 即可建立部門雲端資料庫；搭配左下角「匯出備份／匯入」即可在無網路工廠與雲端之間安全同步。</div>
-            <textarea id="sbSql" rows="12" style="width:100%;font-family:var(--font-mono);font-size:0.74rem;">${esc(sql)}</textarea>
-          </div>
-        </div>
-      `;
-    } else {
+      } else {
         ctx.strokeStyle = '#EF4444';
         ctx.lineWidth = 4;
         ctx.strokeRect(x, y, w, h);
       }
     };
+    cv.onmousedown = startDraw;
+    cv.onmouseup = endDraw;
+    cv.ontouchstart = startDraw;
+    cv.ontouchend = endDraw;
   }
 
   window.utSetSub = (s) => { dState.utilSub = s; renderUtilsTab(); };
@@ -4237,6 +3882,20 @@ window.importAllJson = function (e) {
     }
     window.renderLineBotTab();
   };
+
+  // Keyboard shortcuts: '/' focuses global search, 'Escape' closes search/sidebar
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (e.key === '/' && !inField && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const gs = document.getElementById('globalSearch');
+      if (gs) { e.preventDefault(); gs.focus(); }
+    } else if (e.key === 'Escape') {
+      const gp = document.getElementById('globalSearchPanel');
+      if (gp && !gp.classList.contains('hidden')) gp.classList.add('hidden');
+      if (typeof window.toggleSidebar === 'function') window.toggleSidebar(false);
+    }
+  });
 
   // Restore session once Supabase JS finishes loading & handle deep-links (?tab=linebot&issue=123)
   window.addEventListener('load', async () => {
