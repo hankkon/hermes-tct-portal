@@ -3448,6 +3448,7 @@ window.importAllJson = function (e) {
     editIssueId: null,
     lbFilter: 'ALL',
     lbQuery: '',
+    lbSort: 'smart',
     busy: false,
     composing: false,
   };
@@ -3659,7 +3660,25 @@ window.importAllJson = function (e) {
         .order('no', { ascending: false });
       if (error) throw error;
       if (Array.isArray(data)) {
-        window.TCT.data.issues = data.map(rowToLocal);
+        const cloudRows = data.map(rowToLocal);
+        const cloudIds = new Set(cloudRows.map(x => x.id));
+        // Preserve offline-created local tasks (web_*) and sync them to cloud safely instead of overwriting
+        const localPending = (window.TCT.data.issues || []).filter(
+          x => String(x.id || '').startsWith('web_') && !cloudIds.has(x.id)
+        );
+        if (localPending.length > 0) {
+          for (const p of localPending) {
+            await sb.from('tct_issues').upsert(localToRow(p, 'web'), { onConflict: 'id' });
+          }
+          const { data: merged } = await sb.from('tct_issues').select('*').order('no', { ascending: false });
+          if (Array.isArray(merged)) {
+            window.TCT.data.issues = merged.map(rowToLocal);
+          } else {
+            window.TCT.data.issues = [...localPending, ...cloudRows];
+          }
+        } else {
+          window.TCT.data.issues = cloudRows;
+        }
         localStorage.setItem('hermes_tct_portal_v2', JSON.stringify(window.TCT.data));
         sbState.lastSync = new Date().toLocaleTimeString('zh-TW', { hour12: false });
       }
@@ -3964,6 +3983,26 @@ window.importAllJson = function (e) {
       return true;
     });
 
+    if (sbState.lbSort === 'smart') {
+      const priRank = { '高': 0, '中': 1, '低': 2 };
+      filtered.sort((a, b) => {
+        const ac = a.state === 'Closed' ? 1 : 0;
+        const bc = b.state === 'Closed' ? 1 : 0;
+        if (ac !== bc) return ac - bc;
+        const ad = a.due ? daysUntil(a.due) : 9999;
+        const bd = b.due ? daysUntil(b.due) : 9999;
+        const aOver = ad !== null && ad < 0 ? 0 : 1;
+        const bOver = bd !== null && bd < 0 ? 0 : 1;
+        if (aOver !== bOver) return aOver - bOver;
+        const ap = priRank[a.priority] ?? 1;
+        const bp = priRank[b.priority] ?? 1;
+        if (ap !== bp) return ap - bp;
+        return (Number(b.no) || 0) - (Number(a.no) || 0);
+      });
+    } else {
+      filtered.sort((a, b) => (Number(b.no) || 0) - (Number(a.no) || 0));
+    }
+
     el.innerHTML = `
       <div class="kpi-row">
         <div class="kpi blue"><div class="kpi-lbl">LINE 建單總數</div><div class="kpi-val">${lineList.length}</div></div>
@@ -3990,7 +4029,7 @@ window.importAllJson = function (e) {
             </div>
             <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
               <strong style="color:var(--accent-text);">② 轉傳文字或截圖</strong>
-              <div style="margin-top:4px;">• 業主訊息直接轉傳或丟截圖<br/>• <strong>AI 自動看圖讀字</strong>並建單<br/>• 直接回 LINE 就自動補進同一張單</div>
+              <div style="margin-top:4px;">• 業主訊息直接轉傳或丟截圖<br/>• <strong>AI 自動看圖讀字</strong>並建單<br/>• 傳 <code>查待辦</code> 查清單、<code>結案 #單號</code> 直接結案</div>
             </div>
             <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
               <strong style="color:var(--accent-text);">③ 點連結補充＆追蹤</strong>
@@ -4000,7 +4039,7 @@ window.importAllJson = function (e) {
           <details style="margin-top:10px;font-size:0.72rem;color:var(--muted);">
             <summary style="cursor:pointer;">管理員技術資訊（Webhook / Supabase）</summary>
             <div style="margin-top:6px;line-height:1.7;">
-              Channel ID：<code>2013471661</code> ｜ Edge Function：<code>line-webhook v9 (gemini-3.5-flash-lite)</code> ｜ Supabase：<code>tct-task-portal</code>（RLS 已啟用）<br/>
+              Channel ID：<code>2013471661</code> ｜ Edge Function：<code>line-webhook v10 (gemini-3.5-flash-lite)</code> ｜ Supabase：<code>tct-task-portal</code>（RLS 已啟用）<br/>
               Webhook URL：<code>${webhookUrl}</code> <button class="btn btn-ghost btn-xs" style="margin-left:6px;" onclick="copyText('${webhookUrl}','已複製 Webhook URL')">複製</button>
             </div>
           </details>
@@ -4018,6 +4057,10 @@ window.importAllJson = function (e) {
         <div class="panel-body">
           <div class="toolbar" style="margin-bottom:12px;">
             ${[['ALL', '全部'], ['Open', '待處理'], ['Pending', '待補充'], ['Closed', '已結案']].map(([k, lbl]) => `<button class="btn ${sbState.lbFilter === k ? '' : 'btn-ghost'} btn-xs" onclick="tctLbFilter('${k}')">${lbl}</button>`).join('')}
+            <span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center;">
+              <button class="btn ${sbState.lbSort === 'smart' ? '' : 'btn-ghost'} btn-xs" onclick="tctLbSort('smart')">⚡ 智慧優先</button>
+              <button class="btn ${sbState.lbSort === 'newest' ? '' : 'btn-ghost'} btn-xs" onclick="tctLbSort('newest')">🕒 最新建單</button>
+            </span>
           </div>
           ${filtered.length === 0 ? `
             <div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;">
@@ -4028,18 +4071,25 @@ window.importAllJson = function (e) {
             const isClosed = item.state === 'Closed';
             const isFocused = String(sbState.focusIssueNo) === String(item.no);
             const priCls = item.priority === '高' ? 'tag-red' : item.priority === '低' ? 'tag-blue' : 'tag-amber';
+            const dLeft = (!isClosed && item.due) ? daysUntil(item.due) : null;
+            const dueBadge = dLeft === null ? '' : dLeft < 0
+              ? `<span class="tag tag-red">逾期 ${Math.abs(dLeft)} 天</span>`
+              : dLeft === 0 ? `<span class="tag tag-red">今天到期</span>`
+              : dLeft === 1 ? `<span class="tag tag-amber">明天到期</span>` : '';
             return `
-              <div class="panel" id="lineIssueCard_${item.no}" style="margin-bottom:10px;border-left:4px solid ${isClosed ? 'var(--green)' : item.priority === '高' ? 'var(--red)' : 'var(--amber)'};${isFocused ? 'box-shadow:0 0 0 2px var(--accent);' : ''}">
+              <div class="panel" id="lineIssueCard_${item.no}" style="margin-bottom:10px;border-left:4px solid ${isClosed ? 'var(--green)' : (dLeft !== null && dLeft < 0) || item.priority === '高' ? 'var(--red)' : 'var(--amber)'};${isFocused ? 'box-shadow:0 0 0 2px var(--accent);' : ''}">
                 <div class="panel-head" style="flex-wrap:wrap;gap:6px;">
                   <div>
                     <span class="tag ${item.line === 'SMT' ? 'tag-blue' : 'tag-green'}">${escHtml(item.line)}</span>
                     <span class="tag ${priCls}">優先：${escHtml(item.priority || '中')}</span>
                     <span class="tag ${isClosed ? 'tag-green' : /待補充|待確認/.test(item.status || '') ? 'tag-red' : 'tag-amber'}">${isClosed ? '已結案' : escHtml(item.status || '處理中')}</span>
+                    ${dueBadge}
                     <strong style="margin-left:6px;">#${item.no} ${escHtml(item.client)} ${item.model ? '· ' + escHtml(item.model) : ''}${item.serial ? ' (' + escHtml(item.serial) + ')' : ''}</strong>
                   </div>
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <span style="font-size:0.72rem;color:var(--muted);">來源：${escHtml(item.sender || item.owner || 'LINE')} ｜ ${escHtml(item.openDate)}${item.due ? ' ｜ 期限：' + escHtml(item.due) : ''}</span>
                     <button class="btn btn-xs" onclick="tctOpenLineEdit('${escHtml(item.id)}')">✏️ 補充待辦</button>
+                    <button class="btn btn-ghost btn-xs" onclick="tctCopyClientReply(${idx})">📤 複製回報</button>
                     <button class="btn btn-ghost btn-xs" onclick="issToggleState(${idx}); renderLineBotTab();">${isClosed ? '重開' : '結案'}</button>
                     <button class="btn btn-ghost btn-xs" onclick="issDel(${idx}); renderLineBotTab();">刪</button>
                   </div>
@@ -4093,6 +4143,22 @@ window.importAllJson = function (e) {
     if (typeof copyText === 'function') copyText(txt, '已複製同事邀請文案，直接貼到群組即可！');
   };
   window.tctLbFilter = (f) => { sbState.lbFilter = f; window.renderLineBotTab(); };
+  window.tctLbSort = (s) => { sbState.lbSort = s; window.renderLineBotTab(); };
+  window.tctCopyClientReply = (idx) => {
+    const it = window.TCT?.data?.issues?.[idx];
+    if (!it) return;
+    const latestLog = (it.log && it.log.length)
+      ? (typeof it.log[0] === 'string' ? it.log[0] : (it.log[0].text || it.log[0].t || ''))
+      : '';
+    const msg = [
+      `【漢民 TCT 進度回報】#${it.no} ${it.client}${it.model ? ' · ' + it.model : ''}${it.serial ? ' (' + it.serial + ')' : ''}`,
+      `狀態：${it.state === 'Closed' ? '✅ 已結案' : '🔧 ' + (it.status || '處理中')}${it.due ? ' ｜ 預計完成：' + it.due : ''}`,
+      `事項：${it.symptom}`,
+      it.action ? `對策：${it.action}` : null,
+      latestLog ? `最新紀錄：${latestLog}` : null,
+    ].filter(Boolean).join('\n');
+    if (typeof copyText === 'function') copyText(msg, '已複製業主／主管回報文案！');
+  };
   window.tctLbCompStart = () => { sbState.composing = true; };
   window.tctLbCompEnd = (val) => { sbState.composing = false; window.tctLbSearch(val); };
   window.tctLbSearch = (val) => {
