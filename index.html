@@ -2,7 +2,14 @@
 <html lang="zh-Hant" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0F17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TCT 戰情室" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%2314245F'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='900' font-size='44'%3ETCT%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%2314245F'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='900' font-size='44'%3ETCT%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E6%BC%A2%E6%B0%91TCT%E9%83%A8%E9%96%80%E6%88%B0%E6%83%85%E5%AE%A4%22%2C%22short_name%22%3A%22TCT%E6%88%B0%E6%83%85%E5%AE%A4%22%2C%22start_url%22%3A%22.%2F%3Ftab%3Dlinebot%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F17%22%2C%22theme_color%22%3A%22%2314245F%22%7D" />
   <title>漢民科技 TCT 部門實戰工作平台 v2.0｜SMT × 創控</title>
   <style>
 /* ============================================================
@@ -3081,6 +3088,8 @@ window.importAllJson = function (e) {
     lbSort: 'smart',
     busy: false,
     composing: false,
+    aiParsing: false,
+    aiStatus: '',
   };
 
   function twToday(offsetDays) {
@@ -3321,13 +3330,96 @@ window.importAllJson = function (e) {
     }
   }
 
+  function machineRowToLocal(r) {
+    return {
+      id: r.id, line: r.line || 'SMT', client: r.client || '', region: r.region || '',
+      model: r.model || '', sn: r.sn || '', owner: r.owner || '',
+      status: r.status || '正常運作中', pmDue: r.pm_due || '',
+      warranty: r.warranty || 'N/A', note: r.note || '',
+    };
+  }
+
+  function machineLocalToRow(m) {
+    return {
+      id: m.id, line: m.line || 'SMT', client: m.client || '', region: m.region || '',
+      model: m.model || '', sn: m.sn || '', owner: m.owner || '',
+      status: m.status || '正常運作中', pm_due: m.pmDue || '',
+      warranty: m.warranty || 'N/A', note: m.note || '',
+    };
+  }
+
+  function caseRowToLocal(r) {
+    return {
+      id: r.id, no: r.no, date: r.date || '', model: r.model || '',
+      group: r.grp || '', alarm: r.alarm || '', symptom: r.symptom || '',
+      cause: r.cause || '', steps: Array.isArray(r.steps) ? r.steps : [],
+      parts: r.parts || '', tags: Array.isArray(r.tags) ? r.tags : [],
+      timeSpent: '', status: 'solved',
+    };
+  }
+
+  function caseLocalToRow(c) {
+    return {
+      id: c.id, no: Number(c.no) || null, date: c.date || '', model: c.model || '',
+      grp: c.group || '', alarm: c.alarm || '', symptom: c.symptom || '',
+      cause: c.cause || '', steps: Array.isArray(c.steps) ? c.steps : [],
+      parts: c.parts || '', tags: Array.isArray(c.tags) ? c.tags : [],
+    };
+  }
+
+  async function pullMachines() {
+    const sb = initClient();
+    if (!sb || !sbState.user) return;
+    try {
+      const { data, error } = await sb.from('tct_machines').select('*').order('id', { ascending: true });
+      if (error) return;
+      if (Array.isArray(data) && data.length > 0) {
+        window.TCT.data.machines = data.map(machineRowToLocal);
+        localStorage.setItem('hermes_tct_portal_v2', JSON.stringify(window.TCT.data));
+      } else if (Array.isArray(data) && data.length === 0 && (window.TCT.data.machines || []).length > 0) {
+        await sb.from('tct_machines').upsert(window.TCT.data.machines.map(machineLocalToRow), { onConflict: 'id' });
+      }
+      const fl = document.getElementById('view-fleet');
+      if (fl && !fl.classList.contains('hidden')) window.renderFleetTab();
+      if (typeof updateAllBadges === 'function') updateAllBadges();
+    } catch {}
+  }
+
+  async function pullRepairCases() {
+    const sb = initClient();
+    if (!sb || !sbState.user) return;
+    try {
+      const { data, error } = await sb.from('tct_repair_cases').select('*').order('no', { ascending: false });
+      if (error) return;
+      if (Array.isArray(data) && data.length > 0) {
+        window.TCT.data.repairCases = data.map(caseRowToLocal);
+        localStorage.setItem('hermes_tct_portal_v2', JSON.stringify(window.TCT.data));
+      } else if (Array.isArray(data) && data.length === 0 && (window.TCT.data.repairCases || []).length > 0) {
+        await sb.from('tct_repair_cases').upsert(window.TCT.data.repairCases.map(caseLocalToRow), { onConflict: 'id' });
+      }
+      const kb = document.getElementById('view-kb');
+      if (kb && !kb.classList.contains('hidden')) window.renderKbTab();
+      if (typeof updateAllBadges === 'function') updateAllBadges();
+    } catch {}
+  }
+
+  async function pullAllTeamData() {
+    await Promise.all([pullIssues(), pullMachines(), pullRepairCases()]);
+  }
+
   function subscribeRealtime() {
     const sb = initClient();
     if (!sb || !sbState.user || sbState.channel) return;
     sbState.channel = sb
-      .channel('tct_issues_live')
+      .channel('tct_team_live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tct_issues' }, () => {
         pullIssues();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tct_machines' }, () => {
+        pullMachines();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tct_repair_cases' }, () => {
+        pullRepairCases();
       })
       .subscribe();
   }
@@ -3376,7 +3468,7 @@ window.importAllJson = function (e) {
       <div class="panel" style="margin-bottom:14px;border-left:4px solid ${loggedIn ? 'var(--green)' : 'var(--accent)'};">
         <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
           <div>
-            <strong>${loggedIn ? '🟢 雲端即時同步中' : '⚪ 本機離線模式（登入後全員即時同步）'}</strong>
+            <strong>${loggedIn ? '🟢 全員雲端同步中（任務 / 機台 / 經驗庫）' : '⚪ 本機離線模式（登入後全員即時同步）'}</strong>
             ${loggedIn ? `<span style="font-size:0.74rem;color:var(--muted);margin-left:8px;">${escHtml(sbState.user.email)}${sbState.lastSync ? ' ｜ 上次同步 ' + escHtml(sbState.lastSync) : ''}</span>` : ''}
           </div>
           <div class="tct-auth-inputs" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -3396,16 +3488,22 @@ window.importAllJson = function (e) {
 
       <div class="panel" style="margin-bottom:14px;border-left:4px solid var(--accent);">
         <div class="panel-head" style="flex-wrap:wrap;gap:6px;">
-          <h3 class="panel-title">📋 快速貼上 LINE 業主訊息 → 自動解析建單</h3>
+          <h3 class="panel-title">📋 快速貼上 LINE 業主文字／截圖（支援 Ctrl+V 貼圖）→ 自動建單</h3>
           <span style="font-size:0.72rem;color:var(--muted);">或直接轉傳給 LINE 小秘書 <strong>@746mlifi</strong> 自動入表</span>
         </div>
         <div class="panel-body">
-          <textarea class="tct-line-paste-input" rows="3" style="width:100%;padding:10px;font-size:0.8rem;" placeholder="直接貼上業主 LINE 訊息，例如：&#10;旺矽MPI竹北 MY700 序號21908 禮拜三前要安排年度校正，急件">${escHtml(sbState.pasteText)}</textarea>
+          <textarea class="tct-line-paste-input" rows="3" onpaste="tctHandleImagePaste(event)" style="width:100%;padding:10px;font-size:0.8rem;" placeholder="直接貼上業主 LINE 文字，或按 Ctrl+V / Cmd+V 直接貼上截圖！&#10;例：旺矽MPI竹北 MY700 序號21908 禮拜三前要安排年度校正，急件">${escHtml(sbState.pasteText)}</textarea>
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button class="btn btn-sm" onclick="tctParseLinePaste()">✨ 自動解析預覽</button>
+            <button class="btn btn-ghost btn-sm" onclick="tctAiParseText()" ${sbState.aiParsing ? 'disabled' : ''}>🤖 AI 語意解析</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+              📸 選截圖 AI 讀圖
+              <input type="file" accept="image/*" style="display:none;" onchange="tctHandleImageFile(this)" />
+            </label>
             <button class="btn btn-ghost btn-sm" onclick="tctQuickSubmitLinePaste()">🚀 解析並直接寫入看板</button>
             <button class="btn btn-ghost btn-xs" onclick="tctClearLinePaste()">清空</button>
           </div>
+          ${sbState.aiStatus ? `<div style="margin-top:8px;font-size:0.76rem;color:var(--accent-text);">${escHtml(sbState.aiStatus)}</div>` : ''}
           ${d ? `
             <div class="tct-line-draft-box" style="margin-top:12px;padding:12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-2);">
               <div style="font-size:0.74rem;color:var(--accent-text);margin-bottom:8px;"><strong>已解析欄位（可微調後確認寫入）：</strong></div>
@@ -3441,8 +3539,8 @@ window.importAllJson = function (e) {
     sbState.user = data.user;
     sbState.authMsg = '';
     subscribeRealtime();
-    await pullIssues();
-    showToast('已登入並同步雲端看板');
+    await pullAllTeamData();
+    showToast('已登入並同步全站雲端資料');
   };
 
   window.tctCloudSignup = async () => {
@@ -3457,7 +3555,7 @@ window.importAllJson = function (e) {
       sbState.user = data.user;
       sbState.authMsg = '';
       subscribeRealtime();
-      await pullIssues();
+      await pullAllTeamData();
       showToast('註冊成功，已登入雲端看板');
     } else {
       sbState.authMsg = '註冊信已寄出，請至信箱點擊驗證連結後再登入。';
@@ -3476,8 +3574,113 @@ window.importAllJson = function (e) {
   };
 
   window.tctCloudSyncNow = async () => {
-    await pullIssues();
-    showToast('已完成雲端同步');
+    await pullAllTeamData();
+    showToast('已完成全站雲端同步（任務／機台／經驗庫）');
+  };
+
+  async function compressImageToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('讀取圖片失敗'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('圖片格式不支援'));
+        img.onload = () => {
+          const maxDim = 1600;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = cv.toDataURL('image/jpeg', 0.85);
+          resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function invokeAiParse(payload) {
+    const sb = initClient();
+    if (!sb || !sbState.user) {
+      sbState.aiStatus = '⚠️ 請先在上方登入同事帳號，即可啟用 AI 截圖讀圖與語意解析！';
+      rerenderActiveBridge();
+      return;
+    }
+    sbState.aiParsing = true;
+    sbState.aiStatus = payload.imageBase64 ? '🤖 AI 正在辨識截圖文字與欄位，請稍候...' : '🤖 AI 正在語意拆解任務欄位...';
+    rerenderActiveBridge();
+    try {
+      const { data, error } = await sb.functions.invoke('parse-task', { body: payload });
+      if (error || !data?.ok || !data?.parsed) {
+        throw new Error(error?.message || data?.error || 'AI 解析失敗');
+      }
+      const p = data.parsed;
+      sbState.pasteText = p.rawMessage || sbState.pasteText;
+      sbState.pasteDraft = {
+        line: p.line || 'SMT',
+        client: p.client || '待確認業主',
+        model: p.model || '',
+        serial: p.serial || '',
+        priority: p.priority || '中',
+        due: p.due || '',
+        owner: (window.TCT?.data?.profile?.nameZh) || (sbState.user?.email?.split('@')[0]) || '待指派',
+        symptom: p.symptom || '',
+        action: p.action || '網頁 AI 讀圖建單，待工程師確認',
+        rawMessage: p.rawMessage || p.symptom || '',
+      };
+      sbState.aiStatus = '✅ AI 辨識完成！請確認下方預填欄位後按「確認寫入看板」。';
+    } catch (err) {
+      sbState.aiStatus = '⚠️ ' + (err.message || err);
+    } finally {
+      sbState.aiParsing = false;
+      rerenderActiveBridge();
+    }
+  }
+
+  window.tctHandleImagePaste = async (e) => {
+    const items = e?.clipboardData?.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        e.preventDefault();
+        const file = it.getAsFile();
+        if (!file) return;
+        try {
+          const { base64, mimeType } = await compressImageToBase64(file);
+          await invokeAiParse({ imageBase64: base64, mimeType });
+        } catch (err) {
+          sbState.aiStatus = '⚠️ ' + (err.message || err);
+          rerenderActiveBridge();
+        }
+        return;
+      }
+    }
+  };
+
+  window.tctHandleImageFile = async (inputEl) => {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+    inputEl.value = '';
+    try {
+      const { base64, mimeType } = await compressImageToBase64(file);
+      await invokeAiParse({ imageBase64: base64, mimeType });
+    } catch (err) {
+      sbState.aiStatus = '⚠️ ' + (err.message || err);
+      rerenderActiveBridge();
+    }
+  };
+
+  window.tctAiParseText = async () => {
+    const txt = (qActive('.tct-line-paste-input')?.value || '').trim();
+    if (!txt) return showToast('請先貼上業主 LINE 文字');
+    sbState.pasteText = txt;
+    await invokeAiParse({ text: txt });
   };
 
   window.tctParseLinePaste = () => {
@@ -3648,6 +3851,7 @@ window.importAllJson = function (e) {
           <h3 class="panel-title">🤝 同事 30 秒上手指南</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-sm" onclick="tctCopyInvite()">📋 複製邀請文案給同事</button>
+            <button class="btn btn-ghost btn-sm" onclick="tctCopyWeeklyReport()">📊 複製本週部門週報</button>
             <button class="btn btn-ghost btn-xs" onclick="copyText('@746mlifi','已複製 LINE ID @746mlifi')">複製 @746mlifi</button>
           </div>
         </div>
@@ -3772,6 +3976,29 @@ window.importAllJson = function (e) {
     const txt = window._tctInviteMsg || 'https://hankkon.github.io/hermes-tct-portal/?tab=linebot';
     if (typeof copyText === 'function') copyText(txt, '已複製同事邀請文案，直接貼到群組即可！');
   };
+  window.tctCopyWeeklyReport = () => {
+    const issues = window.TCT?.data?.issues || [];
+    const machines = window.TCT?.data?.machines || [];
+    const today = twToday(0);
+    const weekAgo = twToday(-7);
+    const open = issues.filter(x => x.state !== 'Closed');
+    const overdue = open.filter(x => x.due && daysUntil(x.due) !== null && daysUntil(x.due) < 0);
+    const highPri = open.filter(x => x.priority === '高');
+    const closedThisWeek = issues.filter(x => x.state === 'Closed' && (x.closeDate || '') >= weekAgo);
+    const abnormalMach = machines.filter(m => m.status && m.status !== '正常運作中');
+    const lines = [
+      `【漢民 TCT 部門週報摘要｜${today}】`,
+      `📊 總覽：進行中 ${open.length} 件（逾期 ${overdue.length} / 高優先 ${highPri.length}）｜近 7 日結案 ${closedThisWeek.length} 件｜機台異常 ${abnormalMach.length}/${machines.length} 台`,
+      '',
+      '🔥 進行中重點案件：',
+      ...(open.length ? open.slice(0, 8).map(x => `• #${x.no} [${x.line}/${x.priority}] ${x.client}${x.model ? '·' + x.model : ''}${x.due ? ' (限 ' + x.due + ')' : ''}：${x.symptom}`) : ['• 目前無未結案事項']),
+      ...(closedThisWeek.length ? ['', '✅ 近 7 日已結案：', ...closedThisWeek.slice(0, 8).map(x => `• #${x.no} ${x.client}${x.model ? '·' + x.model : ''}：${x.symptom}`)] : []),
+      ...(abnormalMach.length ? ['', '⚠️ 機台非正常狀態：', ...abnormalMach.map(m => `• ${m.client} ${m.model}（${m.status}）`)] : []),
+      '',
+      '👉 戰情室：https://hankkon.github.io/hermes-tct-portal/?tab=linebot',
+    ];
+    if (typeof copyText === 'function') copyText(lines.join('\n'), '已複製本週部門週報，可直接貼到主管／部門群組！');
+  };
   window.tctLbFilter = (f) => { sbState.lbFilter = f; window.renderLineBotTab(); };
   window.tctLbSort = (s) => { sbState.lbSort = s; window.renderLineBotTab(); };
   window.tctCopyClientReply = (idx) => {
@@ -3883,13 +4110,62 @@ window.importAllJson = function (e) {
     window.renderLineBotTab();
   };
 
+  // Wrap fleet & kb mutations for Supabase cloud sync
+  const origFleetSaveNew = window.fleetSaveNew;
+  if (typeof origFleetSaveNew === 'function') {
+    window.fleetSaveNew = async function () {
+      const before = window.TCT.data.machines[0]?.id;
+      origFleetSaveNew();
+      const created = window.TCT.data.machines[0];
+      const sb = initClient();
+      if (sb && sbState.user && created && created.id !== before) {
+        await sb.from('tct_machines').upsert(machineLocalToRow(created), { onConflict: 'id' });
+      }
+    };
+  }
+  const origFleetUpdStatus = window.fleetUpdStatus;
+  if (typeof origFleetUpdStatus === 'function') {
+    window.fleetUpdStatus = async function (idx, v) {
+      origFleetUpdStatus(idx, v);
+      const m = window.TCT.data.machines[idx];
+      const sb = initClient();
+      if (sb && sbState.user && m) {
+        await sb.from('tct_machines').upsert(machineLocalToRow(m), { onConflict: 'id' });
+      }
+    };
+  }
+  const origFleetDel = window.fleetDel;
+  if (typeof origFleetDel === 'function') {
+    window.fleetDel = async function (idx) {
+      const id = window.TCT.data.machines[idx]?.id;
+      origFleetDel(idx);
+      const still = window.TCT.data.machines.some(x => x.id === id);
+      const sb = initClient();
+      if (sb && sbState.user && id && !still) {
+        await sb.from('tct_machines').delete().eq('id', id);
+      }
+    };
+  }
+  const origKbSaveNew = window.kbSaveNew;
+  if (typeof origKbSaveNew === 'function') {
+    window.kbSaveNew = async function () {
+      const before = window.TCT.data.repairCases[0]?.id;
+      origKbSaveNew();
+      const created = window.TCT.data.repairCases[0];
+      const sb = initClient();
+      if (sb && sbState.user && created && created.id !== before) {
+        await sb.from('tct_repair_cases').upsert(caseLocalToRow(created), { onConflict: 'id' });
+      }
+    };
+  }
+
   // Keyboard shortcuts: '/' focuses global search, 'Escape' closes search/sidebar
   document.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
     if (e.key === '/' && !inField && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const gs = document.getElementById('globalSearch');
-      if (gs) { e.preventDefault(); gs.focus(); }
+      if (gs) { e.preventDefault(); gs.focus(); gs.select(); }
     } else if (e.key === 'Escape') {
       const gp = document.getElementById('globalSearchPanel');
       if (gp && !gp.classList.contains('hidden')) gp.classList.add('hidden');
@@ -3913,7 +4189,7 @@ window.importAllJson = function (e) {
       if (data?.session?.user) {
         sbState.user = data.session.user;
         subscribeRealtime();
-        await pullIssues();
+        await pullAllTeamData();
       }
     } catch {}
   });
