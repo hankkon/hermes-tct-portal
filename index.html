@@ -1559,10 +1559,12 @@ window.importAllJson = function (e) {
           <div class="toolbar">
             <span style="font-size:0.74rem;color:var(--muted);font-weight:700;">產品線：</span>
             ${['ALL', 'SMT', '創控'].map(l => `<button class="btn ${fState.lineFilter === l ? '' : 'btn-ghost'} btn-xs" onclick="fleetSetLine('${l}')">${l === 'ALL' ? '全部' : l}</button>`).join('')}
-            <span style="font-size:0.74rem;color:var(--muted);font-weight:700;margin-left:10px;">順路廠區：</span>
-            <select style="width:auto;" onchange="fleetSetRegion(this.value)">
-              ${regions.map(r => `<option value="${esc(r)}" ${fState.regionFilter === r ? 'selected' : ''}>${r === 'ALL' ? '全部地區' : esc(r)}</option>`).join('')}
-            </select>
+            <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
+              <span style="font-size:0.74rem;color:var(--muted);font-weight:700;">順路廠區：</span>
+              <select style="width:auto;" onchange="fleetSetRegion(this.value)">
+                ${regions.map(r => `<option value="${esc(r)}" ${fState.regionFilter === r ? 'selected' : ''}>${r === 'ALL' ? '全部地區' : esc(r)}</option>`).join('')}
+              </select>
+            </span>
           </div>
 
           <div class="table-wrap">
@@ -3446,6 +3448,8 @@ window.importAllJson = function (e) {
     editIssueId: null,
     lbFilter: 'ALL',
     lbQuery: '',
+    busy: false,
+    composing: false,
   };
 
   function twToday(offsetDays) {
@@ -3562,7 +3566,14 @@ window.importAllJson = function (e) {
 
     let due = resolveChineseDate(t);
 
-    const compact = t.split(/\r?\n/).map(s => s.trim()).filter(Boolean).join(' / ');
+    const cleanedLines = t
+      .split(/\r?\n/)
+      .map(s => s.trim()
+        .replace(/^(?:20\d{2}[/-]\d{1,2}[/-]\d{1,2}\s*(?:\([一二三四五六日]\))?)$/, '')
+        .replace(/^(?:上午|下午)?\s*\d{1,2}:\d{2}\s+/, '')
+      )
+      .filter(Boolean);
+    const compact = (cleanedLines.length ? cleanedLines : [t]).join(' / ');
     const symptom = compact.length > 140 ? compact.slice(0, 137) + '...' : compact;
 
     return {
@@ -3840,38 +3851,44 @@ window.importAllJson = function (e) {
   };
 
   async function commitIssueItem(draft) {
-    const nextNo = (window.TCT.data.issues || []).reduce((m, x) => Math.max(m, Number(x.no) || 0), 0) + 1;
-    const item = {
-      id: 'web_' + Date.now(),
-      no: nextNo,
-      line: draft.line,
-      client: draft.client,
-      model: draft.model,
-      serial: draft.serial || '',
-      priority: draft.priority || '中',
-      state: 'Open',
-      status: '追蹤中',
-      openDate: twToday(0),
-      due: draft.due || '',
-      closeDate: '',
-      owner: draft.owner || window.TCT.data.profile.nameZh || '待指派',
-      symptom: draft.symptom,
-      cause: '',
-      action: draft.action || '網頁貼上建單，待工程師確認',
-      remark: '',
-      source: 'web',
-      rawMessage: draft.rawMessage || draft.symptom,
-      log: [{ date: twToday(0), text: `[貼上建單・${draft.owner || '同事'}] ${draft.rawMessage || draft.symptom}` }],
-    };
-    window.TCT.data.issues.unshift(item);
-    window.TCT.save('已自動解析並新增任務');
-    sbState.pasteDraft = null;
-    sbState.pasteText = '';
-    if (sbState.user) {
-      const saved = await pushUpsert(item, 'web');
-      if (saved) await pullIssues();
+    if (sbState.busy) return;
+    sbState.busy = true;
+    try {
+      const nextNo = (window.TCT.data.issues || []).reduce((m, x) => Math.max(m, Number(x.no) || 0), 0) + 1;
+      const item = {
+        id: 'web_' + Date.now(),
+        no: nextNo,
+        line: draft.line,
+        client: draft.client,
+        model: draft.model,
+        serial: draft.serial || '',
+        priority: draft.priority || '中',
+        state: 'Open',
+        status: '追蹤中',
+        openDate: twToday(0),
+        due: draft.due || '',
+        closeDate: '',
+        owner: draft.owner || window.TCT.data.profile.nameZh || '待指派',
+        symptom: draft.symptom,
+        cause: '',
+        action: draft.action || '網頁貼上建單，待工程師確認',
+        remark: '',
+        source: 'web',
+        rawMessage: draft.rawMessage || draft.symptom,
+        log: [{ date: twToday(0), text: `[貼上建單・${draft.owner || '同事'}] ${draft.rawMessage || draft.symptom}` }],
+      };
+      window.TCT.data.issues.unshift(item);
+      window.TCT.save('已自動解析並新增任務');
+      sbState.pasteDraft = null;
+      sbState.pasteText = '';
+      if (sbState.user) {
+        const saved = await pushUpsert(item, 'web');
+        if (saved) await pullIssues();
+      }
+      rerenderActiveBridge();
+    } finally {
+      sbState.busy = false;
     }
-    rerenderActiveBridge();
   }
 
   window.tctConfirmLineDraft = async () => {
@@ -3983,7 +4000,7 @@ window.importAllJson = function (e) {
           <details style="margin-top:10px;font-size:0.72rem;color:var(--muted);">
             <summary style="cursor:pointer;">管理員技術資訊（Webhook / Supabase）</summary>
             <div style="margin-top:6px;line-height:1.7;">
-              Channel ID：<code>2013471661</code> ｜ Edge Function：<code>line-webhook v8 (gemini-3.5-flash-lite)</code> ｜ Supabase：<code>tct-task-portal</code>（RLS 已啟用）<br/>
+              Channel ID：<code>2013471661</code> ｜ Edge Function：<code>line-webhook v9 (gemini-3.5-flash-lite)</code> ｜ Supabase：<code>tct-task-portal</code>（RLS 已啟用）<br/>
               Webhook URL：<code>${webhookUrl}</code> <button class="btn btn-ghost btn-xs" style="margin-left:6px;" onclick="copyText('${webhookUrl}','已複製 Webhook URL')">複製</button>
             </div>
           </details>
@@ -3994,7 +4011,7 @@ window.importAllJson = function (e) {
         <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
           <h3 class="panel-title">📥 來自 LINE Bot 的任務清單（${filtered.length}）</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input id="lbSearchInput" value="${escHtml(sbState.lbQuery)}" placeholder="搜尋業主 / 內容 / 負責人..." oninput="tctLbSearch(this.value)" style="padding:5px 10px;font-size:0.74rem;width:210px;" />
+            <input id="lbSearchInput" value="${escHtml(sbState.lbQuery)}" placeholder="搜尋業主 / 內容 / 負責人..." oncompositionstart="tctLbCompStart()" oncompositionend="tctLbCompEnd(this.value)" oninput="tctLbSearch(this.value)" style="padding:5px 10px;font-size:0.74rem;width:210px;" />
             <button class="btn btn-ghost btn-xs" onclick="switchTab('issues')">完整異常看板 →</button>
           </div>
         </div>
@@ -4076,7 +4093,15 @@ window.importAllJson = function (e) {
     if (typeof copyText === 'function') copyText(txt, '已複製同事邀請文案，直接貼到群組即可！');
   };
   window.tctLbFilter = (f) => { sbState.lbFilter = f; window.renderLineBotTab(); };
-  window.tctLbSearch = (val) => { sbState.lbQuery = val; window.renderLineBotTab(); const inp = document.getElementById('lbSearchInput'); if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); } };
+  window.tctLbCompStart = () => { sbState.composing = true; };
+  window.tctLbCompEnd = (val) => { sbState.composing = false; window.tctLbSearch(val); };
+  window.tctLbSearch = (val) => {
+    sbState.lbQuery = val;
+    if (sbState.composing) return;
+    window.renderLineBotTab();
+    const inp = document.getElementById('lbSearchInput');
+    if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+  };
   window.tctLbAddLog = async (idx) => {
     const inp = document.getElementById('lbLog_' + idx);
     const txt = (inp ? inp.value : '').trim();
