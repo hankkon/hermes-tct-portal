@@ -429,8 +429,30 @@ tr.row-amber { background: var(--amber-bg) !important; }
   .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform 0.18s; }
   .sidebar.open { transform: translateX(0); }
   .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 35; }
-  .content { padding: 16px 14px 56px; }
+  .content { padding: 14px 12px 56px; }
   .quick-search { width: 100%; }
+}
+
+/* Dark/Light unified input styling & mobile ergonomics (Round 1 polish) */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+.badge { white-space: nowrap; flex-shrink: 0; }
+table select { min-width: 78px; white-space: nowrap; }
+@media (max-width: 768px) {
+  .topbar { padding: 10px 12px !important; gap: 8px !important; }
+  .topbar h1, #pageTitle { font-size: 1rem !important; line-height: 1.25 !important; }
+  #pageSub { font-size: 0.7rem !important; }
+  .kpi-row { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; margin-bottom: 10px !important; }
+  .kpi { padding: 10px 12px !important; }
+  .kpi-val { font-size: 1.25rem !important; }
+  .kpi-lbl { font-size: 0.68rem !important; }
+  .toolbar { gap: 6px !important; }
+  .tct-auth-inputs { width: 100% !important; }
+  .tct-auth-inputs input { flex: 1 1 130px !important; width: auto !important; min-width: 0 !important; }
 }
 
 @media print {
@@ -1254,7 +1276,11 @@ window.importAllJson = function (e) {
                   </div>
                   ${(item.log && item.log.length) ? `
                     <div style="margin-top:10px;padding-left:12px;border-left:2px solid var(--border-strong);font-size:0.74rem;">
-                      ${item.log.map(l => `<div style="margin-bottom:4px;"><strong style="color:var(--accent-text);">${esc(l.date || '')}</strong> ${esc(typeof l === 'string' ? l : (l.text || l.note || JSON.stringify(l)))}</div>`).join('')}
+                      ${item.log.map(l => {
+                        const d = typeof l === 'string' ? '' : (l.date || l.d || '');
+                        const txt = typeof l === 'string' ? l : (l.text || l.t || l.note || '');
+                        return `<div style="margin-bottom:4px;"><strong style="color:var(--accent-text);">${esc(d)}</strong> ${esc(txt)}</div>`;
+                      }).join('')}
                     </div>
                   ` : ''}
                   <div style="margin-top:10px;display:flex;gap:8px;">
@@ -3433,6 +3459,65 @@ window.importAllJson = function (e) {
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function resolveChineseDate(t) {
+    const isoMatch = t.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (isoMatch) return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+    const mdMatch = t.match(/(^|[^\d])(\d{1,2})\/(\d{1,2})(?!\d)/);
+    if (mdMatch) return `${twToday(0).slice(0, 4)}-${mdMatch[2].padStart(2, '0')}-${mdMatch[3].padStart(2, '0')}`;
+    const mdZhMatch = t.match(/(\d{1,2})月(\d{1,2})[日號]/);
+    if (mdZhMatch) return `${twToday(0).slice(0, 4)}-${mdZhMatch[1].padStart(2, '0')}-${mdZhMatch[2].padStart(2, '0')}`;
+    if (/今天|今日|當天/.test(t)) return twToday(0);
+    if (/明天|明日/.test(t)) return twToday(1);
+    if (/後天/.test(t)) return twToday(2);
+    const wdMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '日': 0, '天': 0 };
+    const wdMatch = t.match(/(下週|下禮拜|下周|這週|本週|這禮拜|週|周|禮拜)([一二三四五六日天])/);
+    if (wdMatch) {
+      const targetDow = wdMap[wdMatch[2]];
+      const isNextWeek = /下/.test(wdMatch[1]);
+      const nowTw = new Date(Date.now() + 8 * 3600 * 1000);
+      const curDow = nowTw.getUTCDay();
+      let diff = (targetDow - curDow + 7) % 7;
+      if (diff === 0) diff = 7;
+      if (isNextWeek) {
+        const daysToNextMon = ((1 - curDow + 7) % 7) || 7;
+        const offsetFromMon = targetDow === 0 ? 6 : targetDow - 1;
+        diff = daysToNextMon + offsetFromMon;
+      }
+      return twToday(diff);
+    }
+    if (/這週|本週/.test(t)) return twToday(3);
+    return '';
+  }
+
+  function friendlyAuthErr(msg) {
+    const m = String(msg || '');
+    if (/Invalid login credentials/i.test(m)) return 'Email 或密碼錯誤，請再確認一次';
+    if (/Email not confirmed/i.test(m)) return '此 Email 尚未驗證，請先到信箱點擊驗證連結';
+    if (/User already registered/i.test(m)) return '這個 Email 已經註冊過了，請直接點「登入」';
+    if (/Password should be at least/i.test(m)) return '密碼至少需要 6 碼';
+    return m;
+  }
+
+  function getActiveView() {
+    const lb = document.getElementById('view-linebot');
+    if (lb && !lb.classList.contains('hidden')) return lb;
+    const iss = document.getElementById('view-issues');
+    if (iss && !iss.classList.contains('hidden')) return iss;
+    return lb || iss || document;
+  }
+
+  function qActive(sel) {
+    return getActiveView().querySelector(sel);
+  }
+
+  function rerenderActiveBridge() {
+    const iss = document.getElementById('view-issues');
+    if (iss && !iss.classList.contains('hidden')) window.renderIssuesTab();
+    const lb = document.getElementById('view-linebot');
+    if (lb && !lb.classList.contains('hidden')) window.renderLineBotTab();
+    updateLineBotBadge();
+  }
+
   function parseLineTask(raw) {
     const t = String(raw || '').trim();
     const clientPatterns = [
@@ -3475,17 +3560,7 @@ window.importAllJson = function (e) {
     if (/緊急|急件|停機|down機|DOWN|馬上|立刻|ASAP|今天內|優先|高風險/i.test(t)) priority = '高';
     else if (/不急|有空|順便|下個月|低優先/i.test(t)) priority = '低';
 
-    let due = '';
-    const isoMatch = t.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
-    const mdMatch = t.match(/(^|[^\d])(\d{1,2})\/(\d{1,2})(?!\d)/);
-    const mdZhMatch = t.match(/(\d{1,2})月(\d{1,2})[日號]/);
-    if (isoMatch) due = `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
-    else if (mdMatch) due = `${twToday(0).slice(0, 4)}-${mdMatch[2].padStart(2, '0')}-${mdMatch[3].padStart(2, '0')}`;
-    else if (mdZhMatch) due = `${twToday(0).slice(0, 4)}-${mdZhMatch[1].padStart(2, '0')}-${mdZhMatch[2].padStart(2, '0')}`;
-    else if (/今天|今日|當天/.test(t)) due = twToday(0);
-    else if (/明天|明日/.test(t)) due = twToday(1);
-    else if (/後天/.test(t)) due = twToday(2);
-    else if (/這週|本週|禮拜五|週五/.test(t)) due = twToday(3);
+    let due = resolveChineseDate(t);
 
     const compact = t.split(/\r?\n/).map(s => s.trim()).filter(Boolean).join(' / ');
     const symptom = compact.length > 140 ? compact.slice(0, 137) + '...' : compact;
@@ -3582,11 +3657,7 @@ window.importAllJson = function (e) {
       sbState.authMsg = '同步失敗：' + (err.message || err);
     } finally {
       sbState.syncing = false;
-      const view = document.getElementById('view-issues');
-      if (view && view.classList.contains('active')) window.renderIssuesTab();
-      const lbView = document.getElementById('view-linebot');
-      if (lbView && lbView.classList.contains('active')) window.renderLineBotTab();
-      updateLineBotBadge();
+      rerenderActiveBridge();
     }
   }
 
@@ -3633,20 +3704,28 @@ window.importAllJson = function (e) {
   function buildBridgeHtml() {
     const loggedIn = !!sbState.user;
     const d = sbState.pasteDraft;
+    const pendingFocusBanner = (!loggedIn && sbState.focusIssueNo) ? `
+      <div class="panel" style="margin-bottom:12px;border-left:4px solid var(--accent);background:var(--accent-soft);">
+        <div class="panel-body" style="padding:10px 14px;font-size:0.8rem;">
+          <strong>🔗 正在開啟 LINE 任務 #${escHtml(sbState.focusIssueNo)}</strong> — 請先在下方登入同事帳號，登入後會<strong>自動滑到 #${escHtml(sbState.focusIssueNo)} 並展開預填好的待辦表單</strong>！
+        </div>
+      </div>
+    ` : '';
     return `
+      ${pendingFocusBanner}
       <div class="panel" style="margin-bottom:14px;border-left:4px solid ${loggedIn ? 'var(--green)' : 'var(--accent)'};">
         <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
           <div>
             <strong>${loggedIn ? '🟢 雲端即時同步中' : '⚪ 本機離線模式（登入後全員即時同步）'}</strong>
             ${loggedIn ? `<span style="font-size:0.74rem;color:var(--muted);margin-left:8px;">${escHtml(sbState.user.email)}${sbState.lastSync ? ' ｜ 上次同步 ' + escHtml(sbState.lastSync) : ''}</span>` : ''}
           </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="tct-auth-inputs" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             ${loggedIn ? `
               <button class="btn btn-ghost btn-xs" onclick="tctCloudSyncNow()">🔄 立即同步</button>
               <button class="btn btn-ghost btn-xs" onclick="tctCloudLogout()">登出</button>
             ` : `
-              <input id="tctAuthEmail" type="email" placeholder="同事 Email" style="padding:5px 8px;font-size:0.74rem;width:185px;" />
-              <input id="tctAuthPwd" type="password" placeholder="密碼" style="padding:5px 8px;font-size:0.74rem;width:130px;" />
+              <input class="tct-auth-email" type="email" placeholder="同事 Email" style="padding:5px 8px;font-size:0.74rem;width:185px;" />
+              <input class="tct-auth-pwd" type="password" placeholder="密碼" onkeydown="if(event.key==='Enter')tctCloudLogin()" style="padding:5px 8px;font-size:0.74rem;width:130px;" />
               <button class="btn btn-xs" onclick="tctCloudLogin()">登入</button>
               <button class="btn btn-ghost btn-xs" onclick="tctCloudSignup()">註冊</button>
             `}
@@ -3656,30 +3735,30 @@ window.importAllJson = function (e) {
       </div>
 
       <div class="panel" style="margin-bottom:14px;border-left:4px solid var(--accent);">
-        <div class="panel-head">
+        <div class="panel-head" style="flex-wrap:wrap;gap:6px;">
           <h3 class="panel-title">📋 快速貼上 LINE 業主訊息 → 自動解析建單</h3>
           <span style="font-size:0.72rem;color:var(--muted);">或直接轉傳給 LINE 小秘書 <strong>@746mlifi</strong> 自動入表</span>
         </div>
         <div class="panel-body">
-          <textarea id="tctLinePasteInput" rows="3" style="width:100%;padding:10px;font-size:0.8rem;border-radius:6px;border:1px solid var(--border-strong);background:var(--input-bg);color:var(--text);" placeholder="直接貼上業主 LINE 訊息，例如：&#10;旺矽MPI竹北 MY700 序號21908 剛剛報警停機，麻煩明天前安排工程師確認！">${escHtml(sbState.pasteText)}</textarea>
+          <textarea class="tct-line-paste-input" rows="3" style="width:100%;padding:10px;font-size:0.8rem;" placeholder="直接貼上業主 LINE 訊息，例如：&#10;旺矽MPI竹北 MY700 序號21908 禮拜三前要安排年度校正，急件">${escHtml(sbState.pasteText)}</textarea>
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button class="btn btn-sm" onclick="tctParseLinePaste()">✨ 自動解析預覽</button>
             <button class="btn btn-ghost btn-sm" onclick="tctQuickSubmitLinePaste()">🚀 解析並直接寫入看板</button>
             <button class="btn btn-ghost btn-xs" onclick="tctClearLinePaste()">清空</button>
           </div>
           ${d ? `
-            <div style="margin-top:12px;padding:12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-2);">
+            <div class="tct-line-draft-box" style="margin-top:12px;padding:12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-2);">
               <div style="font-size:0.74rem;color:var(--accent-text);margin-bottom:8px;"><strong>已解析欄位（可微調後確認寫入）：</strong></div>
               <div class="form-grid">
-                <div class="field"><label>產品線</label><select id="lpLine"><option ${d.line === 'SMT' ? 'selected' : ''}>SMT</option><option ${d.line === '創控' ? 'selected' : ''}>創控</option></select></div>
-                <div class="field"><label>業主／客戶</label><input id="lpCli" value="${escHtml(d.client)}" /></div>
-                <div class="field"><label>機型</label><input id="lpMod" value="${escHtml(d.model)}" /></div>
-                <div class="field"><label>序號 S/N</label><input id="lpSn" value="${escHtml(d.serial)}" /></div>
-                <div class="field"><label>優先度</label><select id="lpPri"><option ${d.priority === '高' ? 'selected' : ''}>高</option><option ${d.priority === '中' ? 'selected' : ''}>中</option><option ${d.priority === '低' ? 'selected' : ''}>低</option></select></div>
-                <div class="field"><label>預計期限</label><input type="date" id="lpDue" value="${escHtml(d.due)}" /></div>
-                <div class="field"><label>負責人</label><input id="lpOwn" value="${escHtml(d.owner)}" /></div>
+                <div class="field"><label>產品線</label><select class="lp-line"><option ${d.line === 'SMT' ? 'selected' : ''}>SMT</option><option ${d.line === '創控' ? 'selected' : ''}>創控</option></select></div>
+                <div class="field"><label>業主／客戶</label><input class="lp-cli" value="${escHtml(d.client)}" /></div>
+                <div class="field"><label>機型</label><input class="lp-mod" value="${escHtml(d.model)}" /></div>
+                <div class="field"><label>序號 S/N</label><input class="lp-sn" value="${escHtml(d.serial)}" /></div>
+                <div class="field"><label>優先度</label><select class="lp-pri"><option ${d.priority === '高' ? 'selected' : ''}>高</option><option ${d.priority === '中' ? 'selected' : ''}>中</option><option ${d.priority === '低' ? 'selected' : ''}>低</option></select></div>
+                <div class="field"><label>預計期限</label><input type="date" class="lp-due" value="${escHtml(d.due)}" /></div>
+                <div class="field"><label>負責人</label><input class="lp-own" value="${escHtml(d.owner)}" /></div>
               </div>
-              <div class="field" style="margin-top:8px;"><label>任務／異常摘要</label><input id="lpSym" value="${escHtml(d.symptom)}" /></div>
+              <div class="field" style="margin-top:8px;"><label>任務／異常摘要</label><input class="lp-sym" value="${escHtml(d.symptom)}" /></div>
               <div style="margin-top:10px;display:flex;gap:8px;">
                 <button class="btn btn-sm" onclick="tctConfirmLineDraft()">✅ 確認寫入看板</button>
                 <button class="btn btn-ghost btn-sm" onclick="tctCancelLineDraft()">取消</button>
@@ -3693,12 +3772,12 @@ window.importAllJson = function (e) {
 
   window.tctCloudLogin = async () => {
     const sb = initClient();
-    if (!sb) { sbState.authMsg = 'Supabase 套件尚未載入（離線環境無法登入）'; window.renderIssuesTab(); return; }
-    const email = (document.getElementById('tctAuthEmail')?.value || '').trim();
-    const password = document.getElementById('tctAuthPwd')?.value || '';
-    if (!email || !password) { sbState.authMsg = '請輸入 Email 與密碼'; window.renderIssuesTab(); return; }
+    if (!sb) { sbState.authMsg = 'Supabase 套件尚未載入（離線環境無法登入）'; rerenderActiveBridge(); return; }
+    const email = (qActive('.tct-auth-email')?.value || '').trim();
+    const password = qActive('.tct-auth-pwd')?.value || '';
+    if (!email || !password) { sbState.authMsg = '請輸入 Email 與密碼'; rerenderActiveBridge(); return; }
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) { sbState.authMsg = '登入失敗：' + error.message; window.renderIssuesTab(); return; }
+    if (error) { sbState.authMsg = '登入失敗：' + friendlyAuthErr(error.message); rerenderActiveBridge(); return; }
     sbState.user = data.user;
     sbState.authMsg = '';
     subscribeRealtime();
@@ -3708,12 +3787,12 @@ window.importAllJson = function (e) {
 
   window.tctCloudSignup = async () => {
     const sb = initClient();
-    if (!sb) { sbState.authMsg = 'Supabase 套件尚未載入（離線環境無法註冊）'; window.renderIssuesTab(); return; }
-    const email = (document.getElementById('tctAuthEmail')?.value || '').trim();
-    const password = document.getElementById('tctAuthPwd')?.value || '';
-    if (!email || password.length < 6) { sbState.authMsg = '請輸入 Email 與至少 6 碼密碼'; window.renderIssuesTab(); return; }
+    if (!sb) { sbState.authMsg = 'Supabase 套件尚未載入（離線環境無法註冊）'; rerenderActiveBridge(); return; }
+    const email = (qActive('.tct-auth-email')?.value || '').trim();
+    const password = qActive('.tct-auth-pwd')?.value || '';
+    if (!email || password.length < 6) { sbState.authMsg = '請輸入 Email 與至少 6 碼密碼'; rerenderActiveBridge(); return; }
     const { data, error } = await sb.auth.signUp({ email, password });
-    if (error) { sbState.authMsg = '註冊失敗：' + error.message; window.renderIssuesTab(); return; }
+    if (error) { sbState.authMsg = '註冊失敗：' + friendlyAuthErr(error.message); rerenderActiveBridge(); return; }
     if (data.session) {
       sbState.user = data.user;
       sbState.authMsg = '';
@@ -3722,7 +3801,7 @@ window.importAllJson = function (e) {
       showToast('註冊成功，已登入雲端看板');
     } else {
       sbState.authMsg = '註冊信已寄出，請至信箱點擊驗證連結後再登入。';
-      window.renderIssuesTab();
+      rerenderActiveBridge();
     }
   };
 
@@ -3733,7 +3812,7 @@ window.importAllJson = function (e) {
     sbState.user = null;
     sbState.authMsg = '';
     showToast('已登出雲端同步');
-    window.renderIssuesTab();
+    rerenderActiveBridge();
   };
 
   window.tctCloudSyncNow = async () => {
@@ -3742,22 +3821,22 @@ window.importAllJson = function (e) {
   };
 
   window.tctParseLinePaste = () => {
-    const txt = (document.getElementById('tctLinePasteInput')?.value || '').trim();
+    const txt = (qActive('.tct-line-paste-input')?.value || '').trim();
     if (!txt) return showToast('請先貼上業主 LINE 訊息');
     sbState.pasteText = txt;
     sbState.pasteDraft = parseLineTask(txt);
-    window.renderIssuesTab();
+    rerenderActiveBridge();
   };
 
   window.tctClearLinePaste = () => {
     sbState.pasteText = '';
     sbState.pasteDraft = null;
-    window.renderIssuesTab();
+    rerenderActiveBridge();
   };
 
   window.tctCancelLineDraft = () => {
     sbState.pasteDraft = null;
-    window.renderIssuesTab();
+    rerenderActiveBridge();
   };
 
   async function commitIssueItem(draft) {
@@ -3792,20 +3871,20 @@ window.importAllJson = function (e) {
       const saved = await pushUpsert(item, 'web');
       if (saved) await pullIssues();
     }
-    window.renderIssuesTab();
+    rerenderActiveBridge();
   }
 
   window.tctConfirmLineDraft = async () => {
-    const sym = (document.getElementById('lpSym')?.value || '').trim();
+    const sym = (qActive('.lp-sym')?.value || '').trim();
     if (!sym) return showToast('任務摘要不能為空');
     await commitIssueItem({
-      line: document.getElementById('lpLine').value,
-      client: document.getElementById('lpCli').value.trim() || '待確認業主',
-      model: document.getElementById('lpMod').value.trim(),
-      serial: document.getElementById('lpSn').value.trim(),
-      priority: document.getElementById('lpPri').value,
-      due: document.getElementById('lpDue').value,
-      owner: document.getElementById('lpOwn').value.trim(),
+      line: qActive('.lp-line').value,
+      client: qActive('.lp-cli').value.trim() || '待確認業主',
+      model: qActive('.lp-mod').value.trim(),
+      serial: qActive('.lp-sn').value.trim(),
+      priority: qActive('.lp-pri').value,
+      due: qActive('.lp-due').value,
+      owner: qActive('.lp-own').value.trim(),
       symptom: sym,
       action: '網頁貼上建單，待工程師確認',
       rawMessage: sbState.pasteText || sym,
@@ -3813,7 +3892,7 @@ window.importAllJson = function (e) {
   };
 
   window.tctQuickSubmitLinePaste = async () => {
-    const txt = (document.getElementById('tctLinePasteInput')?.value || '').trim();
+    const txt = (qActive('.tct-line-paste-input')?.value || '').trim();
     if (!txt) return showToast('請先貼上業主 LINE 訊息');
     sbState.pasteText = txt;
     await commitIssueItem(parseLineTask(txt));
@@ -3951,9 +4030,9 @@ window.importAllJson = function (e) {
                 <div class="panel-body" style="font-size:0.78rem;">
                   <div><strong>內容：</strong>${escHtml(item.symptom)}</div>
                   ${item.rawMessage && item.rawMessage !== item.symptom ? `<div style="margin-top:4px;color:var(--muted);"><strong>讀圖／原文：</strong>${escHtml(item.rawMessage)}</div>` : ''}
-                  ${(item.log && item.log.length > 1) ? `<div style="margin-top:8px;padding-left:10px;border-left:2px solid var(--border-strong);font-size:0.72rem;">${item.log.slice(0, 3).map(l => `<div style="margin-bottom:2px;"><strong style="color:var(--accent-text);">${escHtml(l.date || '')}</strong> ${escHtml(typeof l === 'string' ? l : (l.text || l.note || ''))}</div>`).join('')}</div>` : ''}
+                  ${(item.log && item.log.length > 1) ? `<div style="margin-top:8px;padding-left:10px;border-left:2px solid var(--border-strong);font-size:0.72rem;">${item.log.slice(0, 3).map(l => `<div style="margin-bottom:2px;"><strong style="color:var(--accent-text);">${escHtml(typeof l === 'string' ? '' : (l.date || l.d || ''))}</strong> ${escHtml(typeof l === 'string' ? l : (l.text || l.t || l.note || ''))}</div>`).join('')}</div>` : ''}
                   <div style="margin-top:8px;display:flex;gap:8px;">
-                    <input id="lbLog_${idx}" style="flex:1;padding:5px 10px;font-size:0.74rem;" placeholder="快速記一筆處理進度..." />
+                    <input id="lbLog_${idx}" onkeydown="if(event.key==='Enter')tctLbAddLog(${idx})" style="flex:1;padding:5px 10px;font-size:0.74rem;" placeholder="快速記一筆處理進度..." />
                     <button class="btn btn-ghost btn-xs" onclick="tctLbAddLog(${idx})">＋ 記進度</button>
                   </div>
                   ${sbState.editIssueId === item.id || String(sbState.focusIssueNo) === String(item.no) ? `
