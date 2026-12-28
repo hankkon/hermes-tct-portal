@@ -3418,6 +3418,8 @@ window.importAllJson = function (e) {
     pasteText: '',
     focusIssueNo: null,
     editIssueId: null,
+    lbFilter: 'ALL',
+    lbQuery: '',
   };
 
   function twToday(offsetDays) {
@@ -3840,74 +3842,107 @@ window.importAllJson = function (e) {
     const all = window.TCT?.data?.issues || [];
     const lineList = all.filter(x => x.source === 'line' || x.remark === 'LINE' || String(x.id || '').startsWith('line_'));
     const openCnt = lineList.filter(x => x.state !== 'Closed').length;
-    const imgPending = lineList.filter(x => x.status === '截圖待確認').length;
+    const pendingCnt = lineList.filter(x => x.state !== 'Closed' && /待補充|待確認/.test(x.status || '')).length;
     const webhookUrl = 'https://xymrwoilzbfroinzzoix.supabase.co/functions/v1/line-webhook';
+    const inviteMsg = [
+      '【TCT 部門任務小秘書上線了！】',
+      '1️⃣ 加 LINE 好友：@746mlifi（tct任務小秘書）',
+      '2️⃣ 業主傳來的「文字」或「截圖」直接轉傳給小秘書（或把小秘書拉進工作群組）',
+      '3️⃣ 會自動讀圖整理並同步到戰情室：',
+      'https://hankkon.github.io/hermes-tct-portal/?tab=linebot',
+      '（第一次開啟請用自己 Email 註冊／登入，即可和大家即時同步）',
+    ].join('\n');
     updateLineBotBadge();
+
+    const q = (sbState.lbQuery || '').trim().toLowerCase();
+    const filtered = lineList.filter(item => {
+      const isClosed = item.state === 'Closed';
+      const isPending = !isClosed && /待補充|待確認/.test(item.status || '');
+      if (sbState.lbFilter === 'Open' && isClosed) return false;
+      if (sbState.lbFilter === 'Pending' && !isPending) return false;
+      if (sbState.lbFilter === 'Closed' && !isClosed) return false;
+      if (q) {
+        const hay = [item.no, item.client, item.model, item.serial, item.owner, item.sender, item.symptom, item.rawMessage, item.action].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
 
     el.innerHTML = `
       <div class="kpi-row">
         <div class="kpi blue"><div class="kpi-lbl">LINE 建單總數</div><div class="kpi-val">${lineList.length}</div></div>
         <div class="kpi ${openCnt ? 'amber' : 'green'}"><div class="kpi-lbl">待處理 (Open)</div><div class="kpi-val">${openCnt}</div></div>
-        <div class="kpi ${imgPending ? 'amber' : 'green'}"><div class="kpi-lbl">截圖待確認</div><div class="kpi-val">${imgPending}</div></div>
+        <div class="kpi ${pendingCnt ? 'amber' : 'green'}"><div class="kpi-lbl">待補充資料</div><div class="kpi-val">${pendingCnt}</div></div>
         <div class="kpi ${sbState.user ? 'green' : 'blue'}"><div class="kpi-lbl">雲端同步狀態</div><div class="kpi-val" style="font-size:1.05rem;">${sbState.user ? '已連線' : '待登入'}</div></div>
       </div>
 
       ${buildBridgeHtml()}
 
       <div class="panel" style="margin-bottom:14px;">
-        <div class="panel-head">
-          <h3 class="panel-title">🤖 Bot 連線資訊＆同事 30 秒上手指南</h3>
+        <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
+          <h3 class="panel-title">🤝 同事 30 秒上手指南</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <span class="tag tag-green">Webhook 已驗證 Success</span>
+            <button class="btn btn-sm" onclick="tctCopyInvite()">📋 複製邀請文案給同事</button>
             <button class="btn btn-ghost btn-xs" onclick="copyText('@746mlifi','已複製 LINE ID @746mlifi')">複製 @746mlifi</button>
-            <button class="btn btn-ghost btn-xs" onclick="copyText('${webhookUrl}','已複製 Webhook URL')">複製 Webhook URL</button>
           </div>
         </div>
         <div class="panel-body">
           <div class="grid-3" style="font-size:0.78rem;gap:12px;">
             <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
-              <strong style="color:var(--accent-text);">① 官方帳號（小秘書）</strong>
-              <div style="margin-top:4px;">名稱：<strong>tct任務小秘書</strong><br/>LINE ID：<code>@746mlifi</code><br/>Channel ID：<code>2013471661</code><br/>群組邀請：✅ 已開啟</div>
+              <strong style="color:var(--accent-text);">① 加入小秘書</strong>
+              <div style="margin-top:4px;">LINE 搜尋：<strong><code>@746mlifi</code></strong><br/>名稱：<strong>tct任務小秘書</strong><br/>✅ 可直接拉進部門／工作群組</div>
             </div>
             <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
-              <strong style="color:var(--accent-text);">② 業主訊息自動入表</strong>
-              <div style="margin-top:4px;">• 私訊：轉傳給 <code>@746mlifi</code><br/>• 群組：拉小秘書進工作群組<br/>• 截圖：直接傳圖片（支援記錄與 Gemini OCR）<br/>• 網頁：上方輸入框直接貼上</div>
+              <strong style="color:var(--accent-text);">② 轉傳文字或截圖</strong>
+              <div style="margin-top:4px;">• 業主訊息直接轉傳或丟截圖<br/>• <strong>AI 自動看圖讀字</strong>並建單<br/>• 直接回 LINE 就自動補進同一張單</div>
             </div>
             <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
-              <strong style="color:var(--accent-text);">③ 即時同步資料庫</strong>
-              <div style="margin-top:4px;">Supabase：<code>tct-task-portal</code><br/>資料表：<code>tct_issues</code>（RLS 保護）<br/>Edge Function：<code>line-webhook v5</code><br/>權限：需登入部門帳號才會顯示</div>
+              <strong style="color:var(--accent-text);">③ 點連結補充＆追蹤</strong>
+              <div style="margin-top:4px;">• 點 Bot 回覆連結 → 自動展開該單<br/>• 登入後<strong>全員即時同步</strong><br/>• 網頁上方也能直接貼上訊息建單</div>
             </div>
           </div>
+          <details style="margin-top:10px;font-size:0.72rem;color:var(--muted);">
+            <summary style="cursor:pointer;">管理員技術資訊（Webhook / Supabase）</summary>
+            <div style="margin-top:6px;line-height:1.7;">
+              Channel ID：<code>2013471661</code> ｜ Edge Function：<code>line-webhook v8 (gemini-3.5-flash-lite)</code> ｜ Supabase：<code>tct-task-portal</code>（RLS 已啟用）<br/>
+              Webhook URL：<code>${webhookUrl}</code> <button class="btn btn-ghost btn-xs" style="margin-left:6px;" onclick="copyText('${webhookUrl}','已複製 Webhook URL')">複製</button>
+            </div>
+          </details>
         </div>
       </div>
 
       <div class="panel">
-        <div class="panel-head">
-          <h3 class="panel-title">📥 來自 LINE Bot 的任務清單</h3>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-ghost btn-xs" onclick="switchTab('issues')">前往完整異常看板 →</button>
+        <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
+          <h3 class="panel-title">📥 來自 LINE Bot 的任務清單（${filtered.length}）</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input id="lbSearchInput" value="${escHtml(sbState.lbQuery)}" placeholder="搜尋業主 / 內容 / 負責人..." oninput="tctLbSearch(this.value)" style="padding:5px 10px;font-size:0.74rem;width:210px;" />
+            <button class="btn btn-ghost btn-xs" onclick="switchTab('issues')">完整異常看板 →</button>
           </div>
         </div>
         <div class="panel-body">
-          ${lineList.length === 0 ? `
+          <div class="toolbar" style="margin-bottom:12px;">
+            ${[['ALL', '全部'], ['Open', '待處理'], ['Pending', '待補充'], ['Closed', '已結案']].map(([k, lbl]) => `<button class="btn ${sbState.lbFilter === k ? '' : 'btn-ghost'} btn-xs" onclick="tctLbFilter('${k}')">${lbl}</button>`).join('')}
+          </div>
+          ${filtered.length === 0 ? `
             <div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;">
-              ${sbState.user ? '目前還沒有 LINE 建單紀錄。拿手機傳一則文字或截圖給 <strong>@746mlifi</strong> 試試看！' : '請先在上方登入同事帳號，即可即時顯示所有從 <strong>@746mlifi</strong> 自動寫入的業主任務。'}
+              ${sbState.user ? '目前沒有符合條件的 LINE 任務。拿手機傳一則文字或截圖給 <strong>@746mlifi</strong> 試試看！' : '請先在上方登入同事帳號，即可即時顯示所有從 <strong>@746mlifi</strong> 自動寫入的業主任務。'}
             </div>
-          ` : lineList.map(item => {
+          ` : filtered.map(item => {
             const idx = all.indexOf(item);
             const isClosed = item.state === 'Closed';
             const isFocused = String(sbState.focusIssueNo) === String(item.no);
+            const priCls = item.priority === '高' ? 'tag-red' : item.priority === '低' ? 'tag-blue' : 'tag-amber';
             return `
               <div class="panel" id="lineIssueCard_${item.no}" style="margin-bottom:10px;border-left:4px solid ${isClosed ? 'var(--green)' : item.priority === '高' ? 'var(--red)' : 'var(--amber)'};${isFocused ? 'box-shadow:0 0 0 2px var(--accent);' : ''}">
-                <div class="panel-head">
+                <div class="panel-head" style="flex-wrap:wrap;gap:6px;">
                   <div>
-                    <span class="tag tag-blue">LINE</span>
                     <span class="tag ${item.line === 'SMT' ? 'tag-blue' : 'tag-green'}">${escHtml(item.line)}</span>
-                    <span class="tag ${isClosed ? 'tag-green' : item.status === '截圖待確認' ? 'tag-red' : 'tag-amber'}">${isClosed ? '已結案' : escHtml(item.status || '處理中')}</span>
-                    <strong style="margin-left:8px;">#${item.no} ${escHtml(item.client)} ${item.model ? '· ' + escHtml(item.model) : ''}</strong>
+                    <span class="tag ${priCls}">優先：${escHtml(item.priority || '中')}</span>
+                    <span class="tag ${isClosed ? 'tag-green' : /待補充|待確認/.test(item.status || '') ? 'tag-red' : 'tag-amber'}">${isClosed ? '已結案' : escHtml(item.status || '處理中')}</span>
+                    <strong style="margin-left:6px;">#${item.no} ${escHtml(item.client)} ${item.model ? '· ' + escHtml(item.model) : ''}${item.serial ? ' (' + escHtml(item.serial) + ')' : ''}</strong>
                   </div>
-                  <div style="display:flex;gap:6px;align-items:center;">
-                    <span style="font-size:0.72rem;color:var(--muted);">來源：${escHtml(item.sender || item.owner || 'LINE')} ｜ ${escHtml(item.openDate)}</span>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <span style="font-size:0.72rem;color:var(--muted);">來源：${escHtml(item.sender || item.owner || 'LINE')} ｜ ${escHtml(item.openDate)}${item.due ? ' ｜ 期限：' + escHtml(item.due) : ''}</span>
                     <button class="btn btn-xs" onclick="tctOpenLineEdit('${escHtml(item.id)}')">✏️ 補充待辦</button>
                     <button class="btn btn-ghost btn-xs" onclick="issToggleState(${idx}); renderLineBotTab();">${isClosed ? '重開' : '結案'}</button>
                     <button class="btn btn-ghost btn-xs" onclick="issDel(${idx}); renderLineBotTab();">刪</button>
@@ -3916,6 +3951,11 @@ window.importAllJson = function (e) {
                 <div class="panel-body" style="font-size:0.78rem;">
                   <div><strong>內容：</strong>${escHtml(item.symptom)}</div>
                   ${item.rawMessage && item.rawMessage !== item.symptom ? `<div style="margin-top:4px;color:var(--muted);"><strong>讀圖／原文：</strong>${escHtml(item.rawMessage)}</div>` : ''}
+                  ${(item.log && item.log.length > 1) ? `<div style="margin-top:8px;padding-left:10px;border-left:2px solid var(--border-strong);font-size:0.72rem;">${item.log.slice(0, 3).map(l => `<div style="margin-bottom:2px;"><strong style="color:var(--accent-text);">${escHtml(l.date || '')}</strong> ${escHtml(typeof l === 'string' ? l : (l.text || l.note || ''))}</div>`).join('')}</div>` : ''}
+                  <div style="margin-top:8px;display:flex;gap:8px;">
+                    <input id="lbLog_${idx}" style="flex:1;padding:5px 10px;font-size:0.74rem;" placeholder="快速記一筆處理進度..." />
+                    <button class="btn btn-ghost btn-xs" onclick="tctLbAddLog(${idx})">＋ 記進度</button>
+                  </div>
                   ${sbState.editIssueId === item.id || String(sbState.focusIssueNo) === String(item.no) ? `
                     <div style="margin-top:10px;padding:12px;border:1px solid var(--accent);border-radius:6px;background:var(--surface-2);">
                       <div style="font-size:0.74rem;color:var(--accent-text);margin-bottom:8px;"><strong>✨ 已自動帶入待辦欄位（補充完按儲存即同步給全員）：</strong></div>
@@ -3949,6 +3989,27 @@ window.importAllJson = function (e) {
         if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 120);
     }
+    window._tctInviteMsg = inviteMsg;
+  };
+
+  window.tctCopyInvite = () => {
+    const txt = window._tctInviteMsg || 'https://hankkon.github.io/hermes-tct-portal/?tab=linebot';
+    if (typeof copyText === 'function') copyText(txt, '已複製同事邀請文案，直接貼到群組即可！');
+  };
+  window.tctLbFilter = (f) => { sbState.lbFilter = f; window.renderLineBotTab(); };
+  window.tctLbSearch = (val) => { sbState.lbQuery = val; window.renderLineBotTab(); const inp = document.getElementById('lbSearchInput'); if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); } };
+  window.tctLbAddLog = async (idx) => {
+    const inp = document.getElementById('lbLog_' + idx);
+    const txt = (inp ? inp.value : '').trim();
+    if (!txt) return showToast('請輸入進度內容');
+    const it = window.TCT.data.issues[idx];
+    if (!it) return;
+    it.log = it.log || [];
+    const who = (window.TCT.data.profile?.nameZh) || (sbState.user?.email?.split('@')[0]) || '同事';
+    it.log.unshift({ date: twToday(0), text: `[${who}] ${txt}` });
+    window.TCT.save('已新增處理進度');
+    if (sbState.user) await pushUpsert(it);
+    window.renderLineBotTab();
   };
 
   const origAddNew = window.issAddNew;
