@@ -477,16 +477,7 @@ table select { min-width: 78px; white-space: nowrap; }
         </div>
       </div>
 
-      <!-- 左上角常駐：剩餘可用戰情室＆Token 數據迷你雷達 -->
-      <div class="war-room-mini" id="topLeftWarRoom" onclick="switchTab('token')" title="點擊開啟完整 Token 使用數據表與剩餘可用戰情室"></div>
-
       <nav class="nav" id="mainNav">
-        <div class="nav-group">AI 額度與戰情</div>
-        <button class="nav-btn" data-tab="token">
-          <span>Token 數據＆剩餘戰情室</span>
-          <span class="badge" id="badgeToken">剩8%</span>
-        </button>
-
         <div class="nav-group">戰情・異常・知識庫</div>
         <button class="nav-btn active" data-tab="fleet">
           <span>33 台機台總覽＆動線</span>
@@ -589,7 +580,6 @@ table select { min-width: 78px; white-space: nowrap; }
       <div id="globalSearchPanel" class="search-overlay hidden"></div>
 
       <main class="content">
-        <section id="view-token" class="view hidden"></section>
         <section id="view-fleet" class="view"></section>
         <section id="view-issues" class="view hidden"></section>
         <section id="view-linebot" class="view hidden"></section>
@@ -3276,7 +3266,6 @@ window.importAllJson = function (e) {
 
 (function () {
   const PAGE_META = {
-    token: ['AI Token 使用數據表＆剩餘可用戰情室', '即時追蹤 5h / 每週剩餘額度、倒數重置、燃燒配速與各任務 Token 耗量明細'],
     fleet: ['33 台機台總覽＆出差動線', 'SMT（MY700/MY300/AOI/MYTower/HC-850）與創控 MiTAP 全台客戶納管'],
     issues: ['異常追蹤看板＆處理時間軸', 'Open / Closed 狀態管理・逾期標紅・逐日處理 Log'],
     linebot: ['LINE Bot 整合戰情室（@746mlifi）', '業主訊息轉傳／截圖／貼上自動建單・全員即時同步'],
@@ -3312,7 +3301,6 @@ window.importAllJson = function (e) {
 
   window.renderActiveTab = function () {
     const map = {
-      token: window.renderTokenTab,
       fleet: window.renderFleetTab,
       issues: window.renderIssuesTab,
       linebot: window.renderLineBotTab,
@@ -3333,9 +3321,6 @@ window.importAllJson = function (e) {
 
   window.updateAllBadges = function () {
     const d = TCT.data;
-    if (window.renderTopLeftWarRoom) window.renderTopLeftWarRoom();
-    const bt = document.getElementById('badgeToken');
-    if (bt && d.tokenQuota) bt.textContent = '剩' + Math.max(0, 100 - (Number(d.tokenQuota.sessionUsedPct) || 0)) + '%';
     const bf = document.getElementById('badgeFleet'); if (bf) bf.textContent = (d.machines || []).length;
     const bi = document.getElementById('badgeIssues'); if (bi) bi.textContent = (d.issues || []).filter(x => x.state !== 'Closed').length + '/' + (d.issues || []).length;
     const bk = document.getElementById('badgeKb'); if (bk) bk.textContent = (d.repairCases || []).length;
