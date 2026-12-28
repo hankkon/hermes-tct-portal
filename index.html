@@ -465,6 +465,158 @@ table select { min-width: 78px; white-space: nowrap; }
   }
 }
 
+/* ============================================================
+   Flagship UI Overhaul (v2.2) — Linear / Vercel Industrial Polish
+   ============================================================ */
+:root {
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+[data-theme="dark"] {
+  --bg: #070B12;
+  --surface: #0F1522;
+  --surface-2: #151E2E;
+  --surface-hover: #1B273B;
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+  --input-bg: #0A101B;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+[data-theme="light"] {
+  --bg: #F2F5FA;
+  --surface: #FFFFFF;
+  --surface-2: #F8FAFC;
+  --surface-hover: #EDF3FA;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* Ambient backdrop & wider single-line sidebar */
+.main-wrap {
+  background: radial-gradient(900px 360px at 50% -120px, rgba(59, 130, 246, 0.09), transparent 70%);
+}
+[data-theme="light"] .main-wrap {
+  background: radial-gradient(900px 360px at 50% -120px, rgba(29, 78, 216, 0.05), transparent 70%);
+}
+.sidebar { width: 296px; box-shadow: var(--shadow-sm); }
+.brand-mark {
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.nav-btn {
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.nav-btn > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-btn.active {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.badge { border-radius: 999px; padding: 1px 8px; font-size: 0.62rem; }
+
+/* Glassmorphic sticky topbar */
+.topbar {
+  background: rgba(15, 21, 34, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 11px 24px;
+}
+[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.86);
+}
+.page-title { letter-spacing: -0.015em; }
+.quick-search { border-radius: 999px !important; padding: 6px 14px !important; }
+
+/* Elevated cards, KPIs & smooth tab entrance */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.view:not(.hidden) { animation: fadeSlideIn 0.18s ease-out; }
+.kpi {
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.kpi:hover { transform: translateY(-1px); border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.kpi-val { letter-spacing: -0.025em; }
+.panel { box-shadow: var(--shadow-sm); transition: border-color 0.15s ease; }
+.panel-head { padding: 13px 18px; }
+
+/* Tactile buttons & pill tags */
+.btn {
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  border-color: #2563EB;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.1s ease, filter 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.btn:hover { filter: brightness(1.07); opacity: 1; }
+.btn:active { transform: scale(0.98); }
+.btn-ghost {
+  background: var(--surface-2);
+  box-shadow: none;
+  border-color: var(--border-strong);
+}
+.btn-ghost:hover { filter: none; background: var(--surface-hover); border-color: var(--accent); }
+.btn-danger { background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%); border-color: #DC2626; }
+.btn-green { background: linear-gradient(180deg, #22C55E 0%, #16A34A 100%); border-color: #16A34A; }
+.tag { border-radius: 999px; padding: 2px 9px; font-size: 0.65rem; letter-spacing: 0.01em; }
+.subtab { border-radius: 999px; transition: all 0.14s ease; }
+
+/* Dropzone paste textarea */
+.tct-line-paste-input {
+  border-style: dashed !important;
+  border-width: 1.5px !important;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.tct-line-paste-input:focus { border-style: solid !important; }
+
+/* Sleek floating pill toast (replaces giant white box) */
+.toast {
+  left: 50%;
+  right: auto;
+  bottom: 20px;
+  transform: translateX(-50%);
+  max-width: min(92vw, 390px);
+  background: rgba(15, 23, 42, 0.94);
+  color: #F8FAFC;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  text-align: center;
+}
+[data-theme="light"] .toast {
+  background: rgba(15, 23, 42, 0.92);
+  color: #FFFFFF;
+}
+
+/* Compact mobile topbar & crisp hierarchy */
+@media (max-width: 768px) {
+  .topbar { padding: 8px 12px !important; gap: 6px !important; }
+  .topbar-left { width: 100%; }
+  .page-sub { display: none !important; }
+  .topbar-right { width: 100%; gap: 6px !important; }
+  .quick-search { flex: 1 1 160px !important; width: auto !important; min-height: 32px !important; padding: 5px 12px !important; font-size: 0.72rem !important; }
+  .seg-btn { padding: 4px 7px !important; font-size: 0.66rem !important; }
+  .panel-head { padding: 11px 13px !important; }
+  .panel-body { padding: 12px 13px !important; }
+  .content { padding: 10px 10px 64px !important; }
+}
+
 </style>
 </head>
 <body>
@@ -473,8 +625,8 @@ table select { min-width: 78px; white-space: nowrap; }
       <div class="brand">
         <div class="brand-mark">TCT</div>
         <div>
-          <div class="brand-title">漢民 TCT 實戰平台 v2.1</div>
-          <div class="brand-sub">SMT × 創控・13 大系統全整合</div>
+          <div class="brand-title">漢民 TCT 實戰平台 v2.2</div>
+          <div class="brand-sub">SMT × 創控・雲端全員即時同步</div>
         </div>
       </div>
 
@@ -493,49 +645,49 @@ table select { min-width: 78px; white-space: nowrap; }
           <span class="badge" id="badgeLineBot">LINE</span>
         </button>
         <button class="nav-btn" data-tab="kb">
-          <span>維修經驗庫 (26 實戰案例)</span>
+          <span>維修經驗庫 (26 案例)</span>
           <span class="badge" id="badgeKb">26</span>
         </button>
 
         <div class="nav-group">現場排錯與保養</div>
         <button class="nav-btn" data-tab="troubleshoot">
-          <span>離線指令・AOI・DR・耗材</span>
+          <span>離線指令・AOI・DR 排錯</span>
           <span class="badge">SOP</span>
         </button>
         <button class="nav-btn" data-tab="pm">
-          <span>裝機・PM 驗收・新人認證</span>
+          <span>裝機・PM 驗收・認證</span>
           <span class="badge" id="badgePm">PM</span>
         </button>
         <button class="nav-btn" data-tab="micron">
-          <span>美光 MMTN＆MiTAP 參數</span>
+          <span>美光 MMTN＆MiTAP</span>
           <span class="badge" id="badgeMicron">16</span>
         </button>
 
         <div class="nav-group">商務報價・備品・提案</div>
         <button class="nav-btn" data-tab="quote">
-          <span>客戶報價＆45% 毛利防呆</span>
+          <span>客戶報價＆45% 毛利</span>
           <span class="badge">PDF</span>
         </button>
         <button class="nav-btn" data-tab="parts">
-          <span>備品庫存＆長交期預警</span>
+          <span>備品庫存＆交期預警</span>
           <span class="badge" id="badgeParts">0</span>
         </button>
         <button class="nav-btn" data-tab="roi">
-          <span>五大機台規格＆提案 ROI</span>
+          <span>五大設備規格＆ROI</span>
           <span class="badge">提案</span>
         </button>
 
         <div class="nav-group">信件・簡報・離線工具</div>
         <button class="nav-btn" data-tab="mail">
-          <span>原廠英文信＆32 術語庫</span>
+          <span>原廠英文信＆術語庫</span>
           <span class="badge" id="badgeCase">0</span>
         </button>
         <button class="nav-btn" data-tab="report">
-          <span>8D・SR 月報・8 頁 QBR</span>
+          <span>8D・SR 月報・QBR</span>
           <span class="badge">簡報</span>
         </button>
         <button class="nav-btn" data-tab="utils">
-          <span>修圖・差旅・Supabase・設定</span>
+          <span>修圖・差旅・同步設定</span>
           <span class="badge">工具</span>
         </button>
       </nav>
@@ -3467,9 +3619,9 @@ window.importAllJson = function (e) {
       ${pendingFocusBanner}
       <div class="panel" style="margin-bottom:14px;border-left:4px solid ${loggedIn ? 'var(--green)' : 'var(--accent)'};">
         <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
-          <div>
-            <strong>${loggedIn ? '🟢 全員雲端同步中（任務 / 機台 / 經驗庫）' : '⚪ 本機離線模式（登入後全員即時同步）'}</strong>
-            ${loggedIn ? `<span style="font-size:0.74rem;color:var(--muted);margin-left:8px;">${escHtml(sbState.user.email)}${sbState.lastSync ? ' ｜ 上次同步 ' + escHtml(sbState.lastSync) : ''}</span>` : ''}
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="tag ${loggedIn ? 'tag-green' : 'tag-blue'}">${loggedIn ? '● 全員雲端同步中' : '● 本機離線模式'}</span>
+            <span style="font-size:0.74rem;color:var(--muted);">${loggedIn ? `${escHtml(sbState.user.email)}${sbState.lastSync ? ' ｜ 同步 ' + escHtml(sbState.lastSync) : ''}（任務／機台／經驗庫）` : '登入同事帳號即可即時同步任務、機台與經驗庫'}</span>
           </div>
           <div class="tct-auth-inputs" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             ${loggedIn ? `
@@ -3857,23 +4009,23 @@ window.importAllJson = function (e) {
         </div>
         <div class="panel-body">
           <div class="grid-3" style="font-size:0.78rem;gap:12px;">
-            <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
-              <strong style="color:var(--accent-text);">① 加入小秘書</strong>
-              <div style="margin-top:4px;">LINE 搜尋：<strong><code>@746mlifi</code></strong><br/>名稱：<strong>tct任務小秘書</strong><br/>✅ 可直接拉進部門／工作群組</div>
+            <div style="padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);">
+              <strong style="color:var(--accent-text);">① 加入小秘書（支援群組）</strong>
+              <div style="margin-top:4px;">LINE 搜尋：<strong><code>@746mlifi</code></strong><br/>名稱：<strong>tct任務小秘書</strong><br/>✅ 可拉進工作群組，建單回覆互動按鈕卡片</div>
             </div>
-            <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
-              <strong style="color:var(--accent-text);">② 轉傳文字或截圖</strong>
-              <div style="margin-top:4px;">• 業主訊息直接轉傳或丟截圖<br/>• <strong>AI 自動看圖讀字</strong>並建單<br/>• 傳 <code>查待辦</code> 查清單、<code>結案 #單號</code> 直接結案</div>
+            <div style="padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);">
+              <strong style="color:var(--accent-text);">② 文字・截圖・語音自動建單</strong>
+              <div style="margin-top:4px;">• 轉傳文字、丟截圖、或直接講🎙️語音<br/>• <strong>AI 自動讀圖／聽寫</strong>並產出互動卡片<br/>• 卡片上直接點「結案」「改急件」免打字</div>
             </div>
-            <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);">
-              <strong style="color:var(--accent-text);">③ 點連結補充＆追蹤</strong>
-              <div style="margin-top:4px;">• 點 Bot 回覆連結 → 自動展開該單<br/>• 登入後<strong>全員即時同步</strong><br/>• 網頁上方也能直接貼上訊息建單</div>
+            <div style="padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);">
+              <strong style="color:var(--accent-text);">③ 現場免開網頁快捷指令</strong>
+              <div style="margin-top:4px;">• <code>查待辦</code> / <code>查急件</code> / <code>今日摘要</code><br/>• <code>查機台 旺矽</code>（查 33 台機台）<br/>• <code>查SOP 255</code>（查 26 筆實戰 SOP）</div>
             </div>
           </div>
           <details style="margin-top:10px;font-size:0.72rem;color:var(--muted);">
             <summary style="cursor:pointer;">管理員技術資訊（Webhook / Supabase）</summary>
             <div style="margin-top:6px;line-height:1.7;">
-              Channel ID：<code>2013471661</code> ｜ Edge Function：<code>line-webhook v10 (gemini-3.5-flash-lite)</code> ｜ Supabase：<code>tct-task-portal</code>（RLS 已啟用）<br/>
+              Channel ID：<code>2013471661</code> ｜ Edge Function：<code>line-webhook v11 + parse-task v1 (gemini-3.5-flash-lite)</code> ｜ Supabase：<code>tct-task-portal</code>（3 表 Realtime + RLS）<br/>
               Webhook URL：<code>${webhookUrl}</code> <button class="btn btn-ghost btn-xs" style="margin-left:6px;" onclick="copyText('${webhookUrl}','已複製 Webhook URL')">複製</button>
             </div>
           </details>
