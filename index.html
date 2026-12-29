@@ -767,6 +767,96 @@ table select { min-width: 78px; white-space: nowrap; }
   .content { padding: 10px 10px 64px !important; }
 }
 
+/* MY700 Interactive Training Hub */
+.my700-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.my700-callout {
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.my700-callout.danger { border-left-color: var(--red); }
+.my700-callout.warn { border-left-color: var(--amber); }
+.my700-callout.ok { border-left-color: var(--green); }
+.my700-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.my700-code-row code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-strong);
+  word-break: break-all;
+}
+.my700-chk-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.my700-chk-row:last-child { border-bottom: none; }
+.my700-chk-row:hover { background: var(--surface-2); }
+.my700-chk-row.is-done { opacity: 0.62; }
+.my700-chk-row.is-done .my700-chk-title { text-decoration: line-through; }
+.my700-chk-row input[type="checkbox"] { margin-top: 3px; width: 15px; height: 15px; accent-color: var(--green); flex-shrink: 0; }
+.my700-quiz-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--surface);
+  margin-bottom: 10px;
+}
+.my700-quiz-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.my700-quiz-opt {
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.73rem;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.my700-quiz-opt:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.my700-quiz-opt.is-correct { border-color: var(--green); background: rgba(16,185,129,0.14); color: var(--text-strong); font-weight: 600; }
+.my700-quiz-opt.is-wrong { border-color: var(--red); background: rgba(239,68,68,0.14); color: var(--text-strong); }
+.my700-progress { height: 6px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.my700-progress > div { height: 100%; background: var(--green); transition: width 0.2s; }
+@media (max-width: 768px) {
+  .my700-subnav { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+  .my700-subnav .subtab { flex-shrink: 0; }
+  .my700-quiz-opts { grid-template-columns: 1fr; }
+}
+
 </style>
 </head>
 <body>
@@ -797,6 +887,10 @@ table select { min-width: 78px; white-space: nowrap; }
         <button class="nav-btn" data-tab="kb">
           <span>維修經驗庫 (26 案例)</span>
           <span class="badge" id="badgeKb">26</span>
+        </button>
+        <button class="nav-btn" data-tab="my700">
+          <span>MY700 實戰教學手冊</span>
+          <span class="badge">教學</span>
         </button>
 
         <div class="nav-group">現場排錯與保養</div>
@@ -887,6 +981,7 @@ table select { min-width: 78px; white-space: nowrap; }
         <section id="view-issues" class="view hidden"></section>
         <section id="view-linebot" class="view hidden"></section>
         <section id="view-kb" class="view hidden"></section>
+        <section id="view-my700" class="view hidden"></section>
         <section id="view-troubleshoot" class="view hidden"></section>
         <section id="view-pm" class="view hidden"></section>
         <section id="view-micron" class="view hidden"></section>
@@ -3215,6 +3310,850 @@ window.importAllJson = function (e) {
 
 
 // ============================================================
+// Mycronic MY700 實戰教學手冊（部門共用互動中心）
+// ============================================================
+(function () {
+  const CAL_KEY = 'tct_my700_cal_v1';
+  const PRAC_KEY = 'tct_my700_prac_v1';
+
+  const SECTIONS = [
+    { id: 'specs', label: '1. 機型與廠務' },
+    { id: 'paste', label: '2. 噴頭與21款錫膏' },
+    { id: 'ops', label: '3. 操作與料匣' },
+    { id: 'cassette', label: '4. Cassette Mode' },
+    { id: 'prog', label: '5. 編程・測高・腔體' },
+    { id: 'cal', label: '6. 16步校正與CPK' },
+    { id: 'pm', label: '7. PM保養與電路圖' },
+    { id: 'fix', label: '8. 指令與現場快修' },
+    { id: 'quiz', label: '9. 認證考題自測' }
+  ];
+
+  const EJECTORS = [
+    { model: 'BA', pitch: '極細間距 / 高速小點 (Senju LFAC60)', dot: '180–330 µm', vol: '1.09–5.44 nL', h: '~650 µm', s3: '極精準', param: '300 Hz / 250 kPa / 36 °C (32–38°C)', note: '三要件：option fine pitch + 清洗站 + 頭卡 CMOT5；最大點≈AG最小點，適合雙頭搭 AG' },
+    { model: 'AR01 / AR02', pitch: '0.4 mm Fine Pitch (T6 錫膏)', dot: 'AR01: 225–270\nAR02: 210–250 µm', vol: '1.8–2.9 nL', h: 'AR01: 650\nAR02: 580 µm', s3: '30–35 µm', param: '300 Hz / 250 kPa', note: 'AR01 配 Senju T6、AR02 配 Tamura T6；回焊強制氮氣 ≤1000 ppm O₂，環境須 21–25 °C' },
+    { model: 'AG01 / AG04', pitch: '主力標準頭 (0.5 mm Pitch, T5)', dot: '330–520 µm\n(JP501: 350–530)', vol: '5–20 nL\n(JP501: 7.5–21)', h: '650 µm\n(JP501: 700)', s3: '54 µm', param: '160 Hz / 170 kPa / 31 °C (26–35°C)', note: '最普及主力，體積重複性 8–12%，移機 CPK 位置公差 ±54 µm' },
+    { model: 'AQ01', pitch: '大點徑噴頭 (T5)', dot: '400–600 µm', vol: '15–33 nL', h: '750 µm', s3: '90 µm', param: '標準 T5 推壓', note: '體積重複性 15–27%，適合中等大焊墊' },
+    { model: 'AS01', pitch: '超大點徑 / 高產能大焊墊 (T5)', dot: '460–640 µm\n(SS4M: 500–600)', vol: '20–34 nL', h: '750 µm', s3: '90 µm', param: '僅認證 Senju LFAC19 / Almit SS4M', note: 'Pad ≥0.5mm 用 AS 可降 CT 48%、體積 Cpk > 2；注意大點拉絲風險（須設 750 µm）' },
+    { model: 'AP', pitch: '特殊 T6 小點 (Senju LFAC50)', dot: '215–260 µm', vol: '2.1–3.2 nL', h: '—', s3: '—', param: '紅濾盒', note: '回焊需極嚴苛氮氣 ≤100 ppm O₂' }
+  ];
+
+  const PASTES = [
+    { v: 'AIM', n: 'NC 257MD', a: 'SAC305', e: 'AG', c: 'T5', lf: 'LF', hf: 'N', f: 'NC', d: '330–520', vol: '5–20', n2: '不需要', box: 'Black' },
+    { v: 'AIM', n: 'NC 257MD', a: 'Sn63Pb37', e: 'AG', c: 'T5', lf: 'Pb', hf: 'Y', f: 'NC', d: '330–520', vol: '5–20', n2: '不需要', box: 'Black' },
+    { v: 'AIM', n: 'NC 257MD', a: 'Sn62Ag2Pb36', e: 'AG', c: 'T5', lf: 'Pb', hf: 'Y', f: 'NC', d: '330–520', vol: '5–20', n2: '不需要', box: 'Black' },
+    { v: 'Almit', n: 'MDA-5', a: 'SAC305', e: 'AG', c: 'T5', lf: 'LF', hf: 'N', f: 'NC', d: '330–520', vol: '5–20', n2: '不需要', box: 'Red' },
+    { v: 'Almit', n: 'SS4M', a: 'Sn62Pb37 / Sn63U', e: 'AG', c: 'T5', lf: 'Pb', hf: 'N', f: 'NC', d: '330–520', vol: '5–20', n2: '不需要', box: 'Red' },
+    { v: 'Almit', n: 'SS4M', a: 'Sn62Pb37 / Sn63U', e: 'AS', c: 'T5', lf: 'Pb', hf: 'N', f: 'NC', d: '500–600', vol: '19–31', n2: '不需要', box: 'Red' },
+    { v: 'Alpha', n: 'JP500', a: 'SAC305', e: 'AG', c: 'T5', lf: 'LF', hf: 'Y', f: 'NC', d: '330–520', vol: '5–20', n2: '不需要', box: 'Black' },
+    { v: 'Alpha', n: 'JP501 (低溫)', a: 'SnBiAg', e: 'AG', c: 'T5', lf: 'LF', hf: 'Y', f: 'NC', d: '350–530', vol: '7.5–21', n2: '不需要', box: 'Black' },
+    { v: 'Henkel', n: 'GC50', a: 'SAC305', e: 'AG', c: 'T5', lf: 'LF', hf: 'Y', f: 'NC', d: '330–520', vol: '5–20', n2: '不需要', box: 'Black' },
+    { v: 'Indium', n: 'PicoShot', a: 'SAC305', e: 'AG', c: 'T5', lf: 'LF', hf: 'Y', f: 'NC', d: '360–510', vol: '7.5–17.5', n2: '不需要', box: 'Black' },
+    { v: 'Indium', n: 'PicoShot WS-5M', a: 'Sn63Pb67', e: 'AG', c: 'T5', lf: 'Pb', hf: 'Y', f: 'WS', d: '350–550', vol: '6.5–19.5', n2: '不需要', box: 'Black' },
+    { v: 'KOKI', n: 'S3X70-E160DN', a: 'SAC305', e: 'AG', c: 'T5', lf: 'LF', hf: 'Y', f: 'NC', d: '330–530', vol: '7–19', n2: '≤3000 ppm O₂', box: 'Black' },
+    { v: 'KOKI', n: 'SS70-E160DN', a: 'Sn62Ag2Pb36', e: 'AG', c: 'T5', lf: 'Pb', hf: 'Y', f: 'NC', d: '330–510', vol: '7–18', n2: '≤3000 ppm O₂', box: 'Black' },
+    { v: 'Senju', n: 'M705-LFAC19', a: 'SAC305', e: 'AG', c: 'T5', lf: 'LF', hf: 'N', f: 'NC', d: '330–520', vol: '5–20', n2: '不需要', box: 'Black' },
+    { v: 'Senju', n: 'M705-LFAC19', a: 'SAC305', e: 'AS', c: 'T5', lf: 'LF', hf: 'N', f: 'NC', d: '460–640', vol: '20–34', n2: '不需要', box: 'Black' },
+    { v: 'Senju', n: 'M705-LFAC19', a: 'SAC305', e: 'AQ', c: 'T5', lf: 'LF', hf: 'N', f: 'NC', d: '450–585', vol: '15–33', n2: '不需要', box: 'Black' },
+    { v: 'Senju', n: 'OZ 2062-AC19 F13', a: 'Sn62Ag2Pb36', e: 'AG', c: 'T5', lf: 'Pb', hf: 'N', f: 'NC', d: '330–520', vol: '5–20', n2: '不需要', box: 'Black' },
+    { v: 'Senju', n: 'L-28-LFAC30-T6P (低溫)', a: 'Sn35BiCuNi', e: 'AG', c: 'T5', lf: 'LF', hf: 'Y', f: 'NC', d: '350–520', vol: '7.5–19', n2: '≤1000 ppm O₂', box: 'Red' },
+    { v: 'Senju', n: 'M705-LFAC(W) Type5', a: 'SAC305', e: 'AG', c: 'T5', lf: 'LF', hf: 'Y', f: 'WS', d: '315–450', vol: '7–16', n2: '≤1000 ppm O₂', box: 'Black' },
+    { v: 'Senju', n: 'LFAC50', a: 'SAC305', e: 'AP', c: 'T6', lf: 'LF', hf: 'Y', f: 'NC', d: '215–260', vol: '2.1–3.2', n2: '≤100 ppm O₂', box: 'Red' },
+    { v: 'Senju', n: 'LFAC60', a: 'SAC305', e: 'AR / BA', c: 'T6', lf: 'LF', hf: 'Y', f: 'NC', d: '180–330 (BA) / 225–270 (AR)', vol: '1.09–5.44', n2: '≤1000 ppm O₂', box: 'Red' },
+    { v: 'Tamura', n: 'JDS204F-MJ21-HF', a: 'SAC305', e: 'AG', c: 'T5', lf: 'LF', hf: 'Y', f: 'NC', d: '330–450', vol: '6–13', n2: '不需要', box: 'Red' },
+    { v: 'Tamura', n: 'JDS204G-MJ21-HF', a: 'SAC305', e: 'AR', c: 'T6', lf: 'LF', hf: 'Y', f: 'NC', d: '210–250', vol: '1.9–2.9', n2: '≤1000 ppm O₂', box: 'Red' }
+  ];
+
+  const CAL_STEPS = [
+    { n: 1, name: 'Calibrate Laser Sensor', tool: '高度墊片 (Height Shim)', c23s: false, note: '確認雷射讀數穩定，核對 Last Accepted 更新' },
+    { n: 2, name: 'Calibrate Conveyor Level', tool: '水平校正治具', c23s: false, note: '全 8 點與校正站高度差必須 ≤ 100 µm（向下調為正值）' },
+    { n: 3, name: 'Calibrate Illumination', tool: '1× 黑背景板 + 灰卡 L-010-0574', c23s: false, note: '確認相機灰階亮度收斂正常' },
+    { n: 4, name: 'Calibrate Camera', tool: '1× 黑背景板 + 治具 4004901', c23s: true, note: '裝上 C23S (L-012-0383C)，確認畸變與像素比例收斂' },
+    { n: 5, name: 'XY Calibration', tool: '2× 黑背景板 + 4004901（前軌）', c23s: true, note: '維持 C23S，驗證全行程 XY 正交與線性誤差' },
+    { n: 6, name: 'Locate Nozzle Sensor', tool: '機台內建噴嘴感測器', c23s: true, note: '維持 C23S，定位噴嘴高度感測器 XY 座標' },
+    { n: 7, name: 'Measure Nozzle Sensor', tool: '機台內建噴嘴感測器', c23s: false, note: '務必先拆下 C23S！量測感測器 Z 軸高度基準' },
+    { n: 8, name: 'Measure Paper Height', tool: '校準紙捲（平整無紅線）', c23s: false, note: '若報 Nozzle Sensor 過高：先調低感測器 → 重做第 7 步 → 再重跑第 8 步' },
+    { n: 9, name: 'Measure Conveyor Edge Thickness', tool: '2× 黑背景板', c23s: false, note: '量測軌道夾板邊緣厚度' },
+    { n: 10, name: 'Measure Conveyor Height Map', tool: '空軌道（移除全部治具）', c23s: false, note: '建立軌道基底高度圖' },
+    { n: 11, name: 'Cleaning station 1: Air', tool: '選配空氣清潔站', c23s: false, note: '對準 XY 中心後執行 Measure Z（無配置可勾選略過）' },
+    { n: 12, name: 'Cleaning station 2: Pressure', tool: '選配氣壓清潔站', c23s: false, note: '對準 XY 中心後執行 Measure Z（無配置可勾選略過）' },
+    { n: 13, name: 'Cleaning station 3: Wipe', tool: '選配擦拭站', c23s: false, note: '對準 XY 中心後執行 Measure Z（無配置可勾選略過）' },
+    { n: 14, name: 'Weight station', tool: '選配稱重站', c23s: false, note: '對準 XY 中心後執行 Measure Z（無配置可勾選略過）' },
+    { n: 15, name: 'Calibrate X Axis Pitching', tool: 'DispenseEval L-039-0225 + 亮面白紙 K-038-0193', c23s: false, note: '起手僅裝一支料匣於 Head 2，選對有/無鉛錫膏類別，通過後再裝雙頭' },
+    { n: 16, name: 'Calibrate Machine Sensors', tool: '一般正常 PCB', c23s: false, note: '取消勾選 Installed Stop Pin → Move to Left Edge → Calibrate → 入口讀值 >25 → Accept Result' }
+  ];
+
+  const COMMANDS = [
+    { label: '開啟 MY700 終端機快捷鍵', cmd: 'Alt + F3  (筆電 Fn + Alt + F3)' },
+    { label: '查詢機台靜態 IP / 實體網路連線狀態', cmd: 'ifconfig && ethtool eth0' },
+    { label: '切 root 並重設 IP 或清空 DNS（解 JPSys 開機卡 camera）', cmd: 'su root && netsetup' },
+    { label: '機台系統備份 / 還原 / 重開機', cmd: 'backup  /  restore  /  reboot' },
+    { label: 'LPS 1.3 Debian 12.7 一鍵安裝腳本', cmd: 'sudo bash line-programming-system_1.3.0.setup.sh' },
+    { label: '無網路無 Access 現場急救：JPI 資料庫壓縮（系統管理員 PowerShell）', cmd: '(New-Object -Com DAO.DBEngine.120).CompactDatabase("C:\\Program Files (x86)\\MYCRONIC\\Common Files\\Inventory\\db\\InventoryServerProduction.mdb","C:\\c.mdb")' }
+  ];
+
+  const QUIZ_QS = [
+    { q: 'AG 噴頭的標準點徑範圍為？', opts: ['0.33–0.52 mm (330–520 µm)', '0.21–0.25 mm', '0.18–0.28 mm', '0.60–0.90 mm'], ans: 0, exp: 'AG01/AG04 標準點徑 330–520 µm（5–20 nL），設計用於 0.5 mm pitch。' },
+    { q: 'AG 噴頭正常工作溫度範圍為？', opts: ['5–10 °C', '28–35 °C（容許 26–35 °C，設定常為 31 °C）', '40–48 °C', '50–55 °C'], ans: 1, exp: 'AG 噴頭常設 31 °C（容許 26–35 °C）；BA 噴頭則設 36 °C（32–38 °C）。' },
+    { q: '下列哪個是 MY700 機台端網路設定指令？', opts: ['backup', 'restore', 'netsetup', 'ipconfig'], ans: 2, exp: '按 Alt+F3 開終端機，su root 後執行 netsetup 設定靜態 IP 或清空異常 DNS。' },
+    { q: '一個錫膏過濾盒（Filter Box）最多可使用幾支錫膏？', opts: ['1 支', '2 支', '3 支', '不限支數'], ans: 1, exp: '每顆過濾盒最多配 2 支錫膏，第 3 支務必更換；且紅盒與黑盒絕不可混用。' },
+    { q: '以下哪個離線軟體「不需要加密狗（Dongle）」？', opts: ['MYCenter', 'FLE (FactoryLogix Express)', 'TransferTool', '全部都需要'], ans: 2, exp: 'TransferTool 不需加密狗即可傳檔；MYCenter 與 FLE 皆需授權。' },
+    { q: '將 Gerber 檔案轉換為 .cad 焊墊檔使用哪套軟體？', opts: ['MYCenter', 'JPI', 'TransferTool', 'Notepad'], ans: 0, exp: '傳統架構用 MYCenter 4.2 開 RS274X Gerber、建 Lands 並 Export CAD。' },
+    { q: '以下何者為噴頭正常的真空清洗流量？', opts: ['0.2 L/min', '1.1 L/min（正常 0.7–2.2，警告 0.8）', '2.5 L/min', '5.0 L/min'], ans: 1, exp: '低於 0.8 L/min 報堵塞警告；高於 2.2 L/min 查 O-ring 漏氣或感測器。' },
+    { q: '如果機台報「真空流量過高」，與下列哪個部件關係最不大？', opts: ['真空流量感測器', '密封圈 (O-ring)', '高度感測器', '氣路接頭'], ans: 2, exp: '真空流量過高代表漏氣或流量感測器異常，與高度感測器無關。' },
+    { q: '預設的 AG 噴頭標準噴印高度為？', opts: ['500 µm', '650 µm（JP501 為 700 µm）', '1000 µm', '1500 µm'], ans: 1, exp: 'AG 標準為 650 µm（JP501 700 µm）；AS/AQ 大點頭為 750 µm。' },
+    { q: '在機台哪個選單可手動設定或修正錫膏量／EEPROM？', opts: ['主畫面工具列', 'System → Service → Jetting → EEPROM', '退出視窗', '參考點視窗'], ans: 1, exp: '路徑為 System → Service → Jetting → EEPROM（亦用於修復 Holder Type=1 誤判）。' },
+    { q: '管裝錫膏正常冷藏儲存溫度與使用前回溫原則為？', opts: ['22±5 °C，直接上機', '5±5 °C 冷藏，使用前室溫自然回溫 ≥30 分鐘', '0±5 °C 冷凍，烤箱烘 5 分鐘', '-10 °C，吹風機回溫'], ans: 1, exp: '嚴禁加熱回溫！未回溫直接上機易結露爆錫或黏度過高堵頭。' },
+    { q: 'PM 年度保養時，關於 O-ring 油脂 OKS 270 與 NOK KLÜBER 的鐵律是？', opts: ['可以 1:1 混用效果更好', '嚴禁混用！更換油種前必須徹底擦淨舊油', '改用 Alvania EP2 塗在 O-ring', '完全不需要上油'], ans: 1, exp: 'Alvania EP2 用於軸承與滑軌；O-ring 用 OKS 270 或 NOK KLÜBER，兩者嚴禁混用。' },
+    { q: '客戶想導入 BA 精密噴頭（Senju LFAC60），必須同時滿足哪三要件？', opts: ['雙軌 + 稱重站 + 氮氣', 'option fine pitch + 清洗站 + 頭卡為 CMOT5', 'Advanjet 閥 + 紅濾盒 + 6 bar 氣壓', '任意 MY700 換頭即可'], ans: 1, exp: '務必拆檢頭卡確認是 CMOT5（非 CMOT3），並確認已開通 fine pitch 與清洗站。' },
+    { q: '移機後開機報 Error 255 loading servo canic4，第一步最省時的排查是？', opts: ['立刻花錢訂全新主機板', '先通電暖機 30 分鐘後重開排除 CAN 受潮；仍報再查雙 CB 板燈號並對調確認', '重灌 Windows', '拆掉急停開關'], ans: 1, exp: '長途搬運常見 CAN 卡受潮，暖機 30 分鐘常能恢復；否則依 Service Manual Figure 46 對調 CB 板地址碼確認。' },
+    { q: '進行 16 步機台校正時，下列哪個步驟「必須拆下 C23S」？', opts: ['Calibrate Camera', 'XY Calibration', 'Locate Nozzle Sensor', 'Measure Nozzle Sensor（與 Laser Sensor）'], ans: 3, exp: '只有步驟 4 (Camera)、5 (XY)、6 (Locate Nozzle Sensor) 需要裝 C23S，步驟 1 與步驟 7 開始都必須拆下。' }
+  ];
+
+  const PRAC_ITEMS = [
+    '使用藍膠／Conditioner 完整清洗噴頭（Extended Purge）並換回錫膏',
+    '獨立更換校準紙（撕舊紙頭、拉平送入導板插槽不傷不鏽鋼薄片、鎖轉輪）',
+    '在機台建立新的 Mark 點型別並切換既有程式參考點',
+    '離線編程修改單一 Shape 錫膏量，並將指定焊墊噴印順序設為 First',
+    '線上編輯程式：板寬 +5 cm、乾淨綠漆處新增 2 測高點、Mark 容忍改 0.2%、板型改「大」',
+    '在 JMC (JP Management Console) 新建 JPGroup 與 Purpose',
+    '更改進板方向為左進左出（LeftInLeftOut）並切換軌道模式為手動／自動',
+    '進入 Cassette Model Editor 修改噴印高度（如 800 µm）並依 Save → Revert → Apply 套用',
+    '獨立完成 MY700 機台端系統 backup 與 restore',
+    '獨立完成離線電腦端 JPI 資料庫備份與還原（含無 Access PowerShell 壓縮）'
+  ];
+
+  window.MY700_SEARCH_INDEX = [
+    { sec: 'specs', label: 'MY700JP / JD / JX 規格、1600kg 樓面承重 (375kg/腳)、3相電源、5-7bar 氣壓、BA/噴膠改機清單', k: 'my700 jp jd jx 規格 承重 1600 375 電源 氣壓 5bar 6bar 7bar hc-850 鋼板 ba 噴膠 advanjet 4026077 cmot5 fine pitch' },
+    { sec: 'paste', label: '6 大噴頭 (BA/AR/AG/AQ/AS/AP) 與 23 筆原廠 V19 認證錫膏、紅黑過濾盒、氮氣 O2 與紅膠儲存', k: '噴頭 ejector ba ar01 ar02 ag01 ag04 aq01 as01 ap 錫膏 paste senju lfac19 lfac60 lfac50 almit ss4m mda-5 alpha jp501 indium picoshot koki tamura aim henkel 過濾盒 filter box 紅盒 黑盒 氮氣 advanjet 紅膠 冷凍' },
+    { sec: 'ops', label: '6 條安全紅線、日常開關機、料匣回溫 30 分鐘、Conditioner 長期保存與老手 10 條備忘', k: '安全 磁鐵 急停 emo 酒精 ipa 開機 關機 料匣 cassette 回溫 30分鐘 conditioner if-ps30 藍膠 廢料杯 校準紙 紅線 直通 pass-through 飛拍 fiducial' },
+    { sec: 'cassette', label: 'Cassette Mode 15 分頁詳解（AG 170kPa/31°C/160Hz vs BA 250kPa/36°C/300Hz、堵塞門檻 0.8 L/min）', k: 'cassette mode 參數 applicator calibration pressure 170 250 kpa 溫度 31 36 dot size ejector 流量 0.8 2.2 jet pulse purge 100 onjettimer 300s scripts media mfc mtv' },
+    { sec: 'prog', label: '傳統 FLE+JPI 3.6 (7步SOP) vs 新世代 LPS 1.3 安裝、測高區 Rigid Height Points、3.17 腔體 KOZ 與 PIP', k: '編程 fle jpi mycenter transfertool gerber rs274x matrix flag d l c lps 1.3 debian docker setup.sh 測高 height zones rigid 剛性測高點 跳噴 腔體 cavity koz pip 填錫' },
+    { sec: 'cal', label: '16 步完整機台校正 SOP（C23S 防呆、Conveyor Level ≤100µm、Pitching Head 2）與 CPK ±54µm 驗收', k: '校正 calibration sop 16步 c23s l-012-0383c l-010-0574 4004901 l-039-0225 k-038-0193 laser conveyor level 100 illumination camera xy nozzle paper pitching stop pin cpk 54 dispenseevalboard' },
+    { sec: 'pm', label: '日週月自主保養、年度 2000h PM Kit 4008515、6000h 電池 4004274、Alvania/OKS270/KLÜBER 油脂與 19 張電路圖', k: 'pm 保養 2000 6000 4008515 4004274 4007221 4005013 d-032-0129 4007567 4007516 電池 濾芯 o-ring ball plunger pin gauge loctite 222 alvania ep2 4005558 nok kluber 4007429 oks 270 電路圖 氣路圖 schematic pneumatic cb xmb xwgb4 pzps2' },
+    { sec: 'fix', label: 'MY700 終端機指令、Error 255/CB 4027503、DNS netsetup、Holder Type=1 EEPROM、2400001、AS拉絲與 JPI 壓縮', k: '指令 alt+f3 ifconfig ethtool netsetup backup restore reboot error 255 canic4 4027503 cmot5 dns holder type 1 eeprom repair 2400001 頻率 as 拉絲 牽絲 fle-jpi aegisopt access engine dao.dbengine.120 compactdatabase 1100001 211002052 4037955 4007072' },
+    { sec: 'quiz', label: 'MY700 新人 30 天學習路線、15 題初／中級筆試即時自測與 10 項實作評核清單', k: '考題 考試 測驗 quiz 認證 新人 30天 學習路線 實作 筆試' }
+  ];
+
+  const st = {
+    sec: 'specs',
+    ejFilter: 'ALL',
+    boxFilter: 'ALL',
+    lfFilter: 'ALL',
+    pasteQ: '',
+    quizAns: {}
+  };
+
+  function loadMap(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; }
+  }
+  function saveMap(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch {}
+  }
+
+  window.my700SetSec = function (sec, silent) {
+    if (!SECTIONS.some(s => s.id === sec)) sec = 'specs';
+    st.sec = sec;
+    if (!silent) window.renderMy700Tab();
+  };
+
+  window.my700CopyShare = function () {
+    const base = window.location.origin && window.location.origin.startsWith('http')
+      ? window.location.origin + window.location.pathname
+      : 'https://hankkon.github.io/hermes-tct-portal/';
+    const url = `${base}?tab=my700&sec=${encodeURIComponent(st.sec)}`;
+    copyText(url, '已複製本頁教學連結，可直接貼到 LINE 分享給同事');
+  };
+
+  window.my700CopyCmd = function (idx) {
+    const item = COMMANDS[idx];
+    if (item) copyText(item.cmd, `已複製指令：${item.label}`);
+  };
+
+  window.my700SetPasteFilter = function (key, val) {
+    st[key] = val;
+    if (key === 'pasteQ') {
+      const tb = document.getElementById('my700PasteBody');
+      const cnt = document.getElementById('my700PasteCount');
+      if (tb && cnt) {
+        const list = getFilteredPastes();
+        cnt.textContent = `原廠 V19 認證錫膏 × 過濾盒顏色 × 氮氣回焊查詢（顯示 ${list.length} / ${PASTES.length} 筆）`;
+        tb.innerHTML = renderPasteRows(list);
+        return;
+      }
+    }
+    window.renderMy700Tab();
+  };
+
+  function getFilteredPastes() {
+    const kw = st.pasteQ.trim().toLowerCase();
+    return PASTES.filter(p => {
+      if (st.ejFilter !== 'ALL' && !p.e.includes(st.ejFilter)) return false;
+      if (st.boxFilter !== 'ALL' && p.box !== st.boxFilter) return false;
+      if (st.lfFilter !== 'ALL' && p.lf !== st.lfFilter) return false;
+      if (kw && ![p.v, p.n, p.a, p.e, p.box, p.n2].join(' ').toLowerCase().includes(kw)) return false;
+      return true;
+    });
+  }
+
+  function renderPasteRows(list) {
+    return list.length ? list.map(p => `<tr>
+      <td><strong>${esc(p.v)}</strong></td>
+      <td><strong>${esc(p.n)}</strong></td>
+      <td>${esc(p.a)}</td>
+      <td><span class="tag tag-blue">${esc(p.e)}</span></td>
+      <td>${esc(p.c)}</td>
+      <td>${esc(p.lf)} / ${p.hf==='Y'?'無鹵':'含鹵'} / ${esc(p.f)}</td>
+      <td>${esc(p.d)}</td>
+      <td>${esc(p.vol)}</td>
+      <td>${p.n2 === '不需要' ? '<span style="color:var(--muted);">不需要</span>' : `<span class="tag tag-amber">${esc(p.n2)}</span>`}</td>
+      <td><span class="tag ${p.box==='Red'?'tag-red':''}" style="${p.box==='Black'?'background:#18181B;color:#FAFAFA;border:1px solid #3F3F46;':''}">${esc(p.box)}</span></td>
+    </tr>`).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">查無符合條件的認證錫膏</td></tr>';
+  }
+
+  window.my700ToggleCal = function (n) {
+    const m = loadMap(CAL_KEY);
+    m[n] = !m[n];
+    saveMap(CAL_KEY, m);
+    window.renderMy700Tab();
+  };
+
+  window.my700ResetCal = function () {
+    saveMap(CAL_KEY, {});
+    showToast('已重置 16 步校正檢核表');
+    window.renderMy700Tab();
+  };
+
+  window.my700TogglePrac = function (idx) {
+    const m = loadMap(PRAC_KEY);
+    m[idx] = !m[idx];
+    saveMap(PRAC_KEY, m);
+    window.renderMy700Tab();
+  };
+
+  window.my700ResetPrac = function () {
+    saveMap(PRAC_KEY, {});
+    showToast('已重置實作檢核清單');
+    window.renderMy700Tab();
+  };
+
+  window.my700AnswerQuiz = function (qIdx, optIdx) {
+    st.quizAns[qIdx] = optIdx;
+    window.renderMy700Tab();
+  };
+
+  window.my700ResetQuiz = function () {
+    st.quizAns = {};
+    showToast('已重置測驗作答紀錄');
+    window.renderMy700Tab();
+  };
+
+  function renderSpecs() {
+    return `
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">MY700JP / MY700JD / MY700JX 機型定位與核心平台</div>
+          <span class="tag tag-blue">官方規格書 V17</span>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table>
+              <thead><tr><th>項目</th><th>MY700JP（噴錫機）</th><th>MY700JD（噴膠機）</th><th>MY700JX（錫膠雙用）</th></tr></thead>
+              <tbody>
+                <tr><td><strong>核心介質</strong></td><td>錫膏（Solder Paste）</td><td>紅膠／SMA／其他膠材</td><td>錫膏 ＋ 膠材</td></tr>
+                <tr><td><strong>噴射原理</strong></td><td>Piezo 壓電螺桿噴頭（Ejector）</td><td>氣動閥（HV-2000JD / Advanjet）</td><td>雙系統相容</td></tr>
+                <tr><td><strong>單點體積／點徑</strong></td><td>5–35 nL；最小 330 µm（Fine pitch 可達 180–225 µm）</td><td>5–1000 nL；最小 250 µm（噴嘴 50–400 µm）</td><td>兩者皆支援</td></tr>
+                <tr><td><strong>針筒規格</strong></td><td>30 cc 專用管</td><td>5 / 10 / 30 cc</td><td>兩者皆支援</td></tr>
+                <tr><td><strong>速度與精度</strong></td><td colspan="3">標準 <strong>720,000 DPH</strong> / 高速選配 <strong>1,080,000 DPH</strong> ・ X/Y 線性馬達 <strong>3g</strong> ・ 解析度 <strong>0.2 µm</strong> ・ FOV 16×16 mm ・ 單點重複精度 3σ ±35 µm（AG 實務公差 ±54 µm）</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-head"><div class="panel-title">裝機／移機廠務核對表</div></div>
+              <div class="panel-body" style="font-size:0.75rem;line-height:1.65;">
+                <div><strong>基板能力：</strong>板厚 0.4–6.0 mm｜板面限高 35 mm｜板底 25 mm｜板邊 上3 / 下4 mm｜翹曲 ±2 mm（或對角 0.4%）｜最重 5 kg｜最小 70×40 mm｜單軌寬 580 / 雙軌 310 mm</div>
+                <div style="margin-top:6px;"><strong>樓面承重：</strong>總重 <strong>1,600 kg</strong>，四腳平均 <strong>375 kg/腳</strong>（腳距 1240×682 mm，重心 620×341 mm），佔地 843×1550 mm</div>
+                <div style="margin-top:6px;"><strong>電源：</strong>3 相 AC 200/220/240/380/400/420 V ±10%，<strong>3 kVA</strong>（峰值 4 kW）</div>
+                <div style="margin-top:6px;"><strong>壓縮空氣：</strong>MY700JP <strong>≥5 bar</strong>｜Advanjet <strong>≥6 bar</strong>｜HV-2000JD <strong>≥7 bar</strong>｜最大耗氣 250 L/min｜品質 <strong>ISO 8573-1 4-4-4</strong></div>
+                <div style="margin-top:6px;"><strong>環境：</strong>18–32 °C（Type 6 錫膏如 AR/BA 須收緊至 <strong>21–25 °C</strong>）、30–80% RH、Class 10,000、海拔 &lt;1000 m、噪音 68 dB(A)</div>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-head"><div class="panel-title">客戶升級／改機必核對清單</div></div>
+              <div class="panel-body" style="font-size:0.75rem;line-height:1.65;">
+                <div style="font-weight:700;color:var(--text-strong);margin-bottom:4px;">1. 導入 BA 精密噴頭（必核對 3 要件）</div>
+                <div>• 已開通 <code>option fine pitch</code> 授權</div>
+                <div>• 已配備 <strong>清洗站（Cleaning Station）</strong></div>
+                <div>• 拆檢頭卡（Head Control Unit）確認標籤為 <strong><code>CMOT5</code></strong>（舊版 <code>CMOT3</code> 不支援）</div>
+                <div style="font-weight:700;color:var(--text-strong);margin:10px 0 4px;">2. 噴錫（JP）加裝噴膠（Advanjet）選配</div>
+                <div>• 噴膠軟體 Option + Advanjet Valve + 針筒支架 (10/30cc)</div>
+                <div>• 噴膠專用清潔站 + Level Sensor 升級</div>
+                <div>• <strong>Holder Unit with Raised Motor（料號 <code>4026077</code>）</strong> + 氣壓 ≥6 bar</div>
+                <div style="font-weight:700;color:var(--text-strong);margin:10px 0 4px;">3. MY700 vs 鋼板（HC-850）分工</div>
+                <div>大批量平面板用鋼板（CT &lt;60s）；MY700 專攻 <strong>NPI 打樣改版、Deep Cavity 深腔、PIP 貫孔補錫、PoP 堆疊、BA+AG 大小點混搭</strong>。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderPaste() {
+    const filtered = getFilteredPastes();
+
+    return `
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">六大噴頭（Ejector）選型對照表</div>
+          <span class="tag tag-blue">V19 原廠規格 ＋ BA 實機數據</span>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>噴頭</th><th>定位與適用 Pitch</th><th>點徑 (µm)</th><th>體積 (nL)</th><th>噴印高度</th><th>3σ 位置</th><th>關鍵實務說明</th></tr></thead>
+              <tbody>
+                ${EJECTORS.map(e => `<tr>
+                  <td><strong style="color:var(--text-strong);">${esc(e.model)}</strong></td>
+                  <td>${esc(e.pitch)}</td>
+                  <td style="white-space:pre-line;">${esc(e.dot)}</td>
+                  <td style="white-space:pre-line;">${esc(e.vol)}</td>
+                  <td style="white-space:pre-line;">${esc(e.h)}</td>
+                  <td>${esc(e.s3)}</td>
+                  <td style="font-size:0.72rem;color:var(--muted);">${esc(e.note)}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="my700-callout danger">
+        <strong>過濾盒（Filter Box）與紅膠鐵律：</strong>
+        紅盒與黑盒<strong>絕對不可混用</strong>，且<strong>每顆過濾盒最多只能搭配 2 支錫膏</strong>（第 3 支必換）。
+        全新未拆封 <strong>Advanjet 紅膠噴頭須室溫密封保存、嚴禁冷凍</strong>；且 Advanjet <strong>只能安裝在 2 號頭（Head 2）</strong>。
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title" id="my700PasteCount">原廠 V19 認證錫膏 × 過濾盒顏色 × 氮氣回焊查詢（顯示 ${filtered.length} / ${PASTES.length} 筆）</div>
+        </div>
+        <div class="panel-body">
+          <div class="toolbar">
+            <input type="text" placeholder="搜尋廠牌、型號、合金 (例: LFAC60, SS4M, Alpha)..." value="${esc(st.pasteQ)}" oninput="my700SetPasteFilter('pasteQ', this.value)" style="flex:1;min-width:200px;" />
+            <select onchange="my700SetPasteFilter('ejFilter', this.value)">
+              <option value="ALL" ${st.ejFilter==='ALL'?'selected':''}>全部噴頭</option>
+              ${['AG','AS','AQ','AR','BA','AP'].map(x => `<option value="${x}" ${st.ejFilter===x?'selected':''}>${x} 噴頭</option>`).join('')}
+            </select>
+            <select onchange="my700SetPasteFilter('boxFilter', this.value)">
+              <option value="ALL" ${st.boxFilter==='ALL'?'selected':''}>紅／黑過濾盒</option>
+              <option value="Black" ${st.boxFilter==='Black'?'selected':''}>Black 黑盒</option>
+              <option value="Red" ${st.boxFilter==='Red'?'selected':''}>Red 紅盒</option>
+            </select>
+            <select onchange="my700SetPasteFilter('lfFilter', this.value)">
+              <option value="ALL" ${st.lfFilter==='ALL'?'selected':''}>有鉛／無鉛</option>
+              <option value="LF" ${st.lfFilter==='LF'?'selected':''}>無鉛 (LF)</option>
+              <option value="Pb" ${st.lfFilter==='Pb'?'selected':''}>有鉛 (Pb)</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>廠牌</th><th>錫膏型號</th><th>合金</th><th>噴頭</th><th>粉徑</th><th>鉛/鹵/助焊</th><th>點徑 (µm)</th><th>體積 (nL)</th><th>回焊氮氣 O₂</th><th>過濾盒</th></tr></thead>
+              <tbody id="my700PasteBody">${renderPasteRows(filtered)}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderOps() {
+    return `
+      <div class="my700-callout danger">
+        <strong>6 條不可違反的安全紅線：</strong><br/>
+        1. <strong>強力永久磁鐵</strong>：Y 橫樑後方與機架含強磁，配戴心律調節器遠離，<strong>嚴禁鐵器工具、手錶、磁卡靠近</strong>（防夾斷手指）。<br/>
+        2. <strong>插拔料匣必按急停（EMO）</strong>：復歸時順時針旋起再點觸控螢幕任意鍵。<br/>
+        3. <strong>嚴禁直接轉斷總電源關機</strong>：必在「退出」點「關機」，待螢幕完全斷電後才旋斷總開關。<br/>
+        4. <strong>嚴禁在「校準點」與「皮帶」使用酒精（IPA）</strong>。<br/>
+        5. <strong>滅火僅限 CO₂ 或乾粉滅火器</strong>，嚴禁用水。<br/>
+        6. <strong>嚴禁短接安全門互鎖開關</strong>，每月必做安全系統雙手推力驗證。
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">日常標準開關機與生產 4 步 SOP</div></div>
+          <div class="panel-body" style="font-size:0.76rem;line-height:1.7;">
+            <div><strong>1. 開機初始化：</strong>確認電／氣（≥5 bar）正常 → 順時針開總電源 → 登入 JPSys → 跳出「是否啟動硬體」點<strong>是</strong> → 等待按鈕由灰變彩。</div>
+            <div style="margin-top:8px;"><strong>2. 安裝料匣：</strong>點安裝料匣 → 按 EMO 裝入已回溫料匣 → 關門釋放 EMO → 自動校準通過即可用（不通過先點「清洗」或「延長清洗」）。</div>
+            <div style="margin-top:8px;"><strong>3. 下載與量產：</strong>程式頁籤選目標程式 → 點右下角「下載程式」→ 點左下角「開始」→ 輸入批次／數量確認 → 放板自動噴印。</div>
+            <div style="margin-top:8px;"><strong>4. 收匣與關機：</strong>每日結束或<strong>停機 &gt;5 小時</strong>，點移除料匣 → 按 EMO 取下 → 擦噴嘴貼封口膠帶<strong>直立冷藏</strong> → 「退出 → 關機」→ 螢幕斷電再斷總開關。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">料匣與錫膏準備 6 大鐵律</div></div>
+          <div class="panel-body" style="font-size:0.76rem;line-height:1.7;">
+            <div><strong>1. 回溫 ≥30 分鐘：</strong>冰箱（5±5 °C）取出後室溫自然回溫，<strong>嚴禁烤箱或吹風機加熱</strong>。</div>
+            <div style="margin-top:6px;"><strong>2. 新錫膏擠掉前段：</strong>接過濾盒前先擠掉管口一小段，排除氧化與氣泡。</div>
+            <div style="margin-top:6px;"><strong>3. 過濾盒管控：</strong>核對紅／黑顏色，每盒<strong>最多配 2 支錫膏</strong>。</div>
+            <div style="margin-top:6px;"><strong>4. 設定錫膏量：</strong>進 <code>System → Service → Jetting → EEPROM</code>（或換料精靈）登錄型號與克數（初始 100 g）。</div>
+            <div style="margin-top:6px;"><strong>5. 短期停放（&lt;5 天）：</strong>擦淨噴嘴貼膠帶、直立冷藏。</div>
+            <div style="margin-top:6px;"><strong>6. 長期停放（&gt;5 天）：</strong>換上 <strong>Conditioner 保護膠（IF-PS30）</strong>跑 <strong>Extended Purge</strong> 排空錫膏並封口冷藏；啟用前再以錫膏延長清噴洗出。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">現場老手 10 條保命備忘（Operator Training 實戰整理）</div></div>
+        <div class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;font-size:0.74rem;line-height:1.55;">
+          <div class="my700-callout" style="margin:0;"><strong>1. 測高點禁落錫膏：</strong>改測高點一律放在乾淨平整綠漆面，避開焊墊與通孔。</div>
+          <div class="my700-callout" style="margin:0;"><strong>2. 反光板材對策：</strong>金色／高反光面雷射易失敗，優先移至啞光綠漆或確認平直後改固定高度。</div>
+          <div class="my700-callout" style="margin:0;"><strong>3. 抓不到 Mark 點：</strong>先關 <code>Fiducial on the fly</code> 靜態找第一顆，定位後再開回恢復速度。</div>
+          <div class="my700-callout" style="margin:0;"><strong>4. 廢料杯 2/3 滿必換：</strong>含校準站、空氣／真空清潔站與稱重站，防噴濺污染光學系統。</div>
+          <div class="my700-callout" style="margin:0;"><strong>5. 校準紙見紅線即換：</strong>換捲必撕掉舊紙頭、拉平送入插槽，勿刮傷內部不鏽鋼薄片。</div>
+          <div class="my700-callout" style="margin:0;"><strong>6. 直通模式免治具：</strong>僅讓 PCB 過機到貼片機時切 <code>Pass-through</code>，不需裝料匣或治具。</div>
+          <div class="my700-callout" style="margin:0;"><strong>7. 拼板未裝滿停機：</strong>直接點介面「跳過該單板（Exclude PCB）」即可續跑。</div>
+          <div class="my700-callout" style="margin:0;"><strong>8. 強行抽板後必復位：</strong>異常拉板後須執行清空輸送帶／感測器復位及翻板機歸零。</div>
+          <div class="my700-callout" style="margin:0;"><strong>9. 大改參數前必備份：</strong>執行 <code>Save system status</code> ＋ 終端機 <code>backup</code>。</div>
+          <div class="my700-callout" style="margin:0;"><strong>10. 嚴守噴頭保固：</strong>禁用未認證錫膏、嚴禁擅自拆解壓電核心。</div>
+        </div>
+      </div>`;
+  }
+
+  function renderCassette() {
+    return `
+      <div class="my700-callout ok">
+        <strong>修改參數後標準套用順序：</strong>
+        右上角依序點 <strong><code>Save Parameters</code> → <code>Revert Parameters</code>（確認未誤改他項）→ <code>Apply Parameters</code></strong>；更換料架或大改參數後<strong>務必立刻做一次 Cassette 校準</strong>。
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="panel" style="margin:0;">
+          <div class="panel-head"><div class="panel-title">🟢 可依產品微調（6 頁）</div></div>
+          <div class="panel-body" style="font-size:0.73rem;line-height:1.65;">
+            <div><strong>01 Applicator：</strong><code>Nominal Shooting Height</code>（AG 650–700 / AS 750 µm）與 <code>Shooting Height Check</code>（必勾選防撞頭）</div>
+            <div><strong>02 Calibration：</strong>校準點陣、Pitch、直徑、頻率、Retries (3)</div>
+            <div><strong>03 Cartridge Pressure：</strong>恆壓 <code>Always On</code>、<code>Off Delay 5s</code>、清洗 110 kPa；過高爆點、過低斷錫</div>
+            <div><strong>12 Purge：</strong>開印前預吐錫（預設 100 點 / 370 µm / 160 Hz）</div>
+            <div><strong>13 Scripts：</strong><code>OnjetTimer = 300s</code>（閒置 5 分鐘自動洗，停線禁關）</div>
+            <div><strong>14 Temperature：</strong>控溫穩黏度，出區間自動清噴</div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin:0;">
+          <div class="panel-head"><div class="panel-title">🔴 原廠預設・禁亂動（4 頁）</div></div>
+          <div class="panel-body" style="font-size:0.73rem;line-height:1.65;">
+            <div><strong>06 Dot Size：</strong>5 段點徑體積出廠表（AG JP501：299/5.38 → 370/9.77 → 429/14.04 → 482/18.85 → 532/22.20）</div>
+            <div><strong>07 Ejector：</strong>清洗流量監控 <strong>0.7–2.2 L/min</strong>，<strong>警告 0.8 L/min</strong>，OutOfRange Max 5s</div>
+            <div><strong>08 Jet Pulse：</strong>壓電脈衝波形、頻率 150–300 Hz、偏移 56–67 µs、出口速 22.5–37.9 m/s</div>
+            <div><strong>09 Media：</strong>錫膏名稱、密度（3899 kg/m³）、初重 100g、損耗 20%；換料選對檔即可</div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin:0;">
+          <div class="panel-head"><div class="panel-title">⚪ 視選配配置（5 頁）</div></div>
+          <div class="panel-body" style="font-size:0.73rem;line-height:1.65;">
+            <div><strong>04 Cleaning Station：</strong>無自動清洗站維持預設</div>
+            <div><strong>05 Dot Counters：</strong>噴點壽命計數器（0 = 未啟用停線）</div>
+            <div><strong>10 MFC Gain：</strong>稱重回授增益（需稱重站，目標 200 點 / 5 mg ±5%）</div>
+            <div><strong>11 MTV：</strong>微型閥噴嘴（400V，Piezo 機無此項）</div>
+            <div><strong>15 Transition / Underfill：</strong>助焊劑／底填膠專用，純噴錫維持不勾選</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">實機參數黃金對照：AG vs BA vs AR</div></div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>關鍵參數</th><th>AG（JP501 / LFAC19）</th><th>BA（Senju LFAC60）</th><th>AR01（Senju LFAC60）</th><th>實務差異</th></tr></thead>
+              <tbody>
+                <tr><td><strong>點徑範圍</strong></td><td>299–532 µm</td><td><strong>180–330 µm</strong></td><td>210–270 µm</td><td>BA 最大點 ≈ AG 最小點，完美互補</td></tr>
+                <tr><td><strong>單點體積</strong></td><td>5.38–22.20 nL</td><td><strong>1.09–5.44 nL</strong></td><td>1.52–3.45 nL</td><td>BA 約為 AG 的 1/4</td></tr>
+                <tr><td><strong>校準點陣與 Pitch</strong></td><td>13×9 @ 0.7 mm</td><td><strong>15×15 @ 0.5 mm</strong></td><td>15×15 @ 0.5 mm</td><td>BA 更密更細</td></tr>
+                <tr><td><strong>校準直徑 / 頻率</strong></td><td>370 µm / <strong>160 Hz</strong></td><td>220 µm / <strong>300 Hz</strong></td><td>220 µm / <strong>300 Hz</strong></td><td>BA 速度快近 1 倍</td></tr>
+                <tr><td><strong>生產推錫氣壓</strong></td><td><strong>170 kPa</strong></td><td><strong>250 kPa</strong></td><td><strong>250 kPa</strong></td><td>BA 高 47%（換架必重設）</td></tr>
+                <tr><td><strong>噴頭設定溫度</strong></td><td><strong>31 °C</strong> (26–35°C)</td><td><strong>36 °C</strong> (32–38°C)</td><td>依配方</td><td>BA 高 5 °C</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderProg() {
+    return `
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">傳統架構：MYCenter + FLE + JPI 3.6（7 步 SOP）</div>
+            <span class="tag">Windows</span>
+          </div>
+          <div class="panel-body" style="font-size:0.75rem;line-height:1.65;">
+            <div><strong>1. JMC 建 Purpose：</strong><code>Knowledge Base → Purpose Editor</code> 綁定噴頭＋錫膏、頻率（如 160–160 Hz）與點徑上下限。</div>
+            <div style="margin-top:6px;"><strong>2. MYCenter 4.2 轉 Gerber：</strong>開 RS274X (<code>.GBX</code>) → 關多餘層 → <code>Erase objects</code> <strong>只留 Mark 與待噴焊墊</strong> → <code>Lands</code> 建單個／搜尋批量焊墊（變綠）→ <code>Export Land patterns</code>。</div>
+            <div style="margin-top:6px;"><strong>3. FLE Express 拼板：</strong>免密碼登入 → <code>New Assembly</code> → 匯入 CAD → <code>Add Panel Frame</code> → 建 <strong>Panel / Circuit Fiducial</strong> → <code>Create Matrix</code> → <code>Part assignments</code> 存檔。</div>
+            <div style="margin-top:6px;"><strong>4. 進入 JPI：</strong>全選焊墊啟動 <code>Jet Printing Interface</code> → 指定 <code>JP Group</code> 與 <code>Purpose</code>。</div>
+            <div style="margin-top:6px;"><strong>5. Flag 狀態與匹配：</strong><code>D</code> 未匹配（按 <code>Auto Match</code> 變藍）、<code>L</code> 封裝修改、<code>C</code> 單元件修改。</div>
+            <div style="margin-top:6px;"><strong>6. Deposit Editor：</strong>調偏移、尺寸、體積與順序（<code>First / Normal / Last</code>）→ <code>Preview</code> → <code>Generate Program</code> 看點數與 CT。</div>
+            <div style="margin-top:6px;"><strong>7. TransferTool（免加密狗）：</strong>選程式 → <code>Start</code> → 確認 <code>Target Layout</code> → <code>Transfer</code> 傳送至機台 IP。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">新世代架構：LPS 1.3 (Debian 12.7 + Docker)</div>
+            <span class="tag tag-green">新一代主力</span>
+          </div>
+          <div class="panel-body" style="font-size:0.75rem;line-height:1.65;">
+            <div><strong>安裝方式：</strong>灌好原廠 <code>lps-debian-12.7-amd64</code> 後，將 <code>line-programming-system_1.3.0.deb</code> 與 <code>setup.sh</code> 放同目錄執行：</div>
+            <div class="my700-code-row" style="margin-top:8px;">
+              <code>sudo bash line-programming-system_1.3.0.setup.sh</code>
+              <button class="btn btn-ghost btn-xs" onclick="my700CopyCmd(4)">複製指令</button>
+            </div>
+            <div style="margin-top:8px;"><strong>核心優勢與建議學習順序：</strong></div>
+            <div>• 瀏覽器／現代化操作，整合 Gerber 匯入、元件對齊、快速回饋與分層檢視</div>
+            <div>• <strong>入門 6 主題：</strong>單板程序 → 同角度拼板 → 不同角度拼板 → 大板 → 替代料 → Customer / Global 封裝調用規則</div>
+            <div>• <strong>進階必學：</strong>Panel Level 元件檔匯入、無 PCB Mark 處理、Custom Templates 與 Fallback/Recovery</div>
+            <div style="margin-top:8px;color:var(--muted);">提示：協助客戶排錯前，先於軟體 <code>Help → About</code> 確認是 FLE+JPI 還是 LPS 1.3。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">測高系統（Height Zones ＆ Rigid Height Points）</div></div>
+          <div class="panel-body" style="font-size:0.75rem;line-height:1.65;">
+            <div>• <strong>±2 mm 自動補償：</strong>Z 軸伺服依高度矩陣動態補償板翹，自動生成的淺藍方塊預設落在焊點上避開鏤空孔。</div>
+            <div style="margin-top:6px;">• <strong>4 種分區模式（<code>Edit → Height Zones</code>）：</strong><code>One Zone Per PCB</code>（預設）、<code>Single Zone</code>（平整多子板提速）、<code>Multiple Zones</code>（已合併 CAD / 孤島群）、<code>Clone Current PCB</code>（調好一子板複製全部）。</div>
+            <div style="margin-top:6px;">• <strong>剛性測高點（Rigid）：</strong>首板全測當樣板，後續板只測 Rigid；若 Rigid <strong>&gt;3 點</strong>且落差超限自動觸發全板重測。嚴重變形板可開啟 <code>Always Perform Extended Height Measurement = On</code>。</div>
+            <div style="margin-top:6px;">• <strong>編輯快捷鍵：</strong><code>Alt+方向鍵</code> 微調、<code>Shift+方向鍵</code> 粗調、<code>+/-</code> 縮放；每區至少留 1 測高點與 1 剛性點，否則邊框變紅無法存檔。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">3.17 腔體噴射（Deep Cavity）與實測讓位 KOZ</div></div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>條件 / 腔體深度</th><th>噴高 / 讓位安全距離 (KOZ)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>原廠 3.17 規範</strong><br/>標準 &lt;6 mm / 深腔 &lt;2.24 mm</td><td>周邊四向機構讓位分別須保留 <strong>&gt;3.5 / &gt;4 / &gt;7 / &gt;15 mm</strong>（依鎖固座與相機方位）</td></tr>
+                  <tr><td><strong>實測 ≤ 0.6 mm</strong>（噴高 800 µm）</td><td>四向 <strong>無限制</strong>（Min Pad 350 µm）</td></tr>
+                  <tr><td><strong>實測 0.6 – 3.1 mm</strong>（噴高 800 µm）</td><td>上／下／左／右 <strong>KOZ 皆 6 mm</strong></td></tr>
+                  <tr><td><strong>實測 3.1 – 5.0 mm</strong>（噴高 800 µm）</td><td><strong>上 6 / 右 6 / 左 9 / 下 17 mm</strong></td></tr>
+                  <tr><td><strong>PIP 通孔補錫實測</strong></td><td>PTH Ø1.02 / Ø1.19 mm 回焊填錫率達 <strong>80% / 60%</strong>（量產需評估底部封孔治具）</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderCal() {
+    const m = loadMap(CAL_KEY);
+    const doneCnt = CAL_STEPS.filter(s => m[s.n]).length;
+    const pct = Math.round((doneCnt / CAL_STEPS.length) * 100);
+
+    return `
+      <div class="my700-callout warn">
+        <strong>校正三大鐵律：</strong>
+        進入 <code>Service → Machine Calibration</code> 前機台須為 <strong><code>Idling</code></strong>；
+        任何項目出現異常數據<strong>絕對不要按 <code>Accept Result</code></strong>；
+        每次通過務必核對右側 <strong><code>Last Accepted</code> 時間戳記已更新</strong>，拆裝治具一律先按 EMO。
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">16 步完整機台校正 SOP（現場可打勾防呆：${doneCnt} / ${CAL_STEPS.length}，${pct}%）</div>
+          <button class="btn btn-ghost btn-xs" onclick="my700ResetCal()">重置勾選</button>
+        </div>
+        <div class="panel-body" style="padding:10px 14px;">
+          <div class="my700-progress" style="margin-bottom:10px;"><div style="width:${pct}%"></div></div>
+          <div style="border:1px solid var(--border);border-radius:6px;overflow:hidden;">
+            ${CAL_STEPS.map(s => {
+              const ok = !!m[s.n];
+              return `<label class="my700-chk-row ${ok ? 'is-done' : ''}">
+                <input type="checkbox" ${ok ? 'checked' : ''} onchange="my700ToggleCal(${s.n})" />
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="mono-id">#${String(s.n).padStart(2,'0')}</span>
+                    <strong class="my700-chk-title" style="color:var(--text-strong);">${esc(s.name)}</strong>
+                    <span class="tag ${s.c23s ? 'tag-amber' : ''}">${s.c23s ? '裝 C23S' : '無 C23S'}</span>
+                    <span class="tag tag-blue">${esc(s.tool)}</span>
+                  </div>
+                  <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">${esc(s.note)}</div>
+                </div>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">校正必備治具料號速查</div></div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>治具名稱</th><th>原廠料號</th></tr></thead>
+                <tbody>
+                  <tr><td>C23S 校正治具組</td><td><code>L-012-0383C</code></td></tr>
+                  <tr><td>灰色反光標準卡（REF CARD GREY）</td><td><code>L-010-0574</code></td></tr>
+                  <tr><td>相機 / XY 校正治具板</td><td><code>4004901</code> / <code>4004942</code></td></tr>
+                  <tr><td>DispenseEval 測試治具板</td><td><code>L-039-0225</code></td></tr>
+                  <tr><td>專用亮面白紙（Glossy White Paper）</td><td><code>K-038-0193</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">移機／PM 後 CPK 驗收標竿（AG 實戰基準）</div></div>
+          <div class="panel-body" style="font-size:0.74rem;line-height:1.6;">
+            <div style="margin-bottom:8px;">測試佈局：<code>DISPENSEEVALBOARD_ACCURACY4</code> ・ 治具 <code>L-039-0225</code> + <code>K-038-0193</code> ・ AG 位置公差 <strong>±54 µm</strong> ・ 驗收門檻 <strong>Cpk &gt; 1.0</strong></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>測試點徑</th><th>X 軸 Cpk 基準</th><th>Y 軸 Cpk 基準</th><th>判定</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>330 µm</strong></td><td>1.10</td><td>1.26</td><td><span class="tag tag-green">PASS</span></td></tr>
+                  <tr><td><strong>400 µm</strong></td><td>1.52</td><td>1.72</td><td><span class="tag tag-green">PASS</span></td></tr>
+                  <tr><td><strong>470 µm</strong></td><td>1.65</td><td>1.77</td><td><span class="tag tag-green">PASS</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderPm() {
+    return `
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">操作員自主保養（日 / 週 / 月）</div></div>
+          <div class="panel-body" style="font-size:0.74rem;line-height:1.65;">
+            <div><strong>每日：</strong>檢查料匣導銷與背面殘錫、擦噴嘴貼膠帶冷藏（HV2000 膠頭用 3mm 內六角拆洗隔膜/O-ring）；擦料匣接口與傳輸台；查校準高度感測器自由下壓、廢料杯 &lt;2/3、校準紙無紅線；查清潔站 O-ring、擋銷與真空吸盤。</div>
+            <div style="margin-top:8px;"><strong>每週：</strong>查空壓水分離器排水管有無積水；微濕軟布擦螢幕（禁摩擦劑）；核對警告標籤。</div>
+            <div style="margin-top:8px;"><strong>每月：</strong>吸塵器清通風濾網 ＋ <strong>強制安全系統測試</strong>（開機狀態測急停／前後門切換，開門手推 Y 橫樑與 X 工作台應有明顯較大阻力，若與斷電輕推無異立刻停機叫修）。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">潤滑油品與鎖固鐵律（4008178 PM Guide）</div></div>
+          <div class="panel-body" style="font-size:0.74rem;line-height:1.65;">
+            <div>• <strong><code>4005558</code> ALVANIA-EP2：</strong>X 軸 (2油嘴)、Y 龍門後方 (4油嘴)、Z/KR 滑軌螺桿、內軌道導軌與凸輪軸（配 THK 油槍 <code>K-035-0094</code>，<strong>禁沾皮帶與光學尺</strong>）。</div>
+            <div style="margin-top:6px;">• <strong><code>4007429</code> NOK KLÜBER / <code>K-013-0014</code> OKS 270：</strong>O-ring 專用。<strong>⚠️ 嚴禁兩者混用！</strong>換油種前必徹底擦淨舊油。</div>
+            <div style="margin-top:6px;">• <strong>Loctite 222：</strong>M4 以下小螺絲僅點極微量並擦除溢膠，切勿誤用高強度 243/271。</div>
+            <div style="margin-top:6px;">• <strong>Ball Plunger 定位：</strong>必用 <strong><code>ø 5 mm pin gauge</code></strong>，旋入至鋼珠全壓入且本體輕觸量規。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">2000h 年度 PM Kit（<code>4008515</code>）＆ 6000h 三年必換料號表</div>
+          <span class="tag tag-amber">預估工時約 5 小時・施工前必 Backup ＋ 測掉電電池</span>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>位置</th><th>原廠料號</th><th>品名</th><th>數量</th><th>換裝要領</th></tr></thead>
+              <tbody>
+                <tr><td>整組套包</td><td><code>4008515</code></td><td><strong>PM Kit MY700</strong></td><td>1 set</td><td>每 2000 小時或 1 年（先到為準）</td></tr>
+                <tr><td>Cassette I/F</td><td><code>D-032-0129</code></td><td>STEER BLOCK L</td><td>4</td><td>1.27 mm 六角扳手，微塗 Loctite 222</td></tr>
+                <tr><td>Cassette I/F</td><td><code>4007221</code></td><td>BALL PLUNGER</td><td>4</td><td>必用 ø5 mm pin gauge 定位 + Loctite 222</td></tr>
+                <tr><td>Cassette I/F</td><td><code>4005013</code></td><td>Cassette I/F Board</td><td>2</td><td>撕保護膜、對準定位銷再鎖</td></tr>
+                <tr><td>Cassette I/F</td><td><code>4005645</code> / <code>4005644</code> / <code>4004642</code> / <code>4005810</code></td><td>Suction Cup (6) + O-ring P-39 / S-50 / P-10 (各2)</td><td>12</td><td>勿漏墊片；Plunger 內腔塗薄油防鏽</td></tr>
+                <tr><td>Base Unit</td><td><code>4003882</code> / <code>4007567</code> / <code>4007516</code></td><td>沉澱管(2) + AFM40P 濾芯(4) + ZFC54 噴嘴清潔濾芯(1)</td><td>7</td><td>同步檢視拖鏈內空壓管有無硬化龜裂</td></tr>
+                <tr><td>Holder (×2)</td><td><code>M-0940</code> / <code>M-1725</code> / <code>K-038-0134</code></td><td>O-ring 2.5×1 (6) / 17.17×1.78 (3) / 吸盤 (6)</td><td>15</td><td>雙料匣座一併更新</td></tr>
+                <tr><td><strong>6000h / 3年</strong></td><td><code>4004274</code></td><td><strong>BS05A-P24/2.2L Nippon Battery</strong></td><td><strong>1</strong></td><td>加拆 Backup Table 上蓋 9 顆螺絲深清軌道</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">原廠硬體電路圖與氣路圖代碼索引（19 張模組對照）</div></div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>系統分類</th><th>原廠圖號代碼</th><th>對應查修範圍</th></tr></thead>
+              <tbody>
+                <tr><td><strong>氣路與空壓</strong></td><td><code>Pneumatic-MY700</code> · <code>ba01214</code> · <code>ba01215</code></td><td>推錫氣壓、真空流量、料匣鎖固氣缸、清潔站</td></tr>
+                <tr><td><strong>電源與底座</strong></td><td><code>ba01574</code> · <code>ba01859</code> · <code>ba00290</code> · <code>ba01669</code> · <code>ba01861</code></td><td>MIU 主電源、EMO 安全繼電器、24V 備援電池</td></tr>
+                <tr><td><strong>核心控制板</strong></td><td><code>z-049-0360-5 (CB)</code> · <code>z-049-0502-6 (XMB)</code> · <code>ab47941 (ACB2)</code> · <code>z-039-0308-2 (CUCB)</code></td><td>Error 255 CB 板、EMO 觸發 XMB 板 (4037955)、CAN 匯流排</td></tr>
+                <tr><td><strong>頭卡／驅動／排線</strong></td><td><code>ba00298 (Cassette I/F)</code> · <code>ba00292 (PZPS2)</code> · <code>ba00294 (XWGB4)</code> · <code>ba00296 (Illum)</code> · <code>ba01645</code> · <code>ba01650/1655</code></td><td>壓電驅動、照明介面、XY 配線、拖鏈訊號／電源排線斷線</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderFix() {
+    return `
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">一鍵複製現場常用終端機與急救指令</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost btn-xs" onclick="switchTab('kb')">開啟 26 筆維修經驗庫 →</button>
+            <button class="btn btn-ghost btn-xs" onclick="switchTab('troubleshoot')">開啟離線 DR 排錯 →</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          ${COMMANDS.map((c, i) => `
+            <div class="my700-code-row">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:0.68rem;color:var(--muted);margin-bottom:2px;">${esc(c.label)}</div>
+                <code>${esc(c.cmd)}</code>
+              </div>
+              <button class="btn btn-ghost btn-xs" onclick="my700CopyCmd(${i})">複製</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">現場高頻 8 大故障秒殺速查表</div></div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>報錯 / 現象</th><th>根因</th><th>現場標準排查步驟</th></tr></thead>
+              <tbody>
+                <tr><td><strong><code>Error 255 loading servo canic4</code></strong></td><td>CAN 卡受潮 或 Conveyor 下方 CB 板故障</td><td>① 移機後先通電暖機 <strong>30 分鐘</strong>重開；② 仍報拆 Conveyor 下黑蓋查 <strong>CMOT5 燈號</strong>；③ 依手冊 <strong>Figure 46 對正地址碼</strong>整塊對調 CB 板，問題跟板走即換 <code>4027503</code>。</td></tr>
+                <tr><td><strong><code>start of JPSys failed (code 1)</code></strong></td><td>DNS <code>nameserver</code> 設了連不到的 IP</td><td><code>su root</code> → <code>netsetup</code> → <strong>Primary nameserver 留空</strong> → 存檔重開機。</td></tr>
+                <tr><td><strong><code>Holder Type = 1 (Calibration Tool)</code></strong></td><td>Cassette EEPROM 欄位異常變 1 誤判為校正工具</td><td>① 裝正常料匣(Type=0) → ② <code>Service → Jetting → Hardware</code> 把 <code>Cassette lock = Off</code> → ③ 手動換問題料匣後 <code>lock = On</code> → ④ <code>EEPROM → Repair EEPROMs</code>：<code>Check → Memory OK → Holder type = 0 → Repair</code>。</td></tr>
+                <tr><td><strong><code>Error 2400001</code> 軌跡規劃超速</strong></td><td>離線 Cassette Model 頻率過高（常見 PicoShot）</td><td>確認 Demo 板正常 → 調降離線 Cassette Model <strong>Frequency（改 240 或 180 Hz）</strong>→ 重新 Generate Program。</td></tr>
+                <tr><td><strong><code>211002052 Motor speed out of control</code></strong></td><td>換 CB 板後板型與機台狀態不一致</td><td>先出板 → 載入其他程式 → 編輯回原程式修正板子類型 → 重新進板。</td></tr>
+                <tr><td><strong>進板卡住 / 接 SMEMA 軌道不動</strong></td><td>手動模式未切自動 / 入口感測器 &lt;25</td><td><code>User Setup</code> 設自動＋正確進出方向；<code>Update &amp; Calibration</code> 確認入口感測器讀值 <strong>&gt;25</strong>（調不高換 CB 板）。前軌調寬不動於 <code>Subsystem</code> 點 <code>conw</code>（料號 <code>4007072</code>）。</td></tr>
+                <tr><td><strong>AS 噴頭大焊墊「牽絲／拉絲」</strong></td><td>噴高沿用 AG 或錫膏／點陣不匹配</td><td>① 限用認證錫膏（Senju LFAC19 黑盒 / Almit SS4M 紅盒）；② 噴高務必設 <strong>750 µm</strong>；③ 檢查溫度勿過低、氣壓勿過高；④ Deposit Editor 留點間距避免重複硬堆。</td></tr>
+                <tr><td><strong>FLE 報錯 / JPI 打不開 / 資料庫 1.94GB</strong></td><td>AEGISOPT 未啟 / 多版 Access 衝突 / <code>.mdb</code> 未壓縮</td><td>① 啟用 SQL Server (AEGISOPT)；② 刪重複 Access Engine 重裝 FLE+JPI；③ 資料庫滿先備份，系統管理員 PowerShell 執行上方 <code>DAO.DBEngine.120.CompactDatabase</code> 壓縮後換檔，再到 JMC 刪舊 Layout + Compact DBs。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderQuiz() {
+    const answered = Object.keys(st.quizAns).length;
+    const correct = Object.entries(st.quizAns).filter(([i, a]) => QUIZ_QS[Number(i)].ans === a).length;
+    const pracMap = loadMap(PRAC_KEY);
+    const pracDone = PRAC_ITEMS.filter((_, i) => pracMap[i]).length;
+
+    return `
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">MY700 初／中級筆試即時自測（已答 ${answered}/${QUIZ_QS.length}・答對 ${correct} 題）</div>
+          <button class="btn btn-ghost btn-xs" onclick="my700ResetQuiz()">全部重測</button>
+        </div>
+        <div class="panel-body">
+          ${QUIZ_QS.map((q, qi) => {
+            const pick = st.quizAns[qi];
+            const hasPick = pick !== undefined;
+            return `<div class="my700-quiz-card">
+              <div style="font-size:0.78rem;font-weight:700;color:var(--text-strong);"><span class="mono-id" style="margin-right:6px;">Q${String(qi+1).padStart(2,'0')}</span>${esc(q.q)}</div>
+              <div class="my700-quiz-opts">
+                ${q.opts.map((opt, oi) => {
+                  let cls = '';
+                  if (hasPick) {
+                    if (oi === q.ans) cls = 'is-correct';
+                    else if (oi === pick && pick !== q.ans) cls = 'is-wrong';
+                  }
+                  return `<button type="button" class="my700-quiz-opt ${cls}" onclick="my700AnswerQuiz(${qi},${oi})">${String.fromCharCode(65+oi)}. ${esc(opt)}</button>`;
+                }).join('')}
+              </div>
+              ${hasPick ? `<div style="margin-top:8px;font-size:0.72rem;color:${pick===q.ans?'var(--green)':'var(--amber)'};">${pick===q.ans?'✓ 正確！':'✕ 正解為 ' + String.fromCharCode(65+q.ans) + '。'}${esc(q.exp)}</div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">中級實作評核 10 項檢核表（${pracDone} / ${PRAC_ITEMS.length}）</div>
+            <button class="btn btn-ghost btn-xs" onclick="my700ResetPrac()">重置</button>
+          </div>
+          <div class="panel-body" style="padding:10px 14px;">
+            <div style="border:1px solid var(--border);border-radius:6px;overflow:hidden;">
+              ${PRAC_ITEMS.map((item, i) => {
+                const ok = !!pracMap[i];
+                return `<label class="my700-chk-row ${ok ? 'is-done' : ''}">
+                  <input type="checkbox" ${ok ? 'checked' : ''} onchange="my700TogglePrac(${i})" />
+                  <span class="mono-id">${String(i+1).padStart(2,'0')}</span>
+                  <span class="my700-chk-title">${esc(item)}</span>
+                </label>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">新人 30 天實戰上手路線圖</div></div>
+          <div class="panel-body" style="font-size:0.75rem;line-height:1.7;">
+            <div><strong>第 1 週｜安全與開印：</strong>熟記 6 條安全紅線、獨立開關機、回溫換料匣、換校準紙／廢料杯、Demo 板開印與直通模式。</div>
+            <div style="margin-top:8px;"><strong>第 2 週｜離線編程：</strong>完成 FLE+JPI 7 步 SOP 或 LPS 1.3 單板／同異角度拼板／大板／改錫量與噴印順序。</div>
+            <div style="margin-top:8px;"><strong>第 3 週｜調參與校正：</strong>看懂 Cassette Mode 15 頁、調測高區、獨立走完 16 步校正並驗證 CPK &gt; 1.0。</div>
+            <div style="margin-top:8px;"><strong>第 4 週｜保養與排錯：</strong>熟讀 2000h PM Kit 料號與電路圖索引，背熟 Error 255 / DNS / EEPROM / JPI 壓縮快修，完成 15 題自測與 10 項實作。</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  window.renderMy700Tab = function () {
+    const el = document.getElementById('view-my700');
+    if (!el) return;
+    const calMap = loadMap(CAL_KEY);
+    const calDone = CAL_STEPS.filter(s => calMap[s.n]).length;
+    const quizCorrect = Object.entries(st.quizAns).filter(([i, a]) => QUIZ_QS[Number(i)].ans === a).length;
+
+    const bodyMap = {
+      specs: renderSpecs,
+      paste: renderPaste,
+      ops: renderOps,
+      cassette: renderCassette,
+      prog: renderProg,
+      cal: renderCal,
+      pm: renderPm,
+      fix: renderFix,
+      quiz: renderQuiz
+    };
+
+    el.innerHTML = `
+      <div class="tct-sync-bar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="sdot sdot-green"></span>
+          <strong style="color:var(--text-strong);">MY700 部門共用實戰手冊</strong>
+          <span style="color:var(--muted);">免登入・支援無塵室離線查閱・整合原廠 V19 / JPSys 4.3 / PM Guide / 漢民實戰案例</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="my700CopyShare()">複製本頁連結給同事</button>
+        </div>
+      </div>
+
+      <div class="tct-stat-strip">
+        <div class="tct-stat-cell"><span class="tct-stat-k">認證錫膏組合</span><span class="tct-stat-v">${PASTES.length}</span></div>
+        <div class="tct-stat-cell"><span class="tct-stat-k">16 步校正進度</span><span class="tct-stat-v">${calDone}/16</span></div>
+        <div class="tct-stat-cell"><span class="tct-stat-k">現場急救指令</span><span class="tct-stat-v">${COMMANDS.length}</span></div>
+        <div class="tct-stat-cell"><span class="tct-stat-k">認證自測答對</span><span class="tct-stat-v">${quizCorrect}/${QUIZ_QS.length}</span></div>
+      </div>
+
+      <div class="my700-subnav">
+        ${SECTIONS.map(s => `<button type="button" class="subtab ${st.sec === s.id ? 'active' : ''}" onclick="my700SetSec('${s.id}')">${esc(s.label)}</button>`).join('')}
+      </div>
+
+      <div>${(bodyMap[st.sec] || renderSpecs)()}</div>
+    `;
+  };
+})();
+
+// ============================================================
 // 漢民科技 TCT 部門實戰平台 v2.0 — 路由、全站搜尋、主題與字體控制
 // ============================================================
 
@@ -3224,6 +4163,7 @@ window.importAllJson = function (e) {
     issues: ['異常追蹤看板＆處理時間軸', 'Open / Closed 狀態管理・逾期標紅・逐日處理 Log'],
     linebot: ['LINE Bot 整合戰情室（@746mlifi）', '業主訊息轉傳／截圖／貼上自動建單・全員即時同步'],
     kb: ['TCT 維修經驗庫（26 筆真實案例）', 'Error Code 全文快搜・逐步排除 SOP・匯出 Obsidian Markdown'],
+    my700: ['MY700 實戰教學手冊（部門共用）', '噴頭與 21 款認證錫膏・Cassette Mode・FLE/LPS 編程・16 步校正・PM 料號・指令快修與認證自測'],
     troubleshoot: ['無網路極短指令・AOI・DR 復原・耗材壽命', 'JPI DAO 壓縮・10 步 DR 復原・MIDAS 140g ＆ 膠閥吸嘴壽命'],
     pm: ['裝機・PM 保養・新人認證', '6 機型 Checklist・中英文 A4 客戶驗收簽核單・30/60/90 天認證'],
     micron: ['美光 MMTN 工安＆MiTAP 專業參數', '16 台月保養・15 項原廠儀器量測參數・12:00 截單日曆・個資遮罩與 LINE 回報'],
@@ -3259,6 +4199,7 @@ window.importAllJson = function (e) {
       issues: window.renderIssuesTab,
       linebot: window.renderLineBotTab,
       kb: window.renderKbTab,
+      my700: window.renderMy700Tab,
       troubleshoot: window.renderTroubleshootTab,
       pm: window.renderPmTab,
       micron: window.renderMicronTab,
@@ -3334,16 +4275,24 @@ window.importAllJson = function (e) {
         hits.push({ tab: 'parts', type: '備品', text: `${p.pn} · ${p.name}（現有 ${p.stock} / 安全 ${p.safe}）` });
       }
     });
+    (window.MY700_SEARCH_INDEX || []).forEach(g => {
+      if (g.k.toLowerCase().includes(kw)) {
+        hits.push({ tab: 'my700', sec: g.sec, type: 'MY700 教學', text: g.label });
+      }
+    });
 
     panel.classList.remove('hidden');
     panel.innerHTML = hits.length
-      ? hits.slice(0, 15).map(h => `<div class="search-hit" onclick="jumpFromSearch('${h.tab}')"><span><span class="tag tag-blue" style="margin-right:8px;">${esc(h.type)}</span>${esc(h.text)}</span><span style="color:var(--muted);">前往 →</span></div>`).join('')
+      ? hits.slice(0, 15).map(h => `<div class="search-hit" onclick="jumpFromSearch('${h.tab}','${h.sec || ''}')"><span><span class="tag tag-blue" style="margin-right:8px;">${esc(h.type)}</span>${esc(h.text)}</span><span style="color:var(--muted);">前往 →</span></div>`).join('')
       : '<div style="font-size:0.8rem;color:var(--muted);">查無相符項目</div>';
   };
 
-  window.jumpFromSearch = function (tab) {
+  window.jumpFromSearch = function (tab, sec) {
     document.getElementById('globalSearch').value = '';
     document.getElementById('globalSearchPanel').classList.add('hidden');
+    if (tab === 'my700' && sec && typeof window.my700SetSec === 'function') {
+      window.my700SetSec(sec, true);
+    }
     switchTab(tab);
   };
 
@@ -4464,7 +5413,9 @@ window.importAllJson = function (e) {
       const qs = new URLSearchParams(window.location.search);
       const qTab = qs.get('tab');
       const qIssue = qs.get('issue');
+      const qSec = qs.get('sec');
       if (qIssue) sbState.focusIssueNo = qIssue;
+      if (qSec && typeof window.my700SetSec === 'function') window.my700SetSec(qSec, true);
       if (qTab && typeof window.switchTab === 'function') window.switchTab(qTab);
     } catch {}
     const sb = initClient();
