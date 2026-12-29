@@ -3383,6 +3383,16 @@ window.importAllJson = function (e) {
     { n: 16, name: 'Calibrate Machine Sensors', tool: '一般正常 PCB', c23s: false, note: '取消勾選 Installed Stop Pin → Move to Left Edge → Calibrate → 入口讀值 >25 → Accept Result' }
   ];
 
+  const VIDEOS = [
+    { yt: 'vnfbPh3VvkQ', url: 'https://www.youtube.com/watch?v=vnfbPh3VvkQ', tag: '入門總覽', title: 'MY700 高速噴錫與點膠官方總覽（Mycronic）', desc: '零基礎認識 MY700 無鋼板高速飛行噴印與點膠運作' },
+    { yt: 'VYZbGDVTAdQ', url: 'https://www.youtube.com/watch?v=VYZbGDVTAdQ', tag: '上料必看', title: 'MY700 裝填錫膏管與過濾盒教學（Loading solder paste）', desc: '新手操作員必看：錫膏裝填、鎖固與準備標準動作' },
+    { yt: 'XHTtfU8lyME', url: 'https://www.youtube.com/watch?v=XHTtfU8lyME', tag: '噴頭維護', title: '噴頭拆裝與維護官方教學（Jet Printing - Ejector Tutorial）', desc: '壓電噴頭（Ejector）構造原理、拆裝與日常保養示範' },
+    { yt: 'mh_oH95-iys', url: 'https://www.youtube.com/watch?v=mh_oH95-iys', tag: '產線實拍', title: 'MY700 產線實機噴印作業（Solder paste jetting in action）', desc: '真實工廠產線噴印 MCU 電路板節奏與出板畫面' },
+    { yt: '7H-gpBHXsv8', url: 'https://www.youtube.com/watch?v=7H-gpBHXsv8', tag: '客戶展示', title: 'MY700JX 錫膠雙用展會實機展示', desc: '適合給客戶看 MY700JX 雙頭速度、精度與錫膠切換' },
+    { yt: 'CkYswdnbiGY', url: 'https://www.youtube.com/watch?v=CkYswdnbiGY', tag: '進階良率', title: 'MY700 × 3D SPI 閉迴路補錫整合', desc: '結合 3D SPI 自動量測回饋並閉迴路補錫的原理介紹' },
+    { yt: '', url: 'https://www.bilibili.com/video/BV1CmPTeZEv6/', tag: '中文介紹', title: 'MY700 錫膏噴印機中文展示（Bilibili）', desc: '中文講解無鋼板噴印應用與機台實拍（外開 B 站觀看）' }
+  ];
+
   const COMMANDS = [
     { label: '開啟 MY700 終端機快捷鍵', cmd: 'Alt + F3  (筆電 Fn + Alt + F3)' },
     { label: '查詢機台靜態 IP / 實體網路連線狀態', cmd: 'ifconfig && ethtool eth0' },
@@ -3424,7 +3434,7 @@ window.importAllJson = function (e) {
   ];
 
   window.MY700_SEARCH_INDEX = [
-    { sec: 'intro', label: 'MY700 基本介紹：壓電噴墨原理、外觀13部件與內部11機構、信號塔燈號、主畫面8大頁籤與14個名詞字典', k: '基本介紹 新手 入門 什麼是 原理 噴墨 外觀 部件 內部 結構 燈號 信號塔 綠燈 黃燈 紅燈 介面 螢幕 頁籤 受控停止 立即停止 專有名詞 術語 字典 layout 布圖 cfx hermes smema bad mark' },
+    { sec: 'intro', label: 'MY700 基本介紹＆7 部官方線上教學影片：壓電原理、外觀13部件、燈號、8頁籤與14名詞字典', k: '基本介紹 新手 入門 什麼是 原理 噴墨 外觀 部件 內部 結構 燈號 信號塔 綠燈 黃燈 紅燈 介面 螢幕 頁籤 受控停止 立即停止 專有名詞 術語 字典 layout 布圖 cfx hermes smema bad mark 影片 視頻 youtube bilibili 教學影片 video' },
     { sec: 'specs', label: 'MY700JP / JD / JX 規格、1600kg 樓面承重 (375kg/腳)、3相電源、5-7bar 氣壓、BA/噴膠改機清單', k: 'my700 jp jd jx 規格 承重 1600 375 電源 氣壓 5bar 6bar 7bar hc-850 鋼板 ba 噴膠 advanjet 4026077 cmot5 fine pitch' },
     { sec: 'paste', label: '6 大噴頭 (BA/AR/AG/AQ/AS/AP) 與 23 筆原廠 V19 認證錫膏、紅黑過濾盒、氮氣 O2 與紅膠儲存', k: '噴頭 ejector ba ar01 ar02 ag01 ag04 aq01 as01 ap 錫膏 paste senju lfac19 lfac60 lfac50 almit ss4m mda-5 alpha jp501 indium picoshot koki tamura aim henkel 過濾盒 filter box 紅盒 黑盒 氮氣 advanjet 紅膠 冷凍' },
     { sec: 'ops', label: '6 條安全紅線、日常開關機、料匣回溫 30 分鐘、Conditioner 長期保存與老手 10 條備忘', k: '安全 磁鐵 急停 emo 酒精 ipa 開機 關機 料匣 cassette 回溫 30分鐘 conditioner if-ps30 藍膠 廢料杯 校準紙 紅線 直通 pass-through 飛拍 fiducial' },
@@ -3442,7 +3452,8 @@ window.importAllJson = function (e) {
     boxFilter: 'ALL',
     lfFilter: 'ALL',
     pasteQ: '',
-    quizAns: {}
+    quizAns: {},
+    activeVid: -1
   };
 
   function loadMap(key) {
@@ -3469,6 +3480,14 @@ window.importAllJson = function (e) {
   window.my700CopyCmd = function (idx) {
     const item = COMMANDS[idx];
     if (item) copyText(item.cmd, `已複製指令：${item.label}`);
+  };
+
+  window.my700PlayVid = function (idx) {
+    const v = VIDEOS[idx];
+    if (!v) return;
+    if (!v.yt) { window.open(v.url, '_blank', 'noopener'); return; }
+    st.activeVid = (st.activeVid === idx) ? -1 : idx;
+    window.renderMy700Tab();
   };
 
   window.my700SetPasteFilter = function (key, val) {
@@ -3602,6 +3621,48 @@ window.importAllJson = function (e) {
         </div>
       </div>
 
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">官方實戰教學影片專區（7 部精選・點選即播或外開手機看）</div>
+          <span class="tag tag-blue">YouTube / B站直連</span>
+        </div>
+        <div class="panel-body">
+          ${st.activeVid >= 0 && VIDEOS[st.activeVid] && VIDEOS[st.activeVid].yt ? `
+            <div style="margin-bottom:12px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#000;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--surface-2);border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:0.74rem;color:var(--text-strong);">正在播放：${esc(VIDEOS[st.activeVid].title)}</strong>
+                <div style="display:flex;gap:6px;">
+                  <a class="btn btn-ghost btn-xs" href="${esc(VIDEOS[st.activeVid].url)}" target="_blank" rel="noopener">在 YouTube 開啟 ↗</a>
+                  <button type="button" class="btn btn-ghost btn-xs" onclick="my700PlayVid(${st.activeVid})">關閉播放器</button>
+                </div>
+              </div>
+              <div style="position:relative;padding-top:56.25%;width:100%;">
+                <iframe src="https://www.youtube-nocookie.com/embed/${esc(VIDEOS[st.activeVid].yt)}?rel=0" title="${esc(VIDEOS[st.activeVid].title)}" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+            </div>
+          ` : ''}
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;">
+            ${VIDEOS.map((v, i) => `
+              <div style="border:1px solid ${st.activeVid===i?'var(--border-strong)':'var(--border)'};border-radius:6px;padding:10px 12px;background:${st.activeVid===i?'var(--surface-hover)':'var(--surface-2)'};display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span class="mono-id">#${i+1}</span>
+                    <span class="tag tag-blue">${esc(v.tag)}</span>
+                  </div>
+                  <div style="font-size:0.75rem;font-weight:700;color:var(--text-strong);line-height:1.4;">${esc(v.title)}</div>
+                  <div style="font-size:0.7rem;color:var(--muted);margin-top:3px;line-height:1.45;">${esc(v.desc)}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  ${v.yt ? `<button type="button" class="btn btn-xs" onclick="my700PlayVid(${i})">${st.activeVid===i?'收合播放器':'▶ 頁內播放'}</button>` : ''}
+                  <a class="btn btn-ghost btn-xs" href="${esc(v.url)}" target="_blank" rel="noopener">${v.yt?'YouTube 觀看 ↗':'前往 Bilibili 觀看 ↗'}</a>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:8px;">註：無塵室無外網環境無法載入線上影片，請洽部門內部硬碟取得離線版 <code>Jet Printing - Ejector Tutorial.mp4</code>、<code>锡膏和料架使用视频.mp4</code> 與 <code>LPS 1.3</code> 全套中文／原廠課程。</div>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="panel">
           <div class="panel-head">
@@ -3645,7 +3706,7 @@ window.importAllJson = function (e) {
                 <tbody>
                   <tr><td><span class="sdot sdot-green"></span> <strong>綠燈恆亮</strong></td><td>運行中 / 等待裝卸板</td><td>正常生產，無需干預</td></tr>
                   <tr><td><span class="sdot sdot-green"></span>+<span class="sdot sdot-amber"></span> <strong>綠亮＋黃閃</strong></td><td>性能不佳 / 介質將耗盡</td><td>準備補料匣校準，或預先取出新錫膏回溫 30 分鐘</td></tr>
-                  <tr><td><span class="sdot sdot-amber"></span> <strong>黃燈恆亮</strong></td><td>待机 / 批次完成 / 暫停</td><td>可更換程式、上料或結束批次</td></tr>
+                  <tr><td><span class="sdot sdot-amber"></span> <strong>黃燈恆亮</strong></td><td>待機 / 批次完成 / 暫停</td><td>可更換程式、上料或結束批次</td></tr>
                   <tr><td><span class="sdot sdot-red"></span> <strong>紅燈恆亮</strong></td><td>需操作員介入 / 致命錯誤 / EMO</td><td>檢視螢幕「狀態警報」處理（如 Mark 失敗或門蓋開啟）</td></tr>
                 </tbody>
               </table>
