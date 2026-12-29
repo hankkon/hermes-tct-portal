@@ -879,7 +879,7 @@ table select { min-width: 78px; white-space: nowrap; }
     grid-template-columns: repeat(5, minmax(0, 1fr));
     position: fixed;
     left: 0; right: 0; bottom: 0;
-    z-index: 45;
+    z-index: 32;
     background: var(--surface);
     border-top: 1px solid var(--border);
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
@@ -1027,7 +1027,7 @@ table select { min-width: 78px; white-space: nowrap; }
           </div>
         </div>
         <div class="topbar-right">
-          <input type="text" class="quick-search" id="globalSearch" placeholder="全站快搜 (⌘K / /)：Error 255、LFAC60、4008515..." oninput="handleGlobalSearch(this.value)" />
+          <input type="text" class="quick-search" id="globalSearch" placeholder="快搜 (⌘K)：Error 255、LFAC60、4008515" oninput="handleGlobalSearch(this.value)" />
           <div class="seg">
             <button class="seg-btn" id="fontS" onclick="setFontScale('18px')">18</button>
             <button class="seg-btn active" id="fontM" onclick="setFontScale('20px')">20</button>
