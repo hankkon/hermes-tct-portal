@@ -466,154 +466,304 @@ table select { min-width: 78px; white-space: nowrap; }
 }
 
 /* ============================================================
-   Flagship UI Overhaul (v2.2) — Linear / Vercel Industrial Polish
+   v3.0 — True Swiss-Industrial / Linear / Vercel Redesign
+   (Zero AI-slop: neutral graphite palette, flat hairlines, no glow/gradients, work-first density)
    ============================================================ */
 :root {
-  --radius: 12px;
-  --radius-sm: 8px;
+  --radius: 8px;
+  --radius-sm: 6px;
 }
 [data-theme="dark"] {
-  --bg: #070B12;
-  --surface: #0F1522;
-  --surface-2: #151E2E;
-  --surface-hover: #1B273B;
-  --border: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.26);
-  --input-bg: #0A101B;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --bg: #09090B;
+  --surface: #111113;
+  --surface-2: #16161A;
+  --surface-hover: #1E1E24;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #E4E4E7;
+  --text-strong: #FAFAFA;
+  --muted: #8E8E98;
+  --accent: #3B82F6;
+  --accent-soft: rgba(255, 255, 255, 0.07);
+  --accent-text: #FAFAFA;
+  --input-bg: #0C0C0E;
+  --code-bg: #050506;
+  --cta-bg: #F4F4F5;
+  --cta-fg: #09090B;
+  --shadow-sm: none;
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 [data-theme="light"] {
-  --bg: #F2F5FA;
+  --bg: #F7F7F8;
   --surface: #FFFFFF;
-  --surface-2: #F8FAFC;
-  --surface-hover: #EDF3FA;
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+  --surface-2: #FAFAFA;
+  --surface-hover: #F2F2F5;
+  --border: #E4E4E7;
+  --border-strong: #D4D4D8;
+  --text: #27272A;
+  --text-strong: #09090B;
+  --muted: #71717A;
+  --accent: #18181B;
+  --accent-soft: rgba(24, 24, 27, 0.06);
+  --accent-text: #09090B;
+  --input-bg: #FFFFFF;
+  --cta-bg: #18181B;
+  --cta-fg: #FFFFFF;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.07);
 }
 
-/* Subtle custom scrollbars */
-::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
-/* Ambient backdrop & wider single-line sidebar */
-.main-wrap {
-  background: radial-gradient(900px 360px at 50% -120px, rgba(59, 130, 246, 0.09), transparent 70%);
+/* Clean flat canvas — zero neon glow */
+.main-wrap { background: var(--bg); }
+.sidebar {
+  width: 280px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: none;
 }
-[data-theme="light"] .main-wrap {
-  background: radial-gradient(900px 360px at 50% -120px, rgba(29, 78, 216, 0.05), transparent 70%);
-}
-.sidebar { width: 296px; box-shadow: var(--shadow-sm); }
+.brand { padding: 15px 16px 13px; }
 .brand-mark {
-  border-radius: 10px;
-  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255,255,255,0.22);
+  width: 34px; height: 34px;
+  border-radius: 6px;
+  background: #14245F;
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  box-shadow: none;
 }
+.brand-title { font-size: 0.84rem; font-weight: 700; letter-spacing: -0.01em; }
+.brand-sub { font-size: 0.64rem; color: var(--muted); }
+
+.nav { padding: 8px 10px 16px; }
+.nav-group { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.04em; padding: 12px 8px 4px; color: var(--muted); }
 .nav-btn {
-  padding: 8px 11px;
-  border-radius: 8px;
-  font-size: 0.76rem;
-  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  padding: 7px 9px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: background 0.12s, color 0.12s;
 }
 .nav-btn > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-btn:hover { background: var(--surface-hover); color: var(--text-strong); }
 .nav-btn.active {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-.badge { border-radius: 999px; padding: 1px 8px; font-size: 0.62rem; }
-
-/* Glassmorphic sticky topbar */
-.topbar {
-  background: rgba(15, 21, 34, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  padding: 11px 24px;
-}
-[data-theme="light"] .topbar {
-  background: rgba(255, 255, 255, 0.86);
-}
-.page-title { letter-spacing: -0.015em; }
-.quick-search { border-radius: 999px !important; padding: 6px 14px !important; }
-
-/* Elevated cards, KPIs & smooth tab entrance */
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.view:not(.hidden) { animation: fadeSlideIn 0.18s ease-out; }
-.kpi {
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.kpi:hover { transform: translateY(-1px); border-color: var(--border-strong); box-shadow: var(--shadow-md); }
-.kpi-val { letter-spacing: -0.025em; }
-.panel { box-shadow: var(--shadow-sm); transition: border-color 0.15s ease; }
-.panel-head { padding: 13px 18px; }
-
-/* Tactile buttons & pill tags */
-.btn {
-  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
-  border-color: #2563EB;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  transition: transform 0.1s ease, filter 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-}
-.btn:hover { filter: brightness(1.07); opacity: 1; }
-.btn:active { transform: scale(0.98); }
-.btn-ghost {
-  background: var(--surface-2);
+  background: var(--accent-soft);
+  color: var(--text-strong);
+  border-color: var(--border);
+  font-weight: 600;
   box-shadow: none;
+}
+.badge {
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.nav-btn.active .badge { background: var(--surface-hover); color: var(--text-strong); border-color: var(--border-strong); }
+
+/* Crisp flat sticky topbar */
+.topbar {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+  backdrop-filter: none;
+}
+.page-title { font-size: 0.96rem; font-weight: 700; letter-spacing: -0.02em; }
+.page-sub { font-size: 0.68rem; color: var(--muted); }
+.quick-search {
+  border-radius: 6px !important;
+  padding: 5px 10px !important;
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  min-height: 32px !important;
+}
+.seg { border-radius: 6px; }
+.seg-btn.active { background: var(--cta-bg); color: var(--cta-fg); }
+
+.content { padding: 18px 24px 56px; max-width: 1320px; }
+
+/* Restrained architectural cards & KPIs */
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  box-shadow: none;
+}
+.kpi.red, .kpi.amber, .kpi.green, .kpi.blue { border-top-color: var(--border); }
+.kpi-lbl { font-size: 0.66rem; font-weight: 600; color: var(--muted); }
+.kpi-val { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); }
+.kpi.red .kpi-val { color: var(--red); }
+.kpi.amber .kpi-val { color: var(--amber); }
+.kpi.green .kpi-val { color: var(--green); }
+.kpi.blue .kpi-val { color: var(--text-strong); }
+
+/* Unified compact 4-metric bar for LINE workbench */
+.tct-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.tct-stat-cell {
+  padding: 10px 14px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tct-stat-cell:last-child { border-right: none; }
+.tct-stat-k { font-size: 0.64rem; color: var(--muted); font-weight: 600; }
+.tct-stat-v { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--text-strong); }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 14px;
+  box-shadow: none;
+}
+.panel-head {
+  padding: 10px 16px;
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+}
+.panel-title { font-size: 0.8rem; font-weight: 700; letter-spacing: -0.01em; }
+.panel-body { padding: 14px 16px; }
+
+/* Linear / Vercel monochrome tactile buttons (zero glossy gradients) */
+.btn {
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  border: 1px solid var(--cta-bg);
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 6px 12px;
+  box-shadow: none;
+  transition: opacity 0.12s, background 0.12s, border-color 0.12s;
+}
+.btn:hover { opacity: 0.88; filter: none; }
+.btn:active { transform: none; opacity: 0.8; }
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
   border-color: var(--border-strong);
 }
-.btn-ghost:hover { filter: none; background: var(--surface-hover); border-color: var(--accent); }
-.btn-danger { background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%); border-color: #DC2626; }
-.btn-green { background: linear-gradient(180deg, #22C55E 0%, #16A34A 100%); border-color: #16A34A; }
-.tag { border-radius: 999px; padding: 2px 9px; font-size: 0.65rem; letter-spacing: 0.01em; }
-.subtab { border-radius: 999px; transition: all 0.14s ease; }
+.btn-ghost:hover { background: var(--surface-hover); border-color: var(--border-strong); opacity: 1; }
+.btn-danger { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+.btn-green { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+.btn-sm { padding: 5px 10px; font-size: 0.7rem; }
+.btn-xs { padding: 3px 8px; font-size: 0.65rem; }
 
-/* Dropzone paste textarea */
-.tct-line-paste-input {
-  border-style: dashed !important;
-  border-width: 1.5px !important;
-  transition: border-color 0.15s ease, background 0.15s ease;
+/* Restrained tags & status dots */
+.tag { border-radius: 4px; padding: 1px 6px; font-size: 0.62rem; font-weight: 600; letter-spacing: 0; }
+.subtab { border-radius: 6px; font-size: 0.72rem; font-weight: 600; }
+.subtab.active { background: var(--cta-bg); color: var(--cta-fg); border-color: var(--cta-bg); }
+.sdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.sdot-green { background: var(--green); }
+.sdot-amber { background: var(--amber); }
+.sdot-red { background: var(--red); }
+.sdot-muted { background: var(--muted); }
+.mono-id { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+/* Compact inline sync bar & composer */
+.tct-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-bottom: 12px;
+  font-size: 0.72rem;
 }
-.tct-line-paste-input:focus { border-style: solid !important; }
+.tct-composer {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.tct-composer:focus-within { border-color: var(--border-strong); }
+.tct-composer textarea {
+  width: 100%;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 10px 14px !important;
+  font-size: 0.78rem !important;
+  min-height: 62px !important;
+  resize: vertical;
+}
+.tct-composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
 
-/* Sleek floating pill toast (replaces giant white box) */
+/* Clean Linear-style issue rows */
+.tct-issue-list { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.tct-issue-row {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.tct-issue-row:last-child { border-bottom: none; }
+.tct-issue-row:hover { background: var(--surface-2); }
+.tct-issue-row.is-focused { box-shadow: inset 2px 0 0 var(--text-strong); background: var(--surface-2); }
+
+/* Minimal crisp toast */
 .toast {
   left: 50%;
   right: auto;
   bottom: 20px;
   transform: translateX(-50%);
-  max-width: min(92vw, 390px);
-  background: rgba(15, 23, 42, 0.94);
-  color: #F8FAFC;
-  border: 1px solid rgba(59, 130, 246, 0.45);
-  border-radius: 999px;
-  padding: 9px 18px;
+  max-width: min(92vw, 380px);
+  background: #18181B;
+  color: #FAFAFA;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 8px 14px;
   font-size: 0.72rem;
-  font-weight: 700;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   text-align: center;
 }
-[data-theme="light"] .toast {
-  background: rgba(15, 23, 42, 0.92);
-  color: #FFFFFF;
-}
 
-/* Compact mobile topbar & crisp hierarchy */
 @media (max-width: 768px) {
   .topbar { padding: 8px 12px !important; gap: 6px !important; }
   .topbar-left { width: 100%; }
   .page-sub { display: none !important; }
   .topbar-right { width: 100%; gap: 6px !important; }
-  .quick-search { flex: 1 1 160px !important; width: auto !important; min-height: 32px !important; padding: 5px 12px !important; font-size: 0.72rem !important; }
-  .seg-btn { padding: 4px 7px !important; font-size: 0.66rem !important; }
-  .panel-head { padding: 11px 13px !important; }
-  .panel-body { padding: 12px 13px !important; }
+  .quick-search { flex: 1 1 150px !important; width: auto !important; min-height: 30px !important; font-size: 0.72rem !important; }
+  .seg-btn { padding: 4px 7px !important; font-size: 0.64rem !important; }
+  .tct-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tct-stat-cell:nth-child(2) { border-right: none; }
+  .tct-stat-cell:nth-child(1), .tct-stat-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+  .panel-head { padding: 10px 12px !important; }
+  .panel-body { padding: 12px !important; }
   .content { padding: 10px 10px 64px !important; }
 }
 
@@ -625,8 +775,8 @@ table select { min-width: 78px; white-space: nowrap; }
       <div class="brand">
         <div class="brand-mark">TCT</div>
         <div>
-          <div class="brand-title">漢民 TCT 實戰平台 v2.2</div>
-          <div class="brand-sub">SMT × 創控・雲端全員即時同步</div>
+          <div class="brand-title">漢民 TCT 工作台 v3.0</div>
+          <div class="brand-sub">SMT × 創控・部門共用</div>
         </div>
       </div>
 
@@ -3242,6 +3392,7 @@ window.importAllJson = function (e) {
     composing: false,
     aiParsing: false,
     aiStatus: '',
+    showGuide: false,
   };
 
   function twToday(offsetDays) {
@@ -3609,73 +3760,67 @@ window.importAllJson = function (e) {
     const loggedIn = !!sbState.user;
     const d = sbState.pasteDraft;
     const pendingFocusBanner = (!loggedIn && sbState.focusIssueNo) ? `
-      <div class="panel" style="margin-bottom:12px;border-left:4px solid var(--accent);background:var(--accent-soft);">
-        <div class="panel-body" style="padding:10px 14px;font-size:0.8rem;">
-          <strong>🔗 正在開啟 LINE 任務 #${escHtml(sbState.focusIssueNo)}</strong> — 請先在下方登入同事帳號，登入後會<strong>自動滑到 #${escHtml(sbState.focusIssueNo)} 並展開預填好的待辦表單</strong>！
-        </div>
+      <div class="tct-sync-bar" style="border-color:var(--border-strong);background:var(--surface-2);">
+        <span>正在開啟 LINE 任務 <strong class="mono-id" style="color:var(--text-strong);">#${escHtml(sbState.focusIssueNo)}</strong> — 請在下方登入同事帳號，登入後將自動定位並展開待辦欄位。</span>
       </div>
     ` : '';
     return `
       ${pendingFocusBanner}
-      <div class="panel" style="margin-bottom:14px;border-left:4px solid ${loggedIn ? 'var(--green)' : 'var(--accent)'};">
-        <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="tag ${loggedIn ? 'tag-green' : 'tag-blue'}">${loggedIn ? '● 全員雲端同步中' : '● 本機離線模式'}</span>
-            <span style="font-size:0.74rem;color:var(--muted);">${loggedIn ? `${escHtml(sbState.user.email)}${sbState.lastSync ? ' ｜ 同步 ' + escHtml(sbState.lastSync) : ''}（任務／機台／經驗庫）` : '登入同事帳號即可即時同步任務、機台與經驗庫'}</span>
-          </div>
-          <div class="tct-auth-inputs" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            ${loggedIn ? `
-              <button class="btn btn-ghost btn-xs" onclick="tctCloudSyncNow()">🔄 立即同步</button>
-              <button class="btn btn-ghost btn-xs" onclick="tctCloudLogout()">登出</button>
-            ` : `
-              <input class="tct-auth-email" type="email" placeholder="同事 Email" style="padding:5px 8px;font-size:0.74rem;width:185px;" />
-              <input class="tct-auth-pwd" type="password" placeholder="密碼" onkeydown="if(event.key==='Enter')tctCloudLogin()" style="padding:5px 8px;font-size:0.74rem;width:130px;" />
-              <button class="btn btn-xs" onclick="tctCloudLogin()">登入</button>
-              <button class="btn btn-ghost btn-xs" onclick="tctCloudSignup()">註冊</button>
-            `}
-          </div>
+      <div class="tct-sync-bar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="sdot ${loggedIn ? 'sdot-green' : 'sdot-muted'}"></span>
+          <strong style="color:var(--text-strong);font-size:0.74rem;">${loggedIn ? '雲端同步中' : '本機離線'}</strong>
+          <span style="color:var(--muted);">${loggedIn ? `${escHtml(sbState.user.email)}${sbState.lastSync ? ' · ' + escHtml(sbState.lastSync) : ''}` : '登入後同步任務、機台與經驗庫'}</span>
         </div>
-        ${sbState.authMsg ? `<div class="panel-body" style="padding-top:6px;padding-bottom:8px;font-size:0.74rem;color:var(--amber);">${escHtml(sbState.authMsg)}</div>` : ''}
+        <div class="tct-auth-inputs" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          ${loggedIn ? `
+            <button class="btn btn-ghost btn-xs" onclick="tctCloudSyncNow()">同步</button>
+            <button class="btn btn-ghost btn-xs" onclick="tctCloudLogout()">登出</button>
+          ` : `
+            <input class="tct-auth-email" type="email" placeholder="同事 Email" style="padding:4px 8px;min-height:28px;font-size:0.72rem;width:175px;" />
+            <input class="tct-auth-pwd" type="password" placeholder="密碼" onkeydown="if(event.key==='Enter')tctCloudLogin()" style="padding:4px 8px;min-height:28px;font-size:0.72rem;width:118px;" />
+            <button class="btn btn-xs" onclick="tctCloudLogin()">登入</button>
+            <button class="btn btn-ghost btn-xs" onclick="tctCloudSignup()">註冊</button>
+          `}
+        </div>
       </div>
+      ${sbState.authMsg ? `<div style="margin:-6px 0 10px 2px;font-size:0.72rem;color:var(--amber);">${escHtml(sbState.authMsg)}</div>` : ''}
 
-      <div class="panel" style="margin-bottom:14px;border-left:4px solid var(--accent);">
-        <div class="panel-head" style="flex-wrap:wrap;gap:6px;">
-          <h3 class="panel-title">📋 快速貼上 LINE 業主文字／截圖（支援 Ctrl+V 貼圖）→ 自動建單</h3>
-          <span style="font-size:0.72rem;color:var(--muted);">或直接轉傳給 LINE 小秘書 <strong>@746mlifi</strong> 自動入表</span>
-        </div>
-        <div class="panel-body">
-          <textarea class="tct-line-paste-input" rows="3" onpaste="tctHandleImagePaste(event)" style="width:100%;padding:10px;font-size:0.8rem;" placeholder="直接貼上業主 LINE 文字，或按 Ctrl+V / Cmd+V 直接貼上截圖！&#10;例：旺矽MPI竹北 MY700 序號21908 禮拜三前要安排年度校正，急件">${escHtml(sbState.pasteText)}</textarea>
-          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button class="btn btn-sm" onclick="tctParseLinePaste()">✨ 自動解析預覽</button>
-            <button class="btn btn-ghost btn-sm" onclick="tctAiParseText()" ${sbState.aiParsing ? 'disabled' : ''}>🤖 AI 語意解析</button>
-            <label class="btn btn-ghost btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
-              📸 選截圖 AI 讀圖
+      <div class="tct-composer">
+        <textarea class="tct-line-paste-input" rows="2" onpaste="tctHandleImagePaste(event)" placeholder="貼上業主訊息，或直接 Ctrl+V / Cmd+V 貼上截圖自動建單（例：旺矽MPI竹北 MY700 序號21908 禮拜三前安排校正，急件）">${escHtml(sbState.pasteText)}</textarea>
+        <div class="tct-composer-foot">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-xs" onclick="tctParseLinePaste()">解析預覽</button>
+            <button class="btn btn-ghost btn-xs" onclick="tctAiParseText()" ${sbState.aiParsing ? 'disabled' : ''}>AI 語意解析</button>
+            <label class="btn btn-ghost btn-xs" style="cursor:pointer;">
+              上傳截圖讀圖
               <input type="file" accept="image/*" style="display:none;" onchange="tctHandleImageFile(this)" />
             </label>
-            <button class="btn btn-ghost btn-sm" onclick="tctQuickSubmitLinePaste()">🚀 解析並直接寫入看板</button>
-            <button class="btn btn-ghost btn-xs" onclick="tctClearLinePaste()">清空</button>
+            <button class="btn btn-ghost btn-xs" onclick="tctQuickSubmitLinePaste()">直接建單</button>
+            ${sbState.pasteText ? `<button class="btn btn-ghost btn-xs" onclick="tctClearLinePaste()">清空</button>` : ''}
           </div>
-          ${sbState.aiStatus ? `<div style="margin-top:8px;font-size:0.76rem;color:var(--accent-text);">${escHtml(sbState.aiStatus)}</div>` : ''}
-          ${d ? `
-            <div class="tct-line-draft-box" style="margin-top:12px;padding:12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-2);">
-              <div style="font-size:0.74rem;color:var(--accent-text);margin-bottom:8px;"><strong>已解析欄位（可微調後確認寫入）：</strong></div>
-              <div class="form-grid">
-                <div class="field"><label>產品線</label><select class="lp-line"><option ${d.line === 'SMT' ? 'selected' : ''}>SMT</option><option ${d.line === '創控' ? 'selected' : ''}>創控</option></select></div>
-                <div class="field"><label>業主／客戶</label><input class="lp-cli" value="${escHtml(d.client)}" /></div>
-                <div class="field"><label>機型</label><input class="lp-mod" value="${escHtml(d.model)}" /></div>
-                <div class="field"><label>序號 S/N</label><input class="lp-sn" value="${escHtml(d.serial)}" /></div>
-                <div class="field"><label>優先度</label><select class="lp-pri"><option ${d.priority === '高' ? 'selected' : ''}>高</option><option ${d.priority === '中' ? 'selected' : ''}>中</option><option ${d.priority === '低' ? 'selected' : ''}>低</option></select></div>
-                <div class="field"><label>預計期限</label><input type="date" class="lp-due" value="${escHtml(d.due)}" /></div>
-                <div class="field"><label>負責人</label><input class="lp-own" value="${escHtml(d.owner)}" /></div>
-              </div>
-              <div class="field" style="margin-top:8px;"><label>任務／異常摘要</label><input class="lp-sym" value="${escHtml(d.symptom)}" /></div>
-              <div style="margin-top:10px;display:flex;gap:8px;">
-                <button class="btn btn-sm" onclick="tctConfirmLineDraft()">✅ 確認寫入看板</button>
-                <button class="btn btn-ghost btn-sm" onclick="tctCancelLineDraft()">取消</button>
-              </div>
-            </div>
-          ` : ''}
+          <span style="font-size:0.66rem;color:var(--muted);">LINE 小秘書 <code style="color:var(--text);">@746mlifi</code></span>
         </div>
+        ${sbState.aiStatus ? `<div style="padding:7px 12px;border-top:1px solid var(--border);font-size:0.72rem;color:var(--text);">${escHtml(sbState.aiStatus)}</div>` : ''}
+        ${d ? `
+          <div class="tct-line-draft-box" style="padding:12px 14px;border-top:1px solid var(--border);background:var(--surface-2);">
+            <div style="font-size:0.7rem;color:var(--muted);font-weight:600;margin-bottom:8px;">解析預覽（可微調後寫入）</div>
+            <div class="form-grid">
+              <div class="field"><label>產品線</label><select class="lp-line"><option ${d.line === 'SMT' ? 'selected' : ''}>SMT</option><option ${d.line === '創控' ? 'selected' : ''}>創控</option></select></div>
+              <div class="field"><label>業主／客戶</label><input class="lp-cli" value="${escHtml(d.client)}" /></div>
+              <div class="field"><label>機型</label><input class="lp-mod" value="${escHtml(d.model)}" /></div>
+              <div class="field"><label>序號 S/N</label><input class="lp-sn" value="${escHtml(d.serial)}" /></div>
+              <div class="field"><label>優先度</label><select class="lp-pri"><option ${d.priority === '高' ? 'selected' : ''}>高</option><option ${d.priority === '中' ? 'selected' : ''}>中</option><option ${d.priority === '低' ? 'selected' : ''}>低</option></select></div>
+              <div class="field"><label>預計期限</label><input type="date" class="lp-due" value="${escHtml(d.due)}" /></div>
+              <div class="field"><label>負責人</label><input class="lp-own" value="${escHtml(d.owner)}" /></div>
+            </div>
+            <div class="field" style="margin-top:8px;"><label>任務／異常摘要</label><input class="lp-sym" value="${escHtml(d.symptom)}" /></div>
+            <div style="margin-top:10px;display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="tctConfirmLineDraft()">確認寫入</button>
+              <button class="btn btn-ghost btn-sm" onclick="tctCancelLineDraft()">取消</button>
+            </div>
+          </div>
+        ` : ''}
       </div>
     `;
   }
@@ -3760,12 +3905,12 @@ window.importAllJson = function (e) {
   async function invokeAiParse(payload) {
     const sb = initClient();
     if (!sb || !sbState.user) {
-      sbState.aiStatus = '⚠️ 請先在上方登入同事帳號，即可啟用 AI 截圖讀圖與語意解析！';
+      sbState.aiStatus = '請先在上方登入同事帳號，即可啟用 AI 截圖讀圖與語意解析。';
       rerenderActiveBridge();
       return;
     }
     sbState.aiParsing = true;
-    sbState.aiStatus = payload.imageBase64 ? '🤖 AI 正在辨識截圖文字與欄位，請稍候...' : '🤖 AI 正在語意拆解任務欄位...';
+    sbState.aiStatus = payload.imageBase64 ? '正在辨識截圖內容與欄位...' : '正在解析任務欄位...';
     rerenderActiveBridge();
     try {
       const { data, error } = await sb.functions.invoke('parse-task', { body: payload });
@@ -3786,9 +3931,9 @@ window.importAllJson = function (e) {
         action: p.action || '網頁 AI 讀圖建單，待工程師確認',
         rawMessage: p.rawMessage || p.symptom || '',
       };
-      sbState.aiStatus = '✅ AI 辨識完成！請確認下方預填欄位後按「確認寫入看板」。';
+      sbState.aiStatus = '解析完成，請確認下方欄位後點「確認寫入」。';
     } catch (err) {
-      sbState.aiStatus = '⚠️ ' + (err.message || err);
+      sbState.aiStatus = '解析失敗：' + (err.message || err);
     } finally {
       sbState.aiParsing = false;
       rerenderActiveBridge();
@@ -3989,130 +4134,116 @@ window.importAllJson = function (e) {
     }
 
     el.innerHTML = `
-      <div class="kpi-row">
-        <div class="kpi blue"><div class="kpi-lbl">LINE 建單總數</div><div class="kpi-val">${lineList.length}</div></div>
-        <div class="kpi ${openCnt ? 'amber' : 'green'}"><div class="kpi-lbl">待處理 (Open)</div><div class="kpi-val">${openCnt}</div></div>
-        <div class="kpi ${pendingCnt ? 'amber' : 'green'}"><div class="kpi-lbl">待補充資料</div><div class="kpi-val">${pendingCnt}</div></div>
-        <div class="kpi ${sbState.user ? 'green' : 'blue'}"><div class="kpi-lbl">雲端同步狀態</div><div class="kpi-val" style="font-size:1.05rem;">${sbState.user ? '已連線' : '待登入'}</div></div>
-      </div>
-
       ${buildBridgeHtml()}
 
-      <div class="panel" style="margin-bottom:14px;">
-        <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
-          <h3 class="panel-title">🤝 同事 30 秒上手指南</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm" onclick="tctCopyInvite()">📋 複製邀請文案給同事</button>
-            <button class="btn btn-ghost btn-sm" onclick="tctCopyWeeklyReport()">📊 複製本週部門週報</button>
-            <button class="btn btn-ghost btn-xs" onclick="copyText('@746mlifi','已複製 LINE ID @746mlifi')">複製 @746mlifi</button>
-          </div>
-        </div>
-        <div class="panel-body">
-          <div class="grid-3" style="font-size:0.78rem;gap:12px;">
-            <div style="padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);">
-              <strong style="color:var(--accent-text);">① 加入小秘書（支援群組）</strong>
-              <div style="margin-top:4px;">LINE 搜尋：<strong><code>@746mlifi</code></strong><br/>名稱：<strong>tct任務小秘書</strong><br/>✅ 可拉進工作群組，建單回覆互動按鈕卡片</div>
-            </div>
-            <div style="padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);">
-              <strong style="color:var(--accent-text);">② 文字・截圖・語音自動建單</strong>
-              <div style="margin-top:4px;">• 轉傳文字、丟截圖、或直接講🎙️語音<br/>• <strong>AI 自動讀圖／聽寫</strong>並產出互動卡片<br/>• 卡片上直接點「結案」「改急件」免打字</div>
-            </div>
-            <div style="padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);">
-              <strong style="color:var(--accent-text);">③ 現場免開網頁快捷指令</strong>
-              <div style="margin-top:4px;">• <code>查待辦</code> / <code>查急件</code> / <code>今日摘要</code><br/>• <code>查機台 旺矽</code>（查 33 台機台）<br/>• <code>查SOP 255</code>（查 26 筆實戰 SOP）</div>
-            </div>
-          </div>
-          <details style="margin-top:10px;font-size:0.72rem;color:var(--muted);">
-            <summary style="cursor:pointer;">管理員技術資訊（Webhook / Supabase）</summary>
-            <div style="margin-top:6px;line-height:1.7;">
-              Channel ID：<code>2013471661</code> ｜ Edge Function：<code>line-webhook v11 + parse-task v1 (gemini-3.5-flash-lite)</code> ｜ Supabase：<code>tct-task-portal</code>（3 表 Realtime + RLS）<br/>
-              Webhook URL：<code>${webhookUrl}</code> <button class="btn btn-ghost btn-xs" style="margin-left:6px;" onclick="copyText('${webhookUrl}','已複製 Webhook URL')">複製</button>
-            </div>
-          </details>
-        </div>
+      <div class="tct-stat-strip">
+        <div class="tct-stat-cell"><span class="tct-stat-k">LINE 建單總數</span><span class="tct-stat-v">${lineList.length}</span></div>
+        <div class="tct-stat-cell"><span class="tct-stat-k">處理中 (Open)</span><span class="tct-stat-v" style="color:${openCnt ? 'var(--amber)' : 'var(--text-strong)'};">${openCnt}</span></div>
+        <div class="tct-stat-cell"><span class="tct-stat-k">待補充資料</span><span class="tct-stat-v" style="color:${pendingCnt ? 'var(--red)' : 'var(--text-strong)'};">${pendingCnt}</span></div>
+        <div class="tct-stat-cell"><span class="tct-stat-k">同步狀態</span><span class="tct-stat-v" style="font-size:0.88rem;color:${sbState.user ? 'var(--green)' : 'var(--muted)'};">${sbState.user ? '已連線' : '未登入'}</span></div>
       </div>
 
-      <div class="panel">
-        <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
-          <h3 class="panel-title">📥 來自 LINE Bot 的任務清單（${filtered.length}）</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input id="lbSearchInput" value="${escHtml(sbState.lbQuery)}" placeholder="搜尋業主 / 內容 / 負責人..." oncompositionstart="tctLbCompStart()" oncompositionend="tctLbCompEnd(this.value)" oninput="tctLbSearch(this.value)" style="padding:5px 10px;font-size:0.74rem;width:210px;" />
-            <button class="btn btn-ghost btn-xs" onclick="switchTab('issues')">完整異常看板 →</button>
+      <div class="toolbar" style="margin-bottom:10px;gap:6px;">
+        ${[['ALL', '全部'], ['Open', '處理中'], ['Pending', '待補充'], ['Closed', '已結案']].map(([k, lbl]) => `<button class="btn ${sbState.lbFilter === k ? '' : 'btn-ghost'} btn-xs" onclick="tctLbFilter('${k}')">${lbl}</button>`).join('')}
+        <input id="lbSearchInput" value="${escHtml(sbState.lbQuery)}" placeholder="篩選業主、內容或負責人..." oncompositionstart="tctLbCompStart()" oncompositionend="tctLbCompEnd(this.value)" oninput="tctLbSearch(this.value)" style="padding:4px 9px;min-height:28px;font-size:0.72rem;width:190px;margin-left:4px;" />
+        <span style="margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn ${sbState.lbSort === 'smart' ? '' : 'btn-ghost'} btn-xs" onclick="tctLbSort('smart')">優先排序</button>
+          <button class="btn ${sbState.lbSort === 'newest' ? '' : 'btn-ghost'} btn-xs" onclick="tctLbSort('newest')">最新</button>
+          <button class="btn btn-ghost btn-xs" onclick="tctCopyWeeklyReport()">本週週報</button>
+          <button class="btn btn-ghost btn-xs" onclick="tctCopyInvite()">邀請同事</button>
+          <button class="btn ${sbState.showGuide ? '' : 'btn-ghost'} btn-xs" onclick="tctToggleGuide()">使用說明</button>
+        </span>
+      </div>
+
+      ${sbState.showGuide ? `
+        <div class="panel" style="margin-bottom:12px;">
+          <div class="panel-head">
+            <h3 class="panel-title">LINE 小秘書使用說明（@746mlifi）</h3>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-ghost btn-xs" onclick="copyText('@746mlifi','已複製 @746mlifi')">複製 ID</button>
+              <button class="btn btn-ghost btn-xs" onclick="copyText('${webhookUrl}','已複製 Webhook URL')">複製 Webhook</button>
+            </div>
+          </div>
+          <div class="panel-body" style="font-size:0.74rem;">
+            <div class="grid-3" style="gap:12px;">
+              <div><strong>1. 加入或拉進群組</strong><div style="color:var(--muted);margin-top:4px;">搜尋 <code>@746mlifi</code>（tct任務小秘書），可直接拉進部門群組，建單後回傳互動按鈕卡片。</div></div>
+              <div><strong>2. 文字・截圖・語音建單</strong><div style="color:var(--muted);margin-top:4px;">轉傳文字、截圖或直接發語音，AI 自動讀圖聽寫入表，卡片上可直接點結案或改急件。</div></div>
+              <div><strong>3. LINE 免開網頁快查</strong><div style="color:var(--muted);margin-top:4px;">傳 <code>查待辦</code>、<code>查急件</code>、<code>今日摘要</code>、<code>查機台 旺矽</code>、<code>查SOP 255</code>、<code>指派 #8 Gary</code>。</div></div>
+            </div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:0.68rem;color:var(--muted);">
+              Channel <code>2013471661</code> · Edge <code>line-webhook v11 + parse-task v1</code> · Supabase <code>tct-task-portal</code>（3 表 Realtime + RLS）
+            </div>
           </div>
         </div>
-        <div class="panel-body">
-          <div class="toolbar" style="margin-bottom:12px;">
-            ${[['ALL', '全部'], ['Open', '待處理'], ['Pending', '待補充'], ['Closed', '已結案']].map(([k, lbl]) => `<button class="btn ${sbState.lbFilter === k ? '' : 'btn-ghost'} btn-xs" onclick="tctLbFilter('${k}')">${lbl}</button>`).join('')}
-            <span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center;">
-              <button class="btn ${sbState.lbSort === 'smart' ? '' : 'btn-ghost'} btn-xs" onclick="tctLbSort('smart')">⚡ 智慧優先</button>
-              <button class="btn ${sbState.lbSort === 'newest' ? '' : 'btn-ghost'} btn-xs" onclick="tctLbSort('newest')">🕒 最新建單</button>
-            </span>
+      ` : ''}
+
+      <div class="tct-issue-list">
+        ${filtered.length === 0 ? `
+          <div style="padding:28px 16px;text-align:center;color:var(--muted);font-size:0.78rem;">
+            ${sbState.user ? '目前沒有符合條件的任務。傳送文字、截圖或語音給 @746mlifi，或於上方輸入框貼上即可建單。' : '請先在上方登入同事帳號，即可即時檢視所有從 @746mlifi 同步的業主任務。'}
           </div>
-          ${filtered.length === 0 ? `
-            <div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;">
-              ${sbState.user ? '目前沒有符合條件的 LINE 任務。拿手機傳一則文字或截圖給 <strong>@746mlifi</strong> 試試看！' : '請先在上方登入同事帳號，即可即時顯示所有從 <strong>@746mlifi</strong> 自動寫入的業主任務。'}
-            </div>
-          ` : filtered.map(item => {
-            const idx = all.indexOf(item);
-            const isClosed = item.state === 'Closed';
-            const isFocused = String(sbState.focusIssueNo) === String(item.no);
-            const priCls = item.priority === '高' ? 'tag-red' : item.priority === '低' ? 'tag-blue' : 'tag-amber';
-            const dLeft = (!isClosed && item.due) ? daysUntil(item.due) : null;
-            const dueBadge = dLeft === null ? '' : dLeft < 0
-              ? `<span class="tag tag-red">逾期 ${Math.abs(dLeft)} 天</span>`
-              : dLeft === 0 ? `<span class="tag tag-red">今天到期</span>`
-              : dLeft === 1 ? `<span class="tag tag-amber">明天到期</span>` : '';
-            return `
-              <div class="panel" id="lineIssueCard_${item.no}" style="margin-bottom:10px;border-left:4px solid ${isClosed ? 'var(--green)' : (dLeft !== null && dLeft < 0) || item.priority === '高' ? 'var(--red)' : 'var(--amber)'};${isFocused ? 'box-shadow:0 0 0 2px var(--accent);' : ''}">
-                <div class="panel-head" style="flex-wrap:wrap;gap:6px;">
-                  <div>
-                    <span class="tag ${item.line === 'SMT' ? 'tag-blue' : 'tag-green'}">${escHtml(item.line)}</span>
-                    <span class="tag ${priCls}">優先：${escHtml(item.priority || '中')}</span>
-                    <span class="tag ${isClosed ? 'tag-green' : /待補充|待確認/.test(item.status || '') ? 'tag-red' : 'tag-amber'}">${isClosed ? '已結案' : escHtml(item.status || '處理中')}</span>
-                    ${dueBadge}
-                    <strong style="margin-left:6px;">#${item.no} ${escHtml(item.client)} ${item.model ? '· ' + escHtml(item.model) : ''}${item.serial ? ' (' + escHtml(item.serial) + ')' : ''}</strong>
-                  </div>
-                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                    <span style="font-size:0.72rem;color:var(--muted);">來源：${escHtml(item.sender || item.owner || 'LINE')} ｜ ${escHtml(item.openDate)}${item.due ? ' ｜ 期限：' + escHtml(item.due) : ''}</span>
-                    <button class="btn btn-xs" onclick="tctOpenLineEdit('${escHtml(item.id)}')">✏️ 補充待辦</button>
-                    <button class="btn btn-ghost btn-xs" onclick="tctCopyClientReply(${idx})">📤 複製回報</button>
-                    <button class="btn btn-ghost btn-xs" onclick="issToggleState(${idx}); renderLineBotTab();">${isClosed ? '重開' : '結案'}</button>
-                    <button class="btn btn-ghost btn-xs" onclick="issDel(${idx}); renderLineBotTab();">刪</button>
-                  </div>
+        ` : filtered.map(item => {
+          const idx = all.indexOf(item);
+          const isClosed = item.state === 'Closed';
+          const isFocused = String(sbState.focusIssueNo) === String(item.no);
+          const dLeft = (!isClosed && item.due) ? daysUntil(item.due) : null;
+          const dotCls = isClosed ? 'sdot-green' : ((dLeft !== null && dLeft < 0) || item.priority === '高') ? 'sdot-red' : 'sdot-amber';
+          const dueTag = dLeft === null ? '' : dLeft < 0
+            ? `<span class="tag tag-red">逾期 ${Math.abs(dLeft)} 天</span>`
+            : dLeft === 0 ? `<span class="tag tag-red">今日到期</span>`
+            : dLeft === 1 ? `<span class="tag tag-amber">明日到期</span>` : '';
+          return `
+            <div class="tct-issue-row ${isFocused ? 'is-focused' : ''}" id="lineIssueCard_${item.no}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;">
+                  <span class="sdot ${dotCls}"></span>
+                  <span class="mono-id">#${item.no}</span>
+                  <strong style="font-size:0.82rem;color:var(--text-strong);">${escHtml(item.client)}${item.model ? ' · ' + escHtml(item.model) : ''}${item.serial ? ' (' + escHtml(item.serial) + ')' : ''}</strong>
+                  <span class="tag tag-gray">${escHtml(item.line)}</span>
+                  ${item.priority === '高' ? '<span class="tag tag-red">急件</span>' : ''}
+                  ${isClosed ? '<span class="tag tag-green">已結案</span>' : (/待補充|待確認/.test(item.status || '') ? '<span class="tag tag-amber">待補充</span>' : '')}
+                  ${dueTag}
                 </div>
-                <div class="panel-body" style="font-size:0.78rem;">
-                  <div><strong>內容：</strong>${escHtml(item.symptom)}</div>
-                  ${item.rawMessage && item.rawMessage !== item.symptom ? `<div style="margin-top:4px;color:var(--muted);"><strong>讀圖／原文：</strong>${escHtml(item.rawMessage)}</div>` : ''}
-                  ${(item.log && item.log.length > 1) ? `<div style="margin-top:8px;padding-left:10px;border-left:2px solid var(--border-strong);font-size:0.72rem;">${item.log.slice(0, 3).map(l => `<div style="margin-bottom:2px;"><strong style="color:var(--accent-text);">${escHtml(typeof l === 'string' ? '' : (l.date || l.d || ''))}</strong> ${escHtml(typeof l === 'string' ? l : (l.text || l.t || l.note || ''))}</div>`).join('')}</div>` : ''}
-                  <div style="margin-top:8px;display:flex;gap:8px;">
-                    <input id="lbLog_${idx}" onkeydown="if(event.key==='Enter')tctLbAddLog(${idx})" style="flex:1;padding:5px 10px;font-size:0.74rem;" placeholder="快速記一筆處理進度..." />
-                    <button class="btn btn-ghost btn-xs" onclick="tctLbAddLog(${idx})">＋ 記進度</button>
-                  </div>
-                  ${sbState.editIssueId === item.id || String(sbState.focusIssueNo) === String(item.no) ? `
-                    <div style="margin-top:10px;padding:12px;border:1px solid var(--accent);border-radius:6px;background:var(--surface-2);">
-                      <div style="font-size:0.74rem;color:var(--accent-text);margin-bottom:8px;"><strong>✨ 已自動帶入待辦欄位（補充完按儲存即同步給全員）：</strong></div>
-                      <div class="form-grid">
-                        <div class="field"><label>產線</label><select id="leLine_${idx}"><option ${item.line === 'SMT' ? 'selected' : ''}>SMT</option><option ${item.line === '創控' ? 'selected' : ''}>創控</option></select></div>
-                        <div class="field"><label>業主／客戶</label><input id="leCli_${idx}" value="${escHtml(item.client)}" /></div>
-                        <div class="field"><label>機型</label><input id="leMod_${idx}" value="${escHtml(item.model)}" placeholder="MY700 / MY300 / AOI / MiTAP" /></div>
-                        <div class="field"><label>序號 S/N</label><input id="leSn_${idx}" value="${escHtml(item.serial)}" placeholder="選填" /></div>
-                        <div class="field"><label>優先度</label><select id="lePri_${idx}"><option ${item.priority === '高' ? 'selected' : ''}>高</option><option ${item.priority === '中' ? 'selected' : ''}>中</option><option ${item.priority === '低' ? 'selected' : ''}>低</option></select></div>
-                        <div class="field"><label>預計完成日</label><input type="date" id="leDue_${idx}" value="${escHtml(item.due)}" /></div>
-                        <div class="field"><label>負責人</label><input id="leOwn_${idx}" value="${escHtml(item.owner)}" /></div>
-                      </div>
-                      <div class="field" style="margin-top:8px;"><label>待辦／任務內容</label><input id="leSym_${idx}" value="${escHtml(item.symptom)}" /></div>
-                      <div class="field" style="margin-top:8px;"><label>下一步／補充說明</label><input id="leAct_${idx}" value="${escHtml(item.action)}" /></div>
-                      <div style="margin-top:10px;display:flex;gap:8px;">
-                        <button class="btn btn-sm" onclick="tctSaveLineEdit(${idx})">💾 儲存並更新</button>
-                        <button class="btn btn-ghost btn-sm" onclick="tctCloseLineEdit()">收合</button>
-                      </div>
-                    </div>
-                  ` : ''}
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <span style="font-size:0.68rem;color:var(--muted);">${escHtml(item.owner || item.sender || 'LINE')} · ${escHtml(item.openDate)}${item.due ? ' · 限 ' + escHtml(item.due) : ''}</span>
+                  <button class="btn btn-ghost btn-xs" onclick="tctOpenLineEdit('${escHtml(item.id)}')">編輯</button>
+                  <button class="btn btn-ghost btn-xs" onclick="tctCopyClientReply(${idx})">複製回報</button>
+                  <button class="btn btn-ghost btn-xs" onclick="issToggleState(${idx}); renderLineBotTab();">${isClosed ? '重開' : '結案'}</button>
+                  <button class="btn btn-ghost btn-xs" onclick="issDel(${idx}); renderLineBotTab();">刪除</button>
                 </div>
               </div>
-            `;
-          }).join('')}
-        </div>
+              <div style="margin-top:6px;padding-left:14px;font-size:0.76rem;color:var(--text);">
+                <div>${escHtml(item.symptom)}</div>
+                ${item.rawMessage && item.rawMessage !== item.symptom ? `<div style="margin-top:3px;font-size:0.7rem;color:var(--muted);">原文：${escHtml(item.rawMessage)}</div>` : ''}
+                ${(item.log && item.log.length > 1) ? `<div style="margin-top:6px;padding-left:10px;border-left:1px solid var(--border-strong);font-size:0.68rem;color:var(--muted);">${item.log.slice(0, 3).map(l => `<div><span class="mono-id">${escHtml(typeof l === 'string' ? '' : (l.date || l.d || ''))}</span> ${escHtml(typeof l === 'string' ? l : (l.text || l.t || l.note || ''))}</div>`).join('')}</div>` : ''}
+                <div style="margin-top:8px;display:flex;gap:6px;">
+                  <input id="lbLog_${idx}" onkeydown="if(event.key==='Enter')tctLbAddLog(${idx})" style="flex:1;padding:4px 8px;min-height:28px;font-size:0.72rem;" placeholder="新增處理紀錄..." />
+                  <button class="btn btn-ghost btn-xs" onclick="tctLbAddLog(${idx})">記錄</button>
+                </div>
+                ${sbState.editIssueId === item.id || String(sbState.focusIssueNo) === String(item.no) ? `
+                  <div style="margin-top:10px;padding:12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-2);">
+                    <div style="font-size:0.7rem;color:var(--muted);font-weight:600;margin-bottom:8px;">編輯待辦欄位（儲存後全員同步）</div>
+                    <div class="form-grid">
+                      <div class="field"><label>產線</label><select id="leLine_${idx}"><option ${item.line === 'SMT' ? 'selected' : ''}>SMT</option><option ${item.line === '創控' ? 'selected' : ''}>創控</option></select></div>
+                      <div class="field"><label>業主／客戶</label><input id="leCli_${idx}" value="${escHtml(item.client)}" /></div>
+                      <div class="field"><label>機型</label><input id="leMod_${idx}" value="${escHtml(item.model)}" placeholder="MY700 / MY300 / AOI / MiTAP" /></div>
+                      <div class="field"><label>序號 S/N</label><input id="leSn_${idx}" value="${escHtml(item.serial)}" placeholder="選填" /></div>
+                      <div class="field"><label>優先度</label><select id="lePri_${idx}"><option ${item.priority === '高' ? 'selected' : ''}>高</option><option ${item.priority === '中' ? 'selected' : ''}>中</option><option ${item.priority === '低' ? 'selected' : ''}>低</option></select></div>
+                      <div class="field"><label>預計完成日</label><input type="date" id="leDue_${idx}" value="${escHtml(item.due)}" /></div>
+                      <div class="field"><label>負責人</label><input id="leOwn_${idx}" value="${escHtml(item.owner)}" /></div>
+                    </div>
+                    <div class="field" style="margin-top:8px;"><label>待辦／任務內容</label><input id="leSym_${idx}" value="${escHtml(item.symptom)}" /></div>
+                    <div class="field" style="margin-top:8px;"><label>下一步／補充說明</label><input id="leAct_${idx}" value="${escHtml(item.action)}" /></div>
+                    <div style="margin-top:10px;display:flex;gap:6px;">
+                      <button class="btn btn-sm" onclick="tctSaveLineEdit(${idx})">儲存</button>
+                      <button class="btn btn-ghost btn-sm" onclick="tctCloseLineEdit()">收合</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
       </div>
     `;
     if (sbState.focusIssueNo) {
@@ -4123,6 +4254,8 @@ window.importAllJson = function (e) {
     }
     window._tctInviteMsg = inviteMsg;
   };
+
+  window.tctToggleGuide = () => { sbState.showGuide = !sbState.showGuide; window.renderLineBotTab(); };
 
   window.tctCopyInvite = () => {
     const txt = window._tctInviteMsg || 'https://hankkon.github.io/hermes-tct-portal/?tab=linebot';
