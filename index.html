@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%2314245F'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='900' font-size='44'%3ETCT%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%2314245F'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='900' font-size='44'%3ETCT%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E6%BC%A2%E6%B0%91TCT%E9%83%A8%E9%96%80%E6%88%B0%E6%83%85%E5%AE%A4%22%2C%22short_name%22%3A%22TCT%E6%88%B0%E6%83%85%E5%AE%A4%22%2C%22start_url%22%3A%22.%2F%3Ftab%3Dlinebot%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F17%22%2C%22theme_color%22%3A%22%2314245F%22%7D" />
-  <title>漢民科技 TCT 部門實戰工作平台 v2.0｜SMT × 創控</title>
+  <title>漢民科技 TCT 部門實戰工作平台 v3.1｜SMT × 創控</title>
   <style>
 /* ============================================================
    漢民科技 TCT 部門實戰平台 — Swiss-Industrial / Linear 設計系統
@@ -857,6 +857,69 @@ table select { min-width: 78px; white-space: nowrap; }
   .my700-quiz-opts { grid-template-columns: 1fr; }
 }
 
+/* Mobile native-feel bottom tab bar (LINE iPhone / Android factory floor ergonomics) */
+.mobile-bottom-nav { display: none; }
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--amber);
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 768px) {
+  .content { padding: 10px 10px calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+  .toast { bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; }
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 45;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  .mbn-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 2px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.62rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  .mbn-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .mbn-btn.active { color: var(--text-strong); background: var(--accent-soft); }
+  .mbn-dot {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 17px);
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: 99px;
+    background: var(--red);
+    color: #fff;
+    font-size: 0.52rem;
+    font-weight: 700;
+    line-height: 14px;
+    text-align: center;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -865,7 +928,7 @@ table select { min-width: 78px; white-space: nowrap; }
       <div class="brand">
         <div class="brand-mark">TCT</div>
         <div>
-          <div class="brand-title">漢民 TCT 工作台 v3.0</div>
+          <div class="brand-title">漢民 TCT 工作台 v3.1</div>
           <div class="brand-sub">SMT × 創控・部門共用</div>
         </div>
       </div>
@@ -964,7 +1027,7 @@ table select { min-width: 78px; white-space: nowrap; }
           </div>
         </div>
         <div class="topbar-right">
-          <input type="text" class="quick-search" id="globalSearch" placeholder="全站快搜：Error 255、CB板、料號、客戶..." oninput="handleGlobalSearch(this.value)" />
+          <input type="text" class="quick-search" id="globalSearch" placeholder="全站快搜 (⌘K / /)：Error 255、LFAC60、4008515..." oninput="handleGlobalSearch(this.value)" />
           <div class="seg">
             <button class="seg-btn" id="fontS" onclick="setFontScale('18px')">18</button>
             <button class="seg-btn active" id="fontM" onclick="setFontScale('20px')">20</button>
@@ -974,6 +1037,10 @@ table select { min-width: 78px; white-space: nowrap; }
         </div>
       </header>
 
+      <div id="offlineBanner" class="offline-banner hidden">
+        <span class="sdot sdot-amber"></span>
+        <span>無塵室離線模式・檢視與編輯已暫存本機，連網後將自動同步雲端</span>
+      </div>
       <div id="globalSearchPanel" class="search-overlay hidden"></div>
 
       <main class="content">
@@ -1007,6 +1074,31 @@ table select { min-width: 78px; white-space: nowrap; }
     </div>
     <div id="qbrFsBody" style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:32px;"></div>
   </div>
+
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="手機快捷導覽">
+    <button type="button" class="mbn-btn" data-tab="fleet" onclick="switchTab('fleet')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>機台</span>
+    </button>
+    <button type="button" class="mbn-btn" data-tab="issues" onclick="switchTab('issues')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>異常</span>
+      <span class="mbn-dot hidden" id="mobBadgeIssues">0</span>
+    </button>
+    <button type="button" class="mbn-btn" data-tab="linebot" onclick="switchTab('linebot')">
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span>LINE</span>
+      <span class="mbn-dot hidden" id="mobBadgeLine">0</span>
+    </button>
+    <button type="button" class="mbn-btn" data-tab="my700" onclick="switchTab('my700')">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>MY700</span>
+    </button>
+    <button type="button" class="mbn-btn" onclick="toggleSidebar(true)">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>全部</span>
+    </button>
+  </nav>
 
   <div class="toast hidden" id="toast"></div>
 
@@ -3452,9 +3544,14 @@ window.importAllJson = function (e) {
     boxFilter: 'ALL',
     lfFilter: 'ALL',
     pasteQ: '',
+    pasteComp: false,
     quizAns: {},
     activeVid: -1
   };
+
+  window.my700GetSec = function () { return st.sec; };
+  window.my700PasteCompStart = function () { st.pasteComp = true; };
+  window.my700PasteCompEnd = function (val) { st.pasteComp = false; window.my700SetPasteFilter('pasteQ', val); };
 
   function loadMap(key) {
     try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; }
@@ -3466,7 +3563,10 @@ window.importAllJson = function (e) {
   window.my700SetSec = function (sec, silent) {
     if (!SECTIONS.some(s => s.id === sec)) sec = 'intro';
     st.sec = sec;
-    if (!silent) window.renderMy700Tab();
+    if (!silent) {
+      if (typeof window.tctSyncUrl === 'function') window.tctSyncUrl('my700', sec);
+      window.renderMy700Tab();
+    }
   };
 
   window.my700CopyShare = function () {
@@ -3493,6 +3593,7 @@ window.importAllJson = function (e) {
   window.my700SetPasteFilter = function (key, val) {
     st[key] = val;
     if (key === 'pasteQ') {
+      if (st.pasteComp) return;
       const tb = document.getElementById('my700PasteBody');
       const cnt = document.getElementById('my700PasteCount');
       if (tb && cnt) {
@@ -3856,7 +3957,7 @@ window.importAllJson = function (e) {
         </div>
         <div class="panel-body">
           <div class="toolbar">
-            <input type="text" placeholder="搜尋廠牌、型號、合金 (例: LFAC60, SS4M, Alpha)..." value="${esc(st.pasteQ)}" oninput="my700SetPasteFilter('pasteQ', this.value)" style="flex:1;min-width:200px;" />
+            <input id="my700PasteQ" type="text" placeholder="搜尋廠牌、型號、合金 (例: LFAC60, SS4M)..." value="${esc(st.pasteQ)}" oncompositionstart="my700PasteCompStart()" oncompositionend="my700PasteCompEnd(this.value)" oninput="my700SetPasteFilter('pasteQ', this.value)" style="flex:1;min-width:180px;" />
             <select onchange="my700SetPasteFilter('ejFilter', this.value)">
               <option value="ALL" ${st.ejFilter==='ALL'?'selected':''}>全部噴頭</option>
               ${['AG','AS','AQ','AR','BA','AP'].map(x => `<option value="${x}" ${st.ejFilter===x?'selected':''}>${x} 噴頭</option>`).join('')}
@@ -4393,19 +4494,37 @@ window.importAllJson = function (e) {
 
   let activeTab = 'fleet';
 
-  window.switchTab = function (tab) {
+  window.tctSyncUrl = function (tab, sec) {
+    try {
+      if (!window.location.protocol.startsWith('http')) return;
+      const u = new URL(window.location.href);
+      u.searchParams.set('tab', tab);
+      if (tab === 'my700') {
+        const s = sec || (typeof window.my700GetSec === 'function' ? window.my700GetSec() : '');
+        if (s && s !== 'intro') u.searchParams.set('sec', s);
+        else u.searchParams.delete('sec');
+      } else {
+        u.searchParams.delete('sec');
+      }
+      if (tab !== 'linebot') u.searchParams.delete('issue');
+      window.history.replaceState(null, '', u.pathname + u.search);
+    } catch {}
+  };
+
+  window.switchTab = function (tab, opts) {
     if (!PAGE_META[tab]) tab = 'fleet';
     activeTab = tab;
     document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
     const target = document.getElementById('view-' + tab);
     if (target) target.classList.remove('hidden');
 
-    document.querySelectorAll('#mainNav .nav-btn').forEach(b => {
+    document.querySelectorAll('#mainNav .nav-btn, #mobileBottomNav .mbn-btn[data-tab]').forEach(b => {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
     document.getElementById('pageTitle').textContent = PAGE_META[tab][0];
     document.getElementById('pageSub').textContent = PAGE_META[tab][1];
     toggleSidebar(false);
+    if (!opts || !opts.skipUrlSync) window.tctSyncUrl(tab);
     renderActiveTab();
   };
 
@@ -4432,8 +4551,11 @@ window.importAllJson = function (e) {
 
   window.updateAllBadges = function () {
     const d = TCT.data;
+    const openIss = (d.issues || []).filter(x => x.state !== 'Closed').length;
     const bf = document.getElementById('badgeFleet'); if (bf) bf.textContent = (d.machines || []).length;
-    const bi = document.getElementById('badgeIssues'); if (bi) bi.textContent = (d.issues || []).filter(x => x.state !== 'Closed').length + '/' + (d.issues || []).length;
+    const bi = document.getElementById('badgeIssues'); if (bi) bi.textContent = openIss + '/' + (d.issues || []).length;
+    const mbi = document.getElementById('mobBadgeIssues');
+    if (mbi) { mbi.textContent = openIss > 99 ? '99+' : String(openIss); mbi.classList.toggle('hidden', openIss === 0); }
     const bk = document.getElementById('badgeKb'); if (bk) bk.textContent = (d.repairCases || []).length;
     const bm = document.getElementById('badgeMicron'); if (bm) bm.textContent = `${(d.mitapUnits || []).filter(u => u.status === '完工').length}/16`;
     const bp = document.getElementById('badgeParts'); if (bp) bp.textContent = (d.parts || []).filter(p => p.stock < p.safe).length + '缺';
@@ -4524,7 +4646,16 @@ window.importAllJson = function (e) {
   });
 
   TCT.load();
-  switchTab('fleet');
+  // Honor URL deep-link (?tab=my700&sec=cal or ?tab=linebot&issue=8) immediately without flashing fleet
+  let initTab = 'fleet';
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    const qTab = qs.get('tab');
+    const qSec = qs.get('sec');
+    if (qSec && typeof window.my700SetSec === 'function') window.my700SetSec(qSec, true);
+    if (qTab && PAGE_META[qTab]) initTab = qTab;
+  } catch {}
+  switchTab(initTab, { skipUrlSync: true });
 })();
 
   </script>
@@ -5241,9 +5372,10 @@ window.importAllJson = function (e) {
 
   function updateLineBotBadge() {
     const b = document.getElementById('badgeLineBot');
-    if (!b) return;
     const cnt = (window.TCT?.data?.issues || []).filter(x => x.source === 'line' && x.state !== 'Closed').length;
-    b.textContent = cnt ? String(cnt) : 'LIVE';
+    if (b) b.textContent = cnt ? String(cnt) : 'LIVE';
+    const mb = document.getElementById('mobBadgeLine');
+    if (mb) { mb.textContent = cnt > 99 ? '99+' : String(cnt); mb.classList.toggle('hidden', cnt === 0); }
   }
 
   window.renderLineBotTab = function () {
@@ -5255,12 +5387,13 @@ window.importAllJson = function (e) {
     const pendingCnt = lineList.filter(x => x.state !== 'Closed' && /待補充|待確認/.test(x.status || '')).length;
     const webhookUrl = 'https://xymrwoilzbfroinzzoix.supabase.co/functions/v1/line-webhook';
     const inviteMsg = [
-      '【TCT 部門任務小秘書上線了！】',
+      '【漢民 TCT 部門戰情室 × LINE 小秘書上線了！】',
       '1️⃣ 加 LINE 好友：@746mlifi（tct任務小秘書）',
-      '2️⃣ 業主傳來的「文字」或「截圖」直接轉傳給小秘書（或把小秘書拉進工作群組）',
-      '3️⃣ 會自動讀圖整理並同步到戰情室：',
+      '2️⃣ 業主傳來的「文字、截圖、語音」直接轉傳小秘書（或拉進工作群組），AI 自動入表',
+      '3️⃣ 線上戰情室（第一次開用自己 Email 註冊／登入即可即時同步）：',
       'https://hankkon.github.io/hermes-tct-portal/?tab=linebot',
-      '（第一次開啟請用自己 Email 註冊／登入，即可和大家即時同步）',
+      '4️⃣ 免登入直接看 MY700 實戰教學手冊（含影片／23款認證錫膏／16步校正／考題）：',
+      'https://hankkon.github.io/hermes-tct-portal/?tab=my700',
     ].join('\n');
     updateLineBotBadge();
 
@@ -5310,7 +5443,7 @@ window.importAllJson = function (e) {
 
       <div class="toolbar" style="margin-bottom:10px;gap:6px;">
         ${[['ALL', '全部'], ['Open', '處理中'], ['Pending', '待補充'], ['Closed', '已結案']].map(([k, lbl]) => `<button class="btn ${sbState.lbFilter === k ? '' : 'btn-ghost'} btn-xs" onclick="tctLbFilter('${k}')">${lbl}</button>`).join('')}
-        <input id="lbSearchInput" value="${escHtml(sbState.lbQuery)}" placeholder="篩選業主、內容或負責人..." oncompositionstart="tctLbCompStart()" oncompositionend="tctLbCompEnd(this.value)" oninput="tctLbSearch(this.value)" style="padding:4px 9px;min-height:28px;font-size:0.72rem;width:190px;margin-left:4px;" />
+        <input id="lbSearchInput" value="${escHtml(sbState.lbQuery)}" placeholder="篩選業主、內容或負責人..." oncompositionstart="tctLbCompStart()" oncompositionend="tctLbCompEnd(this.value)" oninput="tctLbSearch(this.value)" style="padding:4px 9px;min-height:28px;font-size:0.72rem;flex:1 1 160px;max-width:240px;" />
         <span style="margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <button class="btn ${sbState.lbSort === 'smart' ? '' : 'btn-ghost'} btn-xs" onclick="tctLbSort('smart')">優先排序</button>
           <button class="btn ${sbState.lbSort === 'newest' ? '' : 'btn-ghost'} btn-xs" onclick="tctLbSort('newest')">最新</button>
@@ -5609,11 +5742,14 @@ window.importAllJson = function (e) {
     };
   }
 
-  // Keyboard shortcuts: '/' focuses global search, 'Escape' closes search/sidebar
+  // Keyboard shortcuts: Cmd/Ctrl+K or '/' focuses global search, 'Escape' closes search/sidebar
   document.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
-    if (e.key === '/' && !inField && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      const gs = document.getElementById('globalSearch');
+      if (gs) { e.preventDefault(); gs.focus(); gs.select(); }
+    } else if (e.key === '/' && !inField && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const gs = document.getElementById('globalSearch');
       if (gs) { e.preventDefault(); gs.focus(); gs.select(); }
     } else if (e.key === 'Escape') {
@@ -5623,16 +5759,32 @@ window.importAllJson = function (e) {
     }
   });
 
+  // Cleanroom offline / reconnect live status indicator
+  function syncOnlineBanner() {
+    const el = document.getElementById('offlineBanner');
+    if (el) el.classList.toggle('hidden', navigator.onLine !== false);
+  }
+  window.addEventListener('offline', () => {
+    syncOnlineBanner();
+    if (typeof showToast === 'function') showToast('已進入離線模式，修改將暫存本機');
+  });
+  window.addEventListener('online', async () => {
+    syncOnlineBanner();
+    if (sbState.user) {
+      if (typeof showToast === 'function') showToast('網路已恢復，正在自動同步團隊資料...');
+      await pullAllTeamData();
+    }
+  });
+  syncOnlineBanner();
+
   // Restore session once Supabase JS finishes loading & handle deep-links (?tab=linebot&issue=123)
   window.addEventListener('load', async () => {
     try {
       const qs = new URLSearchParams(window.location.search);
-      const qTab = qs.get('tab');
       const qIssue = qs.get('issue');
-      const qSec = qs.get('sec');
       if (qIssue) sbState.focusIssueNo = qIssue;
-      if (qSec && typeof window.my700SetSec === 'function') window.my700SetSec(qSec, true);
-      if (qTab && typeof window.switchTab === 'function') window.switchTab(qTab);
+      updateLineBotBadge();
+      if (typeof window.renderActiveTab === 'function') window.renderActiveTab();
     } catch {}
     const sb = initClient();
     if (!sb) return;
